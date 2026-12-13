@@ -1,0 +1,8 @@
+{
+	"name": "startup",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#config": "./config.ts"
+	}
+}

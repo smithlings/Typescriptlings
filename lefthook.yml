@@ -1,0 +1,15 @@
+# YAML cannot be indented with tabs, so this file uses spaces.
+pre-commit:
+  commands:
+    biome:
+      glob: "*.{ts,json,jsonc}"
+      run: npx biome check --no-errors-on-unmatched {staged_files}
+    typecheck:
+      glob: "{runner,solutions}/**/*.ts"
+      run: npm run typecheck && node runner/main.ts verify solutions
+
+commit-msg:
+  commands:
+    conventional:
+      run: |
+        head -n1 {1} | grep -qE '^(feat|fix|docs|chore|refactor|test|ci)(\([a-z0-9_-]+\))?!?: [a-z]'

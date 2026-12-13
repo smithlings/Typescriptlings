@@ -1,0 +1,9 @@
+{
+	"name": "release-notes",
+	"version": "2.4.1",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	}
+}

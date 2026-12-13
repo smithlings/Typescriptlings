@@ -1,0 +1,26 @@
+// I AM NOT DONE
+
+// Iterators (generators, map.keys(), a stream of rows) now have map, filter,
+// take, drop, flatMap, some, every, find and toArray of their own. Unlike the
+// array methods, they are lazy: each value is pulled only when the next step
+// asks for it, so take(3) stops reading after the third match.
+//
+//	Iterator.from(rows).filter(isActive).take(10).toArray();
+//
+// Spreading into an array first ([...rows].filter(...).slice(0, 10)) reads
+// every row, which on a large or endless source is the whole difference.
+//
+// TODO:
+//  1. Use the iterator helpers so events stops being read once n flagged
+//     ids are found.
+export interface AuditEvent {
+	id: string;
+	flagged: boolean;
+}
+
+export function firstFlagged(events: Iterable<AuditEvent>, n: number): string[] {
+	return [...events]
+		.filter((e) => e.flagged)
+		.map((e) => e.id)
+		.slice(0, n);
+}

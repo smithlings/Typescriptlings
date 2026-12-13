@@ -1,0 +1,38 @@
+// I AM NOT DONE
+
+// Another service's JSON is outside data, like a request body: its shape is a
+// promise someone else made, and they can break it in a deploy you never
+// hear about. `await res.json() as Forecast` believes them, and the wrong
+// shape fails three functions later with "cannot read properties of null".
+//
+// Narrow it where it arrives and fail there, naming what was wrong:
+//
+//	const data: unknown = await res.json();
+//	if (!isForecast(data)) throw new Error(`weather API: unexpected body`);
+//
+// Chapters 21 and 22 do this with a schema validator.
+//
+// TODO:
+//  1. Treat the body as unknown and check it before returning a Forecast.
+export interface Forecast {
+	city: string;
+	celsius: number;
+}
+
+function isForecast(value: unknown): value is Forecast {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		"city" in value &&
+		typeof value.city === "string" &&
+		"celsius" in value &&
+		typeof value.celsius === "number"
+	);
+}
+
+export async function forecast(base: string, city: string): Promise<Forecast> {
+	const url = `${base}/forecast/${encodeURIComponent(city)}`;
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`GET ${url}: ${res.status}`);
+	return (await res.json()) as Forecast;
+}
