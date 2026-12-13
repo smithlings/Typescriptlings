@@ -8,26 +8,26 @@ written for this repo.
 ## Where the chapter list came from
 
 The chapter list started as [golings](https://github.com/smithlings/golings)'
-list, itself built from the table of contents of *Go Programming Language
-For Dummies*. Where Go and TypeScript differ, the chapter follows
+list, itself built from the table of contents of _Go Programming Language
+For Dummies_. Where Go and TypeScript differ, the chapter follows
 TypeScript:
 
-| golings chapter | Covered in |
-| --- | --- |
-| 01_basics, 02_decisions, 03_loops, 04_functions | 01 to 04. Decisions became narrowing, because narrowing a union is TypeScript's `if` |
-| 05_slices, 06_structs, 07_maps | 05_arrays, 06_objects_classes, 07_maps_sets |
-| 08_json | 08_json |
-| 09_interfaces | 09_types, and structural typing in 06_objects_classes |
-| 10_errors | 10_errors, rewritten for exceptions, `cause` and result unions |
-| 11_generics | 11_generics |
-| 12_goroutines, 13_channels | 12_promises, 13_async_control |
-| 14_testing | 14_testing, with mutants in place of build tags |
-| 15_packages_modules, 16_project_layout | 15_modules, 16_tooling. Layout in Node lives in `package.json` (`imports`, `exports`), so it went into 15 |
-| 17_http_client, 18_http_server, 19_databases | 17 to 19 |
-| 20_stdlib_modern | 20_stdlib_modern |
-| 21_ecosystem | 21_validation_arktype, 22_validation_zod, 23_ecosystem |
-| 22_latest_stdlib | 25_latest |
-| none | 24_architecture, new here |
+| golings chapter                                 | Covered in                                                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 01_basics, 02_decisions, 03_loops, 04_functions | 01 to 04. Decisions became narrowing, because narrowing a union is TypeScript's `if`                      |
+| 05_slices, 06_structs, 07_maps                  | 05_arrays, 06_objects_classes, 07_maps_sets                                                               |
+| 08_json                                         | 08_json                                                                                                   |
+| 09_interfaces                                   | 09_types, and structural typing in 06_objects_classes                                                     |
+| 10_errors                                       | 10_errors, rewritten for exceptions, `cause` and result unions                                            |
+| 11_generics                                     | 11_generics                                                                                               |
+| 12_goroutines, 13_channels                      | 12_promises, 13_async_control                                                                             |
+| 14_testing                                      | 14_testing, with mutants in place of build tags                                                           |
+| 15_packages_modules, 16_project_layout          | 15_modules, 16_tooling. Layout in Node lives in `package.json` (`imports`, `exports`), so it went into 15 |
+| 17_http_client, 18_http_server, 19_databases    | 17 to 19                                                                                                  |
+| 20_stdlib_modern                                | 20_stdlib_modern                                                                                          |
+| 21_ecosystem                                    | 21_validation_arktype, 22_validation_zod, 23_ecosystem                                                    |
+| 22_latest_stdlib                                | 25_latest                                                                                                 |
+| none                                            | 24_architecture, new here                                                                                 |
 
 [BunTypescriptlings](https://github.com/grmlqSOTFTtk/Typescriptlings) covers the type system
 (utility, mapped and conditional types) and was the reference build for the
@@ -88,15 +88,15 @@ passes.
 
 - John Dunlosky, Katherine Rawson, Elizabeth Marsh, Mitchell Nathan and
   Daniel Willingham, "Improving Students' Learning With Effective Learning
-  Techniques", *Psychological Science in the Public Interest* 14(1), 2013.
+  Techniques", _Psychological Science in the Public Interest_ 14(1), 2013.
   Practice testing and interleaving.
 - John Sweller and Graham Cooper, "The use of worked examples as a
-  substitute for problem solving in learning algebra", *Cognition and
-  Instruction* 2(1), 1985.
+  substitute for problem solving in learning algebra", _Cognition and
+  Instruction_ 2(1), 1985.
 - Slava Kalyuga, Paul Ayres, Paul Chandler and John Sweller, "The Expertise
-  Reversal Effect", *Educational Psychologist* 38(1), 2003. Why the first
+  Reversal Effect", _Educational Psychologist_ 38(1), 2003. Why the first
   exercise in a chapter is nearly solved and the last is not.
-- Benjamin Bloom, "The 2 Sigma Problem", *Educational Researcher* 13(6),
+- Benjamin Bloom, "The 2 Sigma Problem", _Educational Researcher_ 13(6),
   1984. Mastery before moving on.
 
 The grading in 14_testing is mutation testing done by hand: a test suite is
@@ -107,16 +107,16 @@ it automatically for JavaScript projects.
 
 All are dev dependencies. Each is under its own licence, listed here.
 
-| Package | Version | Used in | Licence |
-| --- | --- | --- | --- |
-| [typescript](https://github.com/microsoft/TypeScript) | 7.0.2 | every exercise (type checking) | Apache-2.0 |
-| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 26 | every exercise | MIT |
-| [hono](https://github.com/honojs/hono) | 5.0.2 | 18_http_server, 23_ecosystem | MIT |
-| [arktype](https://github.com/arktypeio/arktype) | 3.0.6 | 21_validation_arktype, 23_ecosystem | MIT |
-| [zod](https://github.com/colinhacks/zod) | 4.6.7 | 22_validation_zod | MIT |
-| [fast-check](https://github.com/dubzzz/fast-check) | 4.11.0 | 23_ecosystem | MIT |
-| [@biomejs/biome](https://github.com/biomejs/biome) | 2.6.11 | formatting and linting the repo | MIT OR Apache-2.0 |
-| [lefthook](https://github.com/evilmartians/lefthook) | 2.3.2 | git hooks | MIT |
+| Package                                                           | Version | Used in                             | Licence           |
+| ----------------------------------------------------------------- | ------- | ----------------------------------- | ----------------- |
+| [typescript](https://github.com/microsoft/TypeScript)             | 7.0.2   | every exercise (type checking)      | Apache-2.0        |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 26      | every exercise                      | MIT               |
+| [hono](https://github.com/honojs/hono)                            | 5.0.2   | 18_http_server, 23_ecosystem        | MIT               |
+| [arktype](https://github.com/arktypeio/arktype)                   | 3.0.6   | 21_validation_arktype, 23_ecosystem | MIT               |
+| [zod](https://github.com/colinhacks/zod)                          | 4.6.7   | 22_validation_zod                   | MIT               |
+| [fast-check](https://github.com/dubzzz/fast-check)                | 4.11.0  | 23_ecosystem                        | MIT               |
+| [@biomejs/biome](https://github.com/biomejs/biome)                | 2.6.11  | formatting and linting the repo     | MIT OR Apache-2.0 |
+| [lefthook](https://github.com/evilmartians/lefthook)              | 2.3.2   | git hooks                           | MIT               |
 
 The tools listed in `exercises/23_ecosystem/README.md` are mentioned, not
 used.

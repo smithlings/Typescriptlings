@@ -34,33 +34,33 @@ answer, to compare yours with ours.
 
 ## Chapters
 
-| Chapter | Covers |
-| --- | --- |
-| 01_basics | `const` and `let`, template literals, parsing numbers strictly, graphemes, money in cents |
-| 02_narrowing | `typeof`, `??` against `\|\|`, optional chaining, discriminated unions, `never` exhaustiveness |
-| 03_loops | `for...of` against `for...in`, `entries()`, labels, closures in loops |
-| 04_functions | defaults, options objects instead of positional booleans, closures, `this`, functions as values |
-| 05_arrays | references and copies, numeric sort, `toSorted`, `structuredClone`, `reduce` on empty arrays |
-| 06_objects_classes | structural typing, `readonly`, `#private`, static factories, composition over inheritance |
-| 07_maps_sets | `Map` against plain objects, missing keys, Set methods, `Map.groupBy`, object keys |
-| 08_json | parsing to `unknown`, dates, `toJSON`, `bigint`, `undefined` against `null` |
-| 09_types | `unknown` over `any`, type predicates, `satisfies`, branded ids, `as const` instead of `enum` |
-| 10_errors | when to let an error pass, add context, handle it, or report it, by layer; `cause`, error classes, results |
-| 11_generics | type parameters, constraints, `keyof`, generic classes, generators |
-| 12_promises | forgotten `await`, `Promise.all`, `allSettled`, `return await`, `withResolvers`, fire-and-forget |
-| 13_async_control | `AbortSignal`, `AbortSignal.any`, bounded concurrency, async generators, timeouts that clean up |
-| 14_testing | you write the tests, graded against broken copies of the code: tables, fakes, `mock.timers`, errors |
-| 15_modules | named exports, `import type`, `.ts` specifiers, `imports` and `exports` in package.json, cycles |
-| 16_tooling | the flags this repo turns on, `enum` and parameter properties gone, `--env-file`, JSON imports, ESM paths |
-| 17_http_client | `fetch` and `res.ok`, untrusted JSON, URLs, timeouts, bounded concurrent requests |
-| 18_http_server | `node:http`, then Hono: status codes, middleware order, `onError`, validation, graceful shutdown |
-| 19_databases | `node:sqlite`: placeholders, `NULL`, row mapping, transactions, a repository |
-| 20_stdlib_modern | `parseArgs`, `fs/promises`, `using`, Temporal, `Intl`, `timingSafeEqual` |
-| 21_validation_arktype | one schema for the type and the check, errors as values, constraints, defaults, parsing strings |
-| 22_validation_zod | the same ideas in zod: `safeParse`, `coerce`, cross-field rules, discriminated unions |
-| 23_ecosystem | property tests with fast-check, Hono with a validator, and a map of the libraries worth knowing |
-| 24_architecture | validate at the edge, config at startup, an injected clock and dependencies, a pure core, retries in one place |
-| 25_latest | what is new in Node 26 and TypeScript 7.0, rebuilt for every release |
+| Chapter               | Covers                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 01_basics             | `const` and `let`, template literals, parsing numbers strictly, graphemes, money in cents                      |
+| 02_narrowing          | `typeof`, `??` against `\|\|`, optional chaining, discriminated unions, `never` exhaustiveness                 |
+| 03_loops              | `for...of` against `for...in`, `entries()`, labels, closures in loops                                          |
+| 04_functions          | defaults, options objects instead of positional booleans, closures, `this`, functions as values                |
+| 05_arrays             | references and copies, numeric sort, `toSorted`, `structuredClone`, `reduce` on empty arrays                   |
+| 06_objects_classes    | structural typing, `readonly`, `#private`, static factories, composition over inheritance                      |
+| 07_maps_sets          | `Map` against plain objects, missing keys, Set methods, `Map.groupBy`, object keys                             |
+| 08_json               | parsing to `unknown`, dates, `toJSON`, `bigint`, `undefined` against `null`                                    |
+| 09_types              | `unknown` over `any`, type predicates, `satisfies`, branded ids, `as const` instead of `enum`                  |
+| 10_errors             | when to let an error pass, add context, handle it, or report it, by layer; `cause`, error classes, results     |
+| 11_generics           | type parameters, constraints, `keyof`, generic classes, generators                                             |
+| 12_promises           | forgotten `await`, `Promise.all`, `allSettled`, `return await`, `withResolvers`, fire-and-forget               |
+| 13_async_control      | `AbortSignal`, `AbortSignal.any`, bounded concurrency, async generators, timeouts that clean up                |
+| 14_testing            | you write the tests, graded against broken copies of the code: tables, fakes, `mock.timers`, errors            |
+| 15_modules            | named exports, `import type`, `.ts` specifiers, `imports` and `exports` in package.json, cycles                |
+| 16_tooling            | the flags this repo turns on, `enum` and parameter properties gone, `--env-file`, JSON imports, ESM paths      |
+| 17_http_client        | `fetch` and `res.ok`, untrusted JSON, URLs, timeouts, bounded concurrent requests                              |
+| 18_http_server        | `node:http`, then Hono: status codes, middleware order, `onError`, validation, graceful shutdown               |
+| 19_databases          | `node:sqlite`: placeholders, `NULL`, row mapping, transactions, a repository                                   |
+| 20_stdlib_modern      | `parseArgs`, `fs/promises`, `using`, Temporal, `Intl`, `timingSafeEqual`                                       |
+| 21_validation_arktype | one schema for the type and the check, errors as values, constraints, defaults, parsing strings                |
+| 22_validation_zod     | the same ideas in zod: `safeParse`, `coerce`, cross-field rules, discriminated unions                          |
+| 23_ecosystem          | property tests with fast-check, Hono with a validator, and a map of the libraries worth knowing                |
+| 24_architecture       | validate at the edge, config at startup, an injected clock and dependencies, a pure core, retries in one place |
+| 25_latest             | what is new in Node 26 and TypeScript 7.0, rebuilt for every release                                           |
 
 Chapters 10, 14, 16, 18, 19, 21, 22, 23, 24 and 25 each have a README
 with more background. 10_errors and 24_architecture are about judgement:
