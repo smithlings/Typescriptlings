@@ -110,5 +110,6 @@ chapter list this one started from. Where Go and TypeScript differ, the
 chapters follow TypeScript: goroutines and channels became promises and
 abort signals, and three chapters were added for validation and
 architecture, because most bugs in a web service come from data that was
-never checked, or from code in the wrong layer. Like golings, it is not
-named after an insect.
+never checked, or from code in the wrong layer.
+
+Have fun learning!
