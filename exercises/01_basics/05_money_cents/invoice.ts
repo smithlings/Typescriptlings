@@ -2,17 +2,20 @@
 
 // JavaScript has one number type, a 64-bit float. Most decimal fractions
 // cannot be stored exactly, so 0.1 + 0.2 is 0.30000000000000004. For money
-// that error shows up as a total that is off by a cent.
+// that error turns into a total off by a cent, or a comparison that fails by
+// a hair.
 //
-// Store money as whole cents (or the smallest unit of the currency) and
-// format it only for display. Integers up to Number.MAX_SAFE_INTEGER are
-// exact.
+// Whole numbers up to Number.MAX_SAFE_INTEGER are exact. Keep money in the
+// smallest unit of the currency, and convert only for display.
 //
-//	const cents = Math.round(dollars * 100); // once, at the edge
+//	const shown = (cents / 100).toFixed(2); // formatting, at the very end
 //
 // TODO:
-//  1. Make total add whole cents, then format the result with
-//     formatCents.
+//  1. Find the function that does its arithmetic in fractions.
+//  2. Make it compare amounts that are exact.
+//
+// Done when: `total` and `freeShipping` agree to the cent, and an order of
+// exactly the threshold ships free.
 export function formatCents(cents: number): string {
 	return `$${(cents / 100).toFixed(2)}`;
 }

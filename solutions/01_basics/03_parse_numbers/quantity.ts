@@ -1,16 +1,19 @@
 // Everything from a form, a URL or an environment variable arrives as a
-// string. Turning it into a number is a decision about what to reject:
+// string. Turning it into a number is a decision about what to reject: a
+// quantity field holding "12px" or "" is a mistake to report, not a number to
+// guess at.
 //
-//	parseInt("12px")  // 12: stops at the first bad character, silently
-//	Number("12px")    // NaN: the whole string must be a number
-//	Number("")        // 0: an empty field is not zero items
+//	const raw = url.searchParams.get("qty"); // string | null, never a number
 //
-// Parse strictly at the edge, where the text comes in, and the rest of the
-// code can trust it holds a number.
+// Parse strictly at the edge, where the text comes in, so the rest of the code
+// can trust that it holds a real number.
 //
 // TODO:
-//  1. Make parseQuantity return undefined for anything that is not a whole
-//     number of 1 or more. Use Number and Number.isInteger, not parseInt.
+//  1. Work out which inputs the current parsing lets through.
+//  2. Reject everything that is not a whole number of 1 or more.
+//
+// Done when: `parseQuantity` returns the number for "3" or " 12 ", and
+// undefined for "3abc", "12px", "", "0", "-2" and "1.5".
 export function parseQuantity(input: string): number | undefined {
 	const text = input.trim();
 	if (text === "") return undefined;

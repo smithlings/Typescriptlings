@@ -6,13 +6,16 @@
 //	badge("Grace Hopper", "250")    // "Grace Hopper (99+)"
 //	badge("Grace Hopper", "0")      // "Grace Hopper"
 //
-// The count arrives as text from a header, so it may be junk. Junk means no
-// badge. Names longer than 12 characters are cut, by what a person sees.
+// The count arrives as text from a header, so it may be junk, and junk means
+// no badge. Names longer than 12 characters are cut, counted the way a person
+// sees them.
 //
 // TODO:
-//  1. Parse the count strictly (03).
-//  2. Cut the name by graphemes (04).
-//  3. Leave the rest as it is, and keep every name const unless it changes.
+//  1. Read the count strictly (03).
+//  2. Shorten the name by visible characters (04).
+//
+// Done when: `badge` shows counts from 1 to 99, caps larger ones at 99+, shows
+// no count for junk, and never splits an emoji in a long name.
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 
 function shorten(name: string, max: number): string {
