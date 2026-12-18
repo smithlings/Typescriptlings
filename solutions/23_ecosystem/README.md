@@ -67,3 +67,10 @@ Chapter 18 says why these come before Express.
 
 - [p-limit](https://github.com/sindresorhus/p-limit): runs at most N promises
   at once. Chapter 13 builds the same thing by hand.
+
+## Predict and recall
+
+Exercise 01 has a `PREDICT.md`: write your answers under its questions
+before the runner will test it. The last exercise, `05_recall_status_page`,
+brings back an idea from an earlier chapter without saying which; its
+`PREDICT.md` asks you to name it first.

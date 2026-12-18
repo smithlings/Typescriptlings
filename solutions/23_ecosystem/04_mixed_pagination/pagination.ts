@@ -1,16 +1,17 @@
 // Pagination parameters from a query string, parsed with arktype (21) and
 // returned as a Result (10_errors/05), because a bad query is the client's
-// mistake. The tests include a garbage property: whatever query arrives,
-// parsePage must answer, never throw. Throwing on garbage turns a bad link
-// into a 500.
+// mistake. A throw on garbage turns a bad link into a 500.
 //
-// fc.dictionary(fc.string(), fc.string()) generates arbitrary query objects,
-// including empty keys, odd unicode, and keys like "__proto__".
+// The tests include a garbage property: whatever query arrives, parsePage
+// must answer. fc.dictionary(fc.string(), fc.string()) generates arbitrary
+// query objects, including empty keys, odd unicode, and keys like
+// "__proto__". If the property fails, its counterexample is the query that
+// broke the code.
 //
-// TODO:
-//  1. Return the errors as a value instead of throwing (10, 21).
-//  2. Read the property's counterexample if it fails: it is the query that
-//     broke your code.
+// Done when: `parsePage` gives page 1 and limit 20 by default, parses page
+// and limit and ignores other params, and for any query at all returns a
+// Result instead of throwing: ok with values in range, or an error that
+// names the bad param.
 import { type } from "arktype";
 
 const Page = type({

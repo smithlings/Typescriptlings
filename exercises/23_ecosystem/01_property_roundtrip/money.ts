@@ -5,17 +5,16 @@
 // inputs looking for one that breaks it. When it finds one, it shrinks it to
 // the smallest input that still fails and prints it as the counterexample.
 //
-//	fc.assert(fc.property(fc.integer(), (n) => parse(format(n)) === n));
+//	fc.assert(fc.property(fc.string(), (s) => decode(encode(s)) === s));
 //
 // Round trips are the classic property: whatever format writes, parse must
 // read back unchanged. Use them for every parser and serialiser you write.
+// The test file holds such a property; its counterexample is an input this
+// code gets wrong.
 //
-// The test file holds a property that fails. Run it and read the
-// counterexample: it is the input your code gets wrong.
-//
-// TODO:
-//  1. Fix formatCents so every amount survives the round trip. Think about
-//     amounts under 10 cents and negative amounts (refunds).
+// Done when: `formatCents` writes every whole number of cents, refunds
+// included, as text that `parseCents` reads back to the same number, and
+// 123456 is "$1234.56".
 export function formatCents(cents: number): string {
 	return `$${Math.trunc(cents / 100)}.${cents % 100}`;
 }

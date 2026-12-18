@@ -1,25 +1,21 @@
 // I AM NOT DONE
 
 // Hono handlers take a web-standard Request and return a Response, so a test
-// can call app.request() with no server and no port. Its validator
-// middleware runs before the handler and hands it a typed body; the handler
-// never sees bad input:
+// can call app.request() with no server and no port. Middleware runs before
+// the handler, and a validator middleware hands the handler a typed value it
+// has already checked:
 //
-//	app.post("/notes", validator("json", (value, c) => {
-//		const out = Note(value);
-//		return out instanceof type.errors ? c.json({ errors: out.summary }, 400) : out;
-//	}), (c) => { const note = c.req.valid("json"); ... });
+//	app.get("/search", validator("query", (value, c) => check(value) ?? c.text("bad", 400)), (c) => {
+//		const q = c.req.valid("query");
+//	});
 //
-// Casting c.req.json() skips all of that: a cast is an unchecked promise.
+// A cast on c.req.json() is an unchecked promise: the type says title is a
+// string, and nothing made it so. arktype keeps undeclared keys by default;
+// the Body schema here already refuses them.
 //
-// Validate the shape, and also refuse keys you did not ask for. arktype keeps
-// undeclared keys by default, so a client could send { "admin": true } and
-// any code that spreads the body would store it. "+": "reject" refuses them.
-//
-// TODO:
-//  1. Validate the body with the validator middleware and the Body type,
-//     answering 400 with the issues.
-//  2. Read the typed body with c.req.valid("json").
+// Done when: `todoApp` creates a todo for a valid body, and answers 400 with
+// the issues as { path, message } for a bad title or an undeclared key such
+// as admin, which is never stored.
 import { type } from "arktype";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
