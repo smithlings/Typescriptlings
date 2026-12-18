@@ -1,16 +1,19 @@
 // I AM NOT DONE
 
-// As with arktype, write the schema once and derive the type from it, so the
-// two cannot drift:
+// As with arktype, a hand-written interface next to a schema is a second
+// description that drifts from the first, and the compiler checks your code
+// against whichever one you happened to annotate. zod derives the type from
+// the schema:
 //
 //	const Tag = z.object({ name: z.string(), color: z.string() });
-//	type Tag = z.infer<typeof Tag>;
+//	type TagInput = z.input<typeof Tag>; // what the schema accepts
 //
 // zod builds schemas from functions: z.string(), z.email(), z.int(), and
 // methods that narrow them, such as .min(1) and .optional().
 //
-// TODO:
-//  1. Delete the interface and derive Delivery from the schema with z.infer.
+// Done when: `parseDelivery` returns a valid delivery and undefined for an
+// invalid one, and the `Delivery` type has exactly the fields the schema
+// checks, lastError included, with the same types.
 import { z } from "zod";
 
 export const Delivery = z.object({

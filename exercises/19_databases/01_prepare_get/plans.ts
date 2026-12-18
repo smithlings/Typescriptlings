@@ -1,18 +1,18 @@
 // I AM NOT DONE
 
 // node:sqlite ships with Node (Release Candidate in Node 26; see the README).
-// You prepare a statement once and run it with values:
+// A statement is prepared once and run with values, so the SQL text and the
+// data travel separately:
 //
-//	const stmt = db.prepare("SELECT plan FROM accounts WHERE id = ?");
-//	stmt.get(id);   // the first row, or undefined
-//	stmt.all();     // every row, as an array
-//	stmt.run(...);  // INSERT, UPDATE, DELETE: { changes, lastInsertRowid }
+//	const stmt = db.prepare("SELECT name FROM teams WHERE slug = ?");
+//	stmt.get("acme"); // the first row, or undefined
+//	stmt.all();       // every row, as an array
+//	stmt.run(...);    // INSERT, UPDATE, DELETE: { changes, lastInsertRowid }
 //
-// Each ? is filled by the matching argument, in order. A ? with no argument
-// is bound to NULL, which matches nothing.
+// Each ? is filled by the matching argument, in order.
 //
-// TODO:
-//  1. Pass the account id to get(), so the ? has a value.
+// Done when: `planOf` returns the plan of the account with the given id, and
+// undefined for an id that has no account.
 import type { DatabaseSync } from "node:sqlite";
 
 export function planOf(db: DatabaseSync, accountId: number): string | undefined {

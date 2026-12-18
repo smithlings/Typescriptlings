@@ -26,7 +26,7 @@ test("bad bodies are a 400 and never reach the service", () => {
 		try {
 			status = createTodo(service, body).status;
 		} catch (err) {
-			assert.fail(`${JSON.stringify(body)} threw ${String(err)} from inside the service; reject it in the handler with a 400`);
+			assert.fail(`${JSON.stringify(body)} threw ${String(err)} from inside the service; want a 400 before the service is called`);
 		}
 		assert.equal(status, 400, `${JSON.stringify(body)} should be a 400`);
 	}

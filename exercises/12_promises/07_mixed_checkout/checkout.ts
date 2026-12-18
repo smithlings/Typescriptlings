@@ -1,12 +1,15 @@
 // I AM NOT DONE
 
-// Price a cart: look up prices and stock together, refuse items that are out
-// of stock, and if a lookup fails, fail the checkout with context.
+// Price a cart: look up prices and stock, refuse items that are out of
+// stock, and if a lookup fails, fail the checkout with context. The two
+// lookups do not depend on each other. Uses ideas from this chapter and from
+// 10_errors.
 //
-// TODO:
-//  1. Run both lookups at once with Promise.all (02).
-//  2. Wrap a lookup failure as Error("price cart", { cause }) (10_errors),
-//     which needs the rejection to happen inside the try (04).
+//	type Priced = { ok: true; totalCents: number } | { ok: false; outOfStock: string[] };
+//
+// Done when: `priceCart` has both `Catalog` lookups in flight at once, returns
+// the total or the SKUs short on stock, and turns a failed lookup into an
+// Error with message "price cart" whose cause is the lookup's error.
 export interface Catalog {
 	prices(skus: readonly string[]): Promise<Map<string, number>>;
 	stock(skus: readonly string[]): Promise<Map<string, number>>;

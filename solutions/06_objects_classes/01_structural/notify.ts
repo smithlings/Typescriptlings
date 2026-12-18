@@ -7,10 +7,14 @@
 //	greet(user); // fine: user has a name
 //
 // One exception: an object literal written straight into a typed spot may not
-// carry unknown fields. That catches typos like { emial: ... }.
+// carry unknown fields, so a misspelled field is caught where it is written
+// instead of silently becoming "missing".
 //
 // TODO:
-//  1. Fix the typo the compiler found in the object literal.
+//  1. Read the compiler error about the admin envelope.
+//
+// Done when: `envelope` accepts any object with an email, and `adminEnvelope`
+// is "Ops <ops@example.com>".
 export interface Recipient {
 	email: string;
 	name?: string;

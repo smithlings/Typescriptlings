@@ -1,19 +1,20 @@
 // A request body that fails validation is the client's mistake, and it is
-// normal: forms get submitted half-filled. The handler should answer 400 with
-// every problem listed, so the client can fix them all in one go.
+// normal: forms get submitted half-filled. The client needs every problem at
+// once, so it can fix them all in one go, and a thrown error turns that
+// ordinary case into a 500.
 //
-// Calling an arktype type never throws. It returns the parsed data or an
-// ArkErrors, and you branch on which:
+// arktype has two ways to check data. Calling the type returns the parsed
+// data or an ArkErrors; .assert() throws instead:
 //
 //	const out = Invite(body);
-//	if (out instanceof type.errors) return badRequest(out.issues);
+//	if (out instanceof type.errors) console.log(out.summary);
 //
-// Each issue has a path (["email"]), a code and a message ("must be an
-// email address"). .assert() is the throwing version; keep it for data whose
-// failure is a bug or should stop the program (chapter 10, exercise 05).
+// Each issue has a path (["email"]), a code and a message ("must be an email
+// address"). Throwing is for data whose failure is a bug (chapter 10, 05).
 //
-// TODO:
-//  1. Call the type instead of .assert, and answer 400 with the issues.
+// Done when: `createUser` answers 201 with the lowercased email for a valid
+// body, and 400 listing every problem as { path, message } for a bad body or
+// a body that is not an object, without throwing.
 import { type } from "arktype";
 
 const CreateUser = type({

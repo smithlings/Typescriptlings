@@ -1,16 +1,19 @@
-// Positional booleans make call sites unreadable: fetchUser("42", true,
-// false) says nothing. Past two parameters, or with any boolean, take an
-// options object and destructure it, with defaults:
+// Positional booleans make call sites unreadable: fetchUser("42", true, false)
+// says nothing. Past two parameters, or with any boolean, take one object
+// whose fields name each choice:
 //
-//	function connect({ host, port = 5432, ssl = true }: ConnectOptions) {}
-//	connect({ host: "db.example.com", ssl: false });
+//	function connect({ host, port = 5432 }: ConnectOptions) {}
+//	connect({ host: "db.example.com" });
 //
-// The call now names every choice, and adding an option later does not
-// break existing callers.
+// The call now names every choice, and adding an option later does not break
+// existing callers.
 //
 // TODO:
-//  1. Replace the positional booleans with an options object, defaulting
-//     both to false. The test shows the call shape.
+//  1. Read the call shape in the test.
+//  2. Change the parameters to match it; both options default to off.
+//
+// Done when: `describeFetch` can be called with just an id, or with an id and
+// any of the options.
 export interface FetchUserOptions {
 	includeOrders?: boolean;
 	bypassCache?: boolean;

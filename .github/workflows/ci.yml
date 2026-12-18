@@ -14,8 +14,11 @@ concurrency:
 jobs:
   check:
     strategy:
+      # One platform failing should not cancel the others: Windows results
+      # are the ones we know least about.
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -23,12 +26,32 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - id: install
+        run: npm ci
       - name: lint
         run: npx biome ci
       - name: typecheck the runner
         run: npm run typecheck
+      - name: runner unit tests
+        run: node --test "runner/*.test.ts"
+      # Every verify step runs even when an earlier verify step failed, so one
+      # run shows every problem, but only once checkout and install worked:
+      # without them every step fails with MODULE_NOT_FOUND and hides the cause.
       - name: solutions pass
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node runner/main.ts verify solutions
       - name: exercises fail as shipped
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node runner/main.ts verify shipped
+      - name: every exercise has 2 to 4 hints
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify hints
+      - name: Done when names what the tests import
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify done
+      - name: solution headers match the exercises
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify headers
+      - name: both designs of every judging exercise pass
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify compare

@@ -1,17 +1,18 @@
 // I AM NOT DONE
 
 // Anything can be thrown: an Error, a string, undefined. So in strict mode
-// the catch variable is unknown, and you narrow it before use:
+// the catch variable is unknown, and reading .message on it does not
+// compile. A library that throws a bare string would otherwise crash the
+// very code that was meant to report the failure.
 //
-//	catch (err) {
-//		const msg = Error.isError(err) ? err.message : String(err);
-//	}
+//	const reason: unknown = results[0];
+//	if (Error.isError(reason)) console.log(reason.stack);
 //
 // Error.isError (ES2026) is true for real errors, even ones made in another
 // realm such as a worker or an iframe, where instanceof Error is false.
 //
-// TODO:
-//  1. Narrow err before reading message, and describe non-errors with String.
+// Done when: `describeFailure` returns "ok" on success, and "failed: <text>"
+// both for a thrown Error and for a thrown string.
 export function describeFailure(run: () => void): string {
 	try {
 		run();

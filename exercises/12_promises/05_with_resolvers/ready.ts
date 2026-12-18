@@ -1,18 +1,18 @@
 // I AM NOT DONE
 
 // Some APIs report through events or callbacks instead of promises. To await
-// one, make a promise and settle it from the callbacks. Promise.withResolvers
-// gives you the promise and its resolve and reject as plain values:
+// one, make a promise and settle it from the callbacks:
 //
 //	const { promise, resolve, reject } = Promise.withResolvers<void>();
 //	socket.once("connect", () => resolve());
 //
-// Settle on success and on failure. A promise that only resolves hangs
-// forever when the failure event comes instead, and nothing reports it.
-// Remove the listener you no longer need, too.
+// A promise that only listens for success hangs forever when the failure
+// event comes instead, and nothing reports it. A listener left on the emitter
+// after the promise has settled is a leak, and Node warns past ten of them.
 //
-// TODO:
-//  1. Reject on "error", and remove the other listener once one fires.
+// Done when: `listening` resolves when the server emits "listening", rejects
+// with the emitted error on "error", and in both cases leaves none of its
+// listeners behind on the server.
 import type { EventEmitter } from "node:events";
 
 /** Resolves when the server emits "listening", rejects when it emits "error". */

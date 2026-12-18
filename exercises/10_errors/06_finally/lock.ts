@@ -1,16 +1,19 @@
 // I AM NOT DONE
 
 // Code that takes a resource (a lock, a connection, a temp file) must give it
-// back even when the work in between throws. finally runs on every exit:
-// return, throw, or falling off the end.
+// back on every way out, a throw included. Miss the throw and one failure
+// leaves the resource taken for good: every later caller trips over a lock
+// that nobody is using.
 //
-//	lock.acquire();
-//	try { return work(); } finally { lock.release(); }
+//	const conn = pool.connect();
+//	await conn.query(sql); // if this throws...
+//	conn.close(); // ...this never runs
 //
-// Chapter 20 shows `using`, which does the same with less nesting.
+// Chapter 20 shows `using`, a shorter way to give a resource back.
 //
-// TODO:
-//  1. Release the lock whether or not work throws.
+// Done when: `withLock` returns what the work returns, holds the `Lock` while
+// the work runs, and leaves it free afterwards whether the work returned or
+// threw, with the work's error still reaching the caller.
 export class Lock {
 	held = false;
 

@@ -9,12 +9,11 @@
 //	204 No Content  done, nothing to send back
 //	400 / 404 / 409 the client's request was wrong, missing, or conflicts
 //
-// In Hono, c.json(body, status) sets both, and c.req.param("id") reads a
-// route parameter.
+// In Hono, c.json(body, status) sets both, c.header(name, value) adds a
+// header, and c.req.param("id") reads a route parameter.
 //
-// TODO:
-//  1. Answer a missing book with 404.
-//  2. Answer a created book with 201 and a Location header pointing at it.
+// Done when: `booksApp` answers a found book with 200, a missing one with
+// 404, and a created one with 201 and a Location header pointing at it.
 import { Hono } from "hono";
 
 export interface Book {

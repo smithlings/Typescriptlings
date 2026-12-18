@@ -2,18 +2,18 @@
 
 // When a deploy replaces your process, it sends SIGTERM and waits a while
 // before SIGKILL. Use that time: stop accepting new connections, let the
-// requests already in flight finish, then exit.
+// requests already in flight finish, then exit. Cutting them instead means
+// a user's checkout fails halfway through, during every deploy.
 //
 //	process.on("SIGTERM", () => void shutdown(server).then(() => process.exit(0)));
 //
 // server.close() stops accepting and calls back once every connection has
-// ended. closeIdleConnections() drops keep-alive sockets that are not in the
-// middle of a request. closeAllConnections() also cuts the ones that are,
-// so a user's checkout fails halfway: keep it for a second, forced stage
-// after a deadline.
+// ended. An http.Server has two more methods for letting go of connections,
+// and they differ in which connections they end; read their docs before you
+// pick one.
 //
-// TODO:
-//  1. Let in-flight requests finish: close idle connections only.
+// Done when: `shutdown` lets a request in flight finish, then resolves once
+// the server no longer accepts connections.
 import type { Server } from "node:http";
 
 export function shutdown(server: Server): Promise<void> {

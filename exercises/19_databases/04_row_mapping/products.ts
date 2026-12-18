@@ -5,14 +5,13 @@
 // bytes or null. Casting it to your type compiles and lies: the field names
 // differ, and nothing checked the values.
 //
-// Map each row into your type in one function, checking as you go. A row
-// that does not fit means the schema and the code disagree, which is a bug
-// to surface, not a value to pass on:
+// A row that does not fit your type means the schema and the code disagree.
+// That is a bug to surface where the row is read, not a value to pass on:
 //
-//	function toProduct(row: Record<string, SQLOutputValue>): Product { ... }
+//	function toOrder(row: Record<string, SQLOutputValue>): Order { ... }
 //
-// TODO:
-//  1. Map rows with toProduct instead of casting them.
+// Done when: `productsUnder` returns `Product` values with the domain's field
+// names, cheapest first, and throws a TypeError for a row that does not fit.
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 
 export interface Product {

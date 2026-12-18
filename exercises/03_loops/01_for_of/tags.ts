@@ -1,15 +1,17 @@
 // I AM NOT DONE
 
 // for...of walks the values of anything iterable: arrays, strings, Maps,
-// Sets. for...in walks the keys of an object, as strings, including keys
-// inherited from its prototype. On an array, for...in gives "0", "1", "2".
+// Sets. It has an older look-alike, for...in, built for plain objects.
+// Swapping one for the other compiles, runs, and quietly produces the wrong
+// thing, so know which loop you wrote.
 //
-//	for (const tag of tags) { ... } // the values
-//
-// Use for...of for arrays, and Object.entries for objects.
+//	for (const ch of "abc") console.log(ch); // a, b, c
 //
 // TODO:
-//  1. Loop over the values of tags, not their indexes.
+//  1. Work out what the loop in hashtags hands you on each turn.
+//  2. Make it hand you each tag.
+//
+// Done when: `hashtags` returns "#typescript #node" for ["typescript", "node"].
 export function hashtags(tags: readonly string[]): string {
 	const out: string[] = [];
 	for (const tag in tags) out.push(`#${tag}`);

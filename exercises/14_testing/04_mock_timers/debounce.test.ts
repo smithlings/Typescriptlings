@@ -14,10 +14,9 @@
 // t.mock restores the real timers when the test ends. For code you write
 // yourself, a `now: () => number` parameter (exercise 06) is simpler still.
 //
-// TODO:
-//  1. Test that fn is not called before waitMs, and is called once after.
-//  2. Test a burst: calls 100 ms apart fire once, waitMs after the last one,
-//     with the last arguments.
+// Done when: your tests of `debounce` fail if it calls straight away, times
+// a burst from its first call instead of its last, passes the first call's
+// arguments, or fires once for every call in a burst.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { debounce } from "./debounce.ts";

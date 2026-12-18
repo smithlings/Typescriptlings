@@ -1,21 +1,20 @@
 // I AM NOT DONE
 
-// "string" accepts the empty string and a 10 MB essay. Say what the field
-// really allows, in the definition, with TypeScript-style comparisons and
-// built-in keywords:
+// "string" accepts the empty string and a 10 MB essay; "number" accepts 12.5
+// and -1. Say what the field really allows, in the definition, with
+// TypeScript-style comparisons and built-in keywords:
 //
 //	"1 <= string <= 255"           length from 1 to 255
 //	"0 < number.integer <= 100"    a whole number from 1 to 100
 //	"string.email"                 an email address
+//	"string.uuid"                  a UUID
 //
-// One trap: "string.url" accepts any URL, including javascript:alert(1).
-// For a link you will put in an href, use "string.url.http", which allows
-// only http and https.
+// The keyword list is in node_modules/arktype/skills/arktype/SKILL.md.
 //
-// TODO:
-//  1. Username: 3 to 20 characters.
-//  2. Age: a whole number from 13 to 130.
-//  3. Website, when given: an http or https URL only.
+// Done when: `problems` names no field for a valid signup and names each bad
+// field once: a username outside 3 to 20 characters, an age that is not a
+// whole number from 13 to 130, and a website that is not safe to put in a
+// link (only http and https are).
 import { type } from "arktype";
 
 export const Signup = type({

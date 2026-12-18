@@ -1,0 +1,3 @@
+// Planted problems for the checker: keep the repo's own lint and format
+// runs away from them, so their shape stays as written.
+{ "root": false, "extends": "//", "formatter": { "enabled": false }, "linter": { "enabled": false }, "assist": { "enabled": false } }

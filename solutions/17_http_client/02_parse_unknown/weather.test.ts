@@ -26,5 +26,9 @@ test("a forecast of the right shape is returned", async (t) => {
 
 test("a body of the wrong shape is refused where it arrives", async (t) => {
 	const base = await serve(t, (_req, res) => json(res, 200, { city: "Oslo", celsius: "cold" }));
-	await assert.rejects(forecast(base, "Oslo"), /unexpected body/, "a cast trusts the other service; check the shape");
+	await assert.rejects(
+		forecast(base, "Oslo"),
+		/unexpected body/,
+		`{ celsius: "cold" } was returned as a Forecast; want a rejection saying "unexpected body"`,
+	);
 });

@@ -1,18 +1,16 @@
 // I AM NOT DONE
 
-// Middleware runs in the order it is registered, and a route handler that
-// returns a response ends the chain. Middleware registered after a route
-// never runs for it. So safety middleware goes first, before any route:
+// Middleware wraps route handlers. It can stop a request before the handler
+// runs (a body limit answers 413 for an upload that is too large), or add to
+// every response (security headers such as X-Content-Type-Options). Neither
+// is on by default, in Hono or in most frameworks, and a server with no body
+// limit reads a 2 GB upload into memory because a client asked.
 //
-//	app.use(secureHeaders());                  // X-Content-Type-Options and friends
-//	app.use(bodyLimit({ maxSize: 64 * 1024 })); // 413 for anything larger
-//	app.post("/notes", ...);
+//	app.use(logger());           // every path
+//	app.use("/admin/*", auth()); // one prefix
 //
-// Neither is on by default, in Hono or in most frameworks. A server with no
-// body limit reads a 2 GB upload into memory because a client asked.
-//
-// TODO:
-//  1. Register secureHeaders and the body limit before the routes.
+// Done when: `notesApp` answers 413 for a body over `MAX_BODY_BYTES`, and
+// every response carries the security headers.
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";

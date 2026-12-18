@@ -1,12 +1,15 @@
 // I AM NOT DONE
 
-// A signup form handler. It returns a result the form can render: either the
-// new account, or error messages keyed by field.
+// A signup form handler. It returns a result the form can render: either
+// the new account, or error messages keyed by field, so each message shows
+// next to its input. A bad form is normal use, not an exception (chapter 10).
 //
-// TODO:
-//  1. Use safeParse; a bad form is normal use, not an exception (02, 10).
-//  2. Put the "Passwords must match" error on confirmPassword (04).
-//  3. Return the failure as a value in the Result union (10_errors/05).
+// The schema's field rules are right. How the handler reports failure, and
+// where one error lands, are not.
+//
+// Done when: `signup` returns { ok: true, value } with the lowercased email
+// for a valid form, and { ok: false, error } with messages keyed by field
+// otherwise, the password mismatch under confirmPassword, without throwing.
 import { z } from "zod";
 
 const Signup = z

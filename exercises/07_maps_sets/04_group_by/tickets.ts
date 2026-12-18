@@ -1,15 +1,16 @@
 // I AM NOT DONE
 
 // Map.groupBy and Object.groupBy (ES2024) bucket items by a key you compute,
-// in one call:
+// in one call, so there is no hand-written "get the bucket or make one" loop
+// to get wrong:
 //
-//	const byStatus = Map.groupBy(tickets, (t) => t.status);
+//	const byStatus = Object.groupBy(orders, (o) => o.status);
 //
 // Object.groupBy gives a null-prototype object, good when the keys are a
 // fixed set of strings. Map.groupBy keeps insertion order and takes any key.
 //
-// TODO:
-//  1. Replace the hand-written loop with Map.groupBy.
+// Done when: `byAssignee` puts every `Ticket` in its assignee's group, with
+// unassigned tickets together, groups in order of first appearance.
 export interface Ticket {
 	id: number;
 	assignee: string | null;

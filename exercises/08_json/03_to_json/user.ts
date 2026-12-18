@@ -1,16 +1,17 @@
 // I AM NOT DONE
 
-// JSON.stringify calls toJSON() on any object that has one, and serialises
-// what it returns. A class can use it to control its own wire format, so
-// secrets never reach a response no matter who calls stringify:
+// JSON.stringify serialises every own enumerable field of an object, secrets
+// included. A class that holds a secret has to control its own wire format,
+// so it stays safe wherever the object ends up: a response body, a log line,
+// or nested deep inside another value.
 //
-//	toJSON() { return { id: this.id, name: this.name }; }
+//	JSON.stringify({ order: { customer } }); // every field of customer
 //
 // Listing the fields to include (an allowlist) is safer than deleting the ones
 // to hide, because a field added later stays private until someone adds it.
 //
-// TODO:
-//  1. Add a toJSON that keeps only id and email.
+// Done when: a `User` serialises to only its id and email, wherever it sits
+// inside the value given to JSON.stringify.
 export class User {
 	readonly id: string;
 	readonly email: string;

@@ -19,7 +19,7 @@ README has the table of what each layer does with an error.
 | One function that reads, decides and writes                             | Can the decision be tested without fakes?                   | Pull out a pure `decide` and keep the I/O in a thin shell. (05)                        |
 | A driver's error code checked outside the repository                    | Who else has to know which database this is?                | Translate driver errors in the repository; map them to status codes in one place. (06) |
 | A retry inside a client that is called from a retry                     | How many requests does one failure make?                    | Retry once, at the outermost caller that knows the time budget. (07)                   |
-| `catch` that returns `null` or a default status                         | Does an outage now look like a normal answer?               | Catch only what you can handle; let the rest reach the edge. (08, 10_errors)           |
+| `catch` that returns `null` or a default status                         | Does an outage now look like a normal answer?               | Catch only what you can handle; let the rest reach the edge. (10, 10_errors)           |
 
 None of these are rules to apply everywhere. A 40-line script does not need
 a repository layer. They are the questions to ask when code becomes hard to
@@ -28,3 +28,27 @@ test or a bug report makes no sense.
 Further reading: [Node.js best practices, section 1](https://github.com/goldbergyoni/nodebestpractices#1-project-architecture-practices)
 on structuring by component and layer, and
 [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).
+
+## Judging exercises
+
+Every row of the table above is a structure with a cost, and the cost is
+only worth paying when a change is coming that the structure makes cheap.
+Exercises 08 and 09 are judging exercises. Each has a small bug to fix like
+any other exercise; once it passes, the runner shows two versions of the
+same module, A and B, that both pass your tests. `CHOOSE.md` names a
+change that is coming and asks which version you would rather make it in,
+and why. There is no score. After you answer, the runner shows the change
+made to both and how each coped.
+
+Ask two questions of each design: what is the next change likely to be,
+and does this design already have a seam there? A layer, an interface or
+an injected function pays off when the next change goes through it, and is
+an extra hop to edit when it does not. In one of the two exercises the
+plainer design copes better; in the other the structured one does.
+
+## Predict and recall
+
+Exercise 07 has a `PREDICT.md`: write your answers under its questions
+before the runner will test it. The last exercise,
+`11_recall_report_cache`, brings back an idea from an earlier chapter
+without saying which; its `PREDICT.md` asks you to name it first.

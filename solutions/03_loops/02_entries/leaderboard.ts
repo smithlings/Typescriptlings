@@ -1,13 +1,17 @@
 // When a loop needs the position as well as the value, ask for both instead
-// of keeping a counter by hand:
+// of keeping a counter by hand. A hand-kept counter is one more variable to
+// start right and to remember to step.
 //
-//	for (const [i, player] of players.entries()) { ... }
+//	for (const [sku, cents] of Object.entries(prices)) { ... }
 //
-// For objects, Object.entries(obj) gives [key, value] pairs to loop over the
-// same way.
+// Arrays give the same [position, value] pairs.
 //
 // TODO:
-//  1. Number the lines from 1, using entries().
+//  1. Find what is wrong with the hand-kept counter.
+//  2. Take the position from the array instead, numbering from 1.
+//
+// Done when: `leaderboard` numbers players from 1, and `scores` pairs each
+// name with its score.
 export function leaderboard(players: readonly string[]): string[] {
 	const lines: string[] = [];
 	for (const [i, name] of players.entries()) {

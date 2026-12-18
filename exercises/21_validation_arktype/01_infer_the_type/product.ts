@@ -2,16 +2,18 @@
 
 // A hand-written interface next to a validator is two descriptions of one
 // thing, and they drift: someone changes the schema and forgets the type, or
-// the other way round. Write the schema once and derive the type from it:
+// the other way round, and the compiler checks your code against the wrong
+// one. A schema already knows the type it produces:
 //
 //	const Tag = type({ name: "string", color: "string" });
-//	type Tag = typeof Tag.infer;
+//	typeof Tag.infer; // { name: string; color: string }
 //
-// A value and a type may share a name, so Tag is both the validator and the
-// type it produces.
+// A value and a type may share a name, so one name can be both the validator
+// and the type it produces.
 //
-// TODO:
-//  1. Delete the interface and derive Product from the schema.
+// Done when: `parseProduct` returns a valid product and undefined for an
+// invalid one, and the `Product` type has exactly the fields the schema
+// checks, tags included, with the same types.
 import { type } from "arktype";
 
 export const Product = type({

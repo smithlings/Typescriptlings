@@ -1,10 +1,10 @@
 // Log records come in from several sources as unknown. Each format is a
 // function chosen by name from a table, and the names are a union taken from
-// the table itself.
+// the table itself, so a misspelled format is a compile error.
 //
-// TODO:
-//  1. Use satisfies on the table so Format is its exact keys (03).
-//  2. Write isRecord as a type predicate and use it before formatting (02).
+// Done when: `render` formats a `LogRecord` with each format in `formats`,
+// marks values that are not records as UNPARSEABLE, and `Format` accepts only
+// the table's names.
 export interface LogRecord {
 	level: string;
 	msg: string;

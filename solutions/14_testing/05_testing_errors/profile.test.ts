@@ -1,22 +1,20 @@
 // Failures are behaviour too, and callers depend on them: a 404 page relies
 // on NotFoundError, a log relies on the cause. Test them as carefully as the
-// happy path.
+// happy path, and say which error you expect, because assert.rejects with no
+// second argument passes for any error at all, a TypeError from a typo in
+// your fake included:
 //
-//	await assert.rejects(load("x", fake), NotFoundError);
-//	await assert.rejects(load("x", fake), (err: unknown) => {
+//	await assert.rejects(save(draft, fake), ValidationError);
+//	await assert.rejects(save(draft, fake), (err: unknown) => {
 //		assert.ok(err instanceof Error);
-//		assert.equal(err.cause, networkError);
+//		assert.equal(err.cause, diskFull);
 //		return true;
 //	});
 //
-// assert.rejects(promise) with no second argument passes for any error at
-// all, including a TypeError from a typo in your fake. Always say which
-// error. And await it: an assert.rejects that is not awaited cannot fail the
-// test.
-//
-// TODO:
-//  1. Test each case in loadProfile's doc comment, including the URL it
-//     asks for when the id needs encoding.
+// Done when: every test in this file passes, and your tests of `loadProfile`
+// pin each case in its doc comment: a 404 rejects with `NotFoundError`, any
+// other status with a plain error naming id and status, a network failure
+// keeps its cause, and an id that needs encoding is encoded in the URL.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadProfile, NotFoundError } from "./profile.ts";

@@ -1,12 +1,11 @@
 // I AM NOT DONE
 
 // Who should see a post: the author's followers, minus anyone who muted the
-// author, grouped by the follower's notification setting.
+// author, grouped by the follower's notification setting. A follower who
+// never chose a setting gets push.
 //
-// TODO:
-//  1. Use Set difference for the muted users (03).
-//  2. Group with Map.groupBy (04), reading settings from a Map with a
-//     default of "push" for users who never chose (02).
+// Done when: `audience` groups the followers who did not mute the author by
+// their `Channel`, defaulting to "push".
 export type Channel = "push" | "email" | "none";
 
 export function audience(

@@ -4,6 +4,8 @@ import { href, type RouteName } from "./routes.ts";
 
 test("route names resolve to paths", () => {
 	assert.equal(href("dashboard"), "/dashboard");
+	assert.equal(href("home"), "/");
+	assert.equal(href("settings"), "/settings");
 });
 
 test("a misspelled route name does not compile", () => {

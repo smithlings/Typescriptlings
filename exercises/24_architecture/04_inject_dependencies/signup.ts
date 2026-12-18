@@ -4,18 +4,18 @@
 // hard-wires them. Every importer, every test included, gets the real ones,
 // and any state they hold is shared by every test in the process.
 //
-// Take dependencies through the constructor, typed as small interfaces, and
-// build the real ones once, in main:
+// The real ones can be built once, in main, and handed to whatever needs
+// them:
 //
 //	// main.ts
-//	const signups = new SignupService({ users: new PgUserStore(pool), mailer: new SmtpMailer("smtp.example.com") });
+//	const reports = new ReportService({ store: new PgReportStore(pool), clock: Date.now });
 //
 // The smell is a top-level `const db = ...` or `export const mailer = ...`
 // in a file that is not main, or a test that cannot run offline.
 //
-// TODO:
-//  1. Give SignupService a constructor taking { users, mailer }, and drop the
-//     module-level instances.
+// Done when: `SignupService` is built with { users, mailer } (a
+// `MemoryUserStore` and any `Mailer`), stores a new user and mails them,
+// refuses a second signup without mailing, and two services share nothing.
 import { SmtpMailer } from "./mailer.ts";
 import { MemoryUserStore } from "./users.ts";
 

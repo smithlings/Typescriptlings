@@ -5,12 +5,16 @@
 //	type Shape = { kind: "circle"; r: number } | { kind: "square"; side: number };
 //	if (s.kind === "circle") s.r; // ok, and s.side is an error here
 //
-// This is how to model "one of these states" instead of one object with
-// every field optional, where nothing stops you reading cardLast4 on a bank
-// transfer.
+// This models "one of these states" instead of one object with every field
+// optional, where nothing stops you reading cardLast4 on a bank transfer.
+// Testing for a field instead of the tag works until two cases share it.
 //
 // TODO:
-//  1. Switch on the tag so each case reads only its own fields.
+//  1. Read the compile error on the last line.
+//  2. Branch on what kind of payment it is, one branch per kind.
+//
+// Done when: `describe` gives the right sentence for card, bank and voucher
+// payments.
 export type Payment = { method: "card"; cardLast4: string } | { method: "bank"; iban: string } | { method: "voucher"; code: string };
 
 export function describe(p: Payment): string {

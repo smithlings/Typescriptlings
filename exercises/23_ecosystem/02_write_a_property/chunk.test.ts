@@ -2,24 +2,21 @@
 
 // This time you write the property. The test is the exercise: the grader
 // runs your test file against three broken copies of chunk, and each one
-// must make your tests fail.
+// must make your tests fail. The example test below passes against all
+// three, because each bug hides in an input nobody thought to write down.
 //
-// The example test below passes against all three. A property does better:
-// describe what must be true of chunk(items, size) for any items and any
-// size, and let fast-check find the inputs.
+// A property describes what must be true for any input, and fast-check
+// finds the inputs:
 //
-//	import fc from "fast-check";
-//	fc.assert(fc.property(fc.array(fc.integer()), fc.integer({ min: 1, max: 10 }), (items, size) => {
-//		const chunks = chunk(items, size);
-//		// assert something that must hold for every items and size
+//	fc.assert(fc.property(fc.array(fc.string()), (names) => {
+//		assert.equal(dedupe(names).length <= names.length, true);
 //	}));
 //
-// Good properties for a splitter: putting the pieces back together gives the
-// input; no piece is empty; no piece is longer than size.
+// Ask what must hold for every result of a splitter, whatever the items and
+// the size.
 //
-// TODO:
-//  1. Write the property test, with the assertions that catch every broken
-//     copy. The grader names the bug each time a copy survives.
+// Done when: your tests in this file pass against `chunk` and fail against
+// each broken copy of it in mutants/.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chunk } from "./chunk.ts";

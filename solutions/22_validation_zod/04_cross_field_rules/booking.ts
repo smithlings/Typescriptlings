@@ -2,17 +2,18 @@
 // matches its confirmation. Each field is valid on its own, so the check goes
 // on the object, with .refine:
 //
-//	.refine((v) => v.password === v.confirm, { message: "Passwords must match", path: ["confirm"] })
+//	.refine((v) => v.min <= v.max, { message: "Min must not exceed max" })
 //
-// Give the error a path. Without one it lands on the object as a whole, and a
-// form has no field to show it next to. Put it on the field the user should
-// change.
+// A form shows each error next to an input. An error that belongs to no
+// field has nowhere to go, and the user sees a red banner and no idea which
+// input to change.
 //
 // A refine on an object runs only once every field passed, so it can trust
 // the field types.
 //
-// TODO:
-//  1. Attach the "end must be after start" error to endsAt.
+// Done when: `fieldErrors` returns {} for a valid booking, and for an end
+// before the start returns the message "End must be after start" under
+// endsAt.
 import { z } from "zod";
 
 export const Booking = z

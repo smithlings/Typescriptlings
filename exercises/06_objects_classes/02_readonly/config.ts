@@ -1,18 +1,22 @@
 // I AM NOT DONE
 
 // readonly on a field, and Readonly<T> or readonly T[] on a type, make the
-// compiler refuse writes. Use it on anything that should not change after it
-// is built, such as config loaded at startup, so a stray assignment in a
-// request handler cannot change it for every later request.
+// compiler refuse writes. Config loaded at startup should not change, so a
+// stray write in one request handler cannot change it for every later request.
 //
-// It is compile-time only. Object.freeze stops writes at runtime too, one
-// level deep.
+//	interface Limits { readonly maxBodyBytes: number }
+//
+// It is checked by the compiler only; Object.freeze is the runtime
+// counterpart. Know exactly what each one protects before trusting it.
 //
 // TODO:
-//  1. Return a new config instead of writing to the readonly one.
+//  1. Make adding an origin leave the caller's config as it was.
+//
+// Done when: `withOrigin` returns a config with the extra origin, and the
+// config passed in still has only its own origins.
 export interface AppConfig {
 	readonly port: number;
-	readonly allowedOrigins: readonly string[];
+	readonly allowedOrigins: string[];
 }
 
 export function withOrigin(config: AppConfig, origin: string): AppConfig {

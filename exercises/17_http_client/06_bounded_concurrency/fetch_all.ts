@@ -2,18 +2,16 @@
 
 // Promise.all over 5,000 URLs opens 5,000 requests at once. The other side
 // rate-limits you, your process runs out of sockets, or both. Run a fixed
-// number at a time instead: a few workers, each taking the next URL until
-// none are left.
+// number at a time instead, and start the next request when one finishes:
 //
-//	const worker = async () => { while (next < urls.length) { const i = next++; ... } };
-//	await Promise.all(Array.from({ length: limit }, worker));
+//	// limit 3: 1, 2 and 3 start; 2 finishes, 4 starts; 1 finishes, 5 starts
 //
-// Results go back by index, so their order matches the input whatever order
-// the requests finish in. fetchAll takes fetch as a parameter, so a test can
-// hold each request open and count how many run at once.
+// Results still go back in input order, whatever order the requests finish
+// in. fetchAll takes fetch as a parameter, so a test can hold each request
+// open and count how many run at once.
 //
-// TODO:
-//  1. Replace the unbounded Promise.all with `limit` workers.
+// Done when: `fetchAll` never has more than `limit` requests open, returns
+// the bodies in input order, and refuses a limit below 1 with a RangeError.
 export type Fetch = (url: string) => Promise<Response>;
 
 export async function fetchAll(urls: readonly string[], limit: number, fetchFn: Fetch = fetch): Promise<string[]> {

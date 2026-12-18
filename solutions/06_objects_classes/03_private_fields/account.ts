@@ -1,15 +1,19 @@
 // A field named with # is private at runtime: no code outside the class can
-// read or write it, not even through `as any` or a debugger-style loop over
-// keys. TypeScript's `private` keyword is checked only by the compiler and
-// is gone at runtime.
+// read or write it, not even through `as any` or a loop over its keys.
+// TypeScript's `private` keyword is checked only by the compiler and is gone
+// at runtime.
 //
-//	class Wallet { #balance = 0; get balance() { return this.#balance; } }
+//	class Wallet { #pin = "0000"; }
 //
-// Use #fields for state that must only change through methods that keep
-// the rules, such as "the balance never goes negative".
+// Private state is how a class keeps a rule such as "the balance only changes
+// through deposit and withdraw": if outside code can write it, the rule is a
+// suggestion.
 //
 // TODO:
-//  1. Make the balance a #private field, readable through the getter only.
+//  1. Keep the balance readable but out of reach of writes from outside.
+//
+// Done when: an `Account` balance changes only through deposit and withdraw,
+// an outside write to `balanceCents` throws, and the account has no public keys.
 export class Account {
 	#balanceCents = 0;
 

@@ -1,18 +1,15 @@
 // When a caller needs to tell one failure from another, give that failure its
-// own class. The caller checks with instanceof, never by matching the message
-// text, which someone will reword. Set name so logs show the class:
+// own class, with the fields the caller needs. Matching on the message text
+// works until someone rewords the message, and then the fallback silently
+// stops falling back.
 //
-//	export class NotFoundError extends Error {
-//		override name = "NotFoundError";
-//	}
+//	if (err instanceof RateLimitedError) await sleep(err.retryAfterMs);
 //
-// Add fields the caller needs (an id, a retry-after) instead of making them
-// parse them out of the message. Make one class per thing callers branch on,
-// not one per throw site.
+// Set name so logs show the class. Make one class per thing callers branch
+// on, not one per throw site.
 //
-// TODO:
-//  1. Throw a NotFoundError carrying the id, and check for it with
-//     instanceof in themeFor.
+// Done when: `findTheme` throws a `NotFoundError` carrying the missing id in
+// its id field, and `themeFor` falls back to "light" for exactly that error.
 export class NotFoundError extends Error {
 	override name = "NotFoundError";
 	readonly id: string;

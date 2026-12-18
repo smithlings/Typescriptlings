@@ -2,8 +2,10 @@
 // from going negative, and the caller gets copies, never the internal state.
 //
 // TODO:
-//  1. Keep the stock map private (03).
-//  2. snapshot must return a copy the caller cannot use to change stock (05_arrays).
+//  1. Check what a caller can do with what snapshot hands out.
+//
+// Done when: `Inventory` adds on receive, refuses to ship more than it has,
+// and changing a snapshot does not change the stock.
 export class Inventory {
 	readonly #stock = new Map<string, number>();
 

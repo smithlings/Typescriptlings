@@ -7,13 +7,12 @@
 //		if (invoice.overdue) { alert(invoice); break; }
 //	}
 //
-// This is the shape for any cursor-paginated API. The caller sees one stream
-// of items, and pages are fetched only as the loop reaches them, so breaking
-// early saves the remaining requests.
+// This is the shape for any cursor-paginated API: the caller sees one stream
+// of items. The version below fetches every page before the caller sees the
+// first item, so a search that stops on page 2 of 1000 makes 1000 requests.
 //
-// TODO:
-//  1. Yield each item as its page arrives, and fetch the next page only when
-//     the caller asks for more.
+// Done when: `allItems` yields every item of every `Page` in order, and a
+// caller that stops early has caused no request past the page it stopped on.
 export interface Page<T> {
 	items: T[];
 	nextCursor: string | null;

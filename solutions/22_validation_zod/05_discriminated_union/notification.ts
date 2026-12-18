@@ -1,18 +1,19 @@
 // One object type with every field optional accepts nonsense: an SMS with no
-// phone number, an email with a phone number and no address. Model each case
-// as its own object and join them on a tag field:
+// phone number, an email with a phone number and no address. The type that
+// comes out is just as loose, so code that reads n.subject has to cope with
+// undefined even for an email.
 //
-//	const Shape = z.discriminatedUnion("kind", [
-//		z.object({ kind: z.literal("circle"), r: z.number() }),
-//		z.object({ kind: z.literal("square"), side: z.number() }),
-//	]);
+// zod can join several object schemas on a tag field:
 //
-// zod reads the tag first and checks only the matching case, so errors name
+//	const Shape = z.discriminatedUnion("kind", [circle, square]);
+//
+// It reads the tag first and checks only the matching case, so errors name
 // that case's fields. The inferred type is a discriminated union, which
 // narrows in a switch (chapter 02).
 //
-// TODO:
-//  1. Replace the all-optional object with a discriminated union on channel.
+// Done when: `Notification` accepts an email with to and subject and an SMS
+// with a phone, refuses each case without its own fields, and `summary`
+// describes each case from its own fields.
 import { z } from "zod";
 
 export const Notification = z.discriminatedUnion("channel", [

@@ -27,7 +27,11 @@ test("the service does not read process.env when handling a request", () => {
 	const saved = process.env.APP_URL;
 	process.env.APP_URL = "https://wrong.example.com";
 	try {
-		assert.match(service.link("tok_2", 0).url, /^https:\/\/app\.example\.com\//, "the service read process.env instead of its config");
+		assert.match(
+			service.link("tok_2", 0).url,
+			/^https:\/\/app\.example\.com\//,
+			"after process.env.APP_URL changed, the link used the new value, not the config the service was built with",
+		);
 	} finally {
 		if (saved === undefined) delete process.env.APP_URL;
 		else process.env.APP_URL = saved;

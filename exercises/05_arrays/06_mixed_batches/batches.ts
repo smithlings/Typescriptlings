@@ -6,8 +6,13 @@
 //	batches(["10", "9", "2"], 2) // [["2", "9"], ["10"]]
 //
 // TODO:
-//  1. Sort a copy, numerically (02, 03).
-//  2. A size below 1 is a programming error: throw a RangeError.
+//  1. Sort by numeric value, not by text (02).
+//  2. Leave the caller's array in its order (03).
+//  3. Keep refusing a size below 1.
+//
+// Done when: `batches` splits numerically sorted ids into batches of at most
+// size, leaves the caller's ids alone, and throws a RangeError for a size
+// below 1.
 export function batches(ids: readonly string[], size: number): string[][] {
 	if (!Number.isInteger(size) || size < 1) throw new RangeError(`batch size must be a whole number of 1 or more, got ${size}`);
 	const sorted = (ids as string[]).sort();

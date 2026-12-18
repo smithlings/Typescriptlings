@@ -8,7 +8,7 @@ test("the first free seat is the earliest row, then the earliest seat", () => {
 		[true, false, false],
 		[false, false, false],
 	];
-	assert.equal(firstFreeSeat(rows), "2-2", "break leaves only the inner loop; label the outer one");
+	assert.equal(firstFreeSeat(rows), "2-2", "got a later free seat than the first: the scan carried on to the next rows after finding one");
 });
 
 test("a full house has no free seat", () => {

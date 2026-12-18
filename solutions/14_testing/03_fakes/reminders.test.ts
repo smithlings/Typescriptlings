@@ -1,19 +1,18 @@
 // Code that talks to the outside world (email, payments, another service)
-// takes that dependency as a parameter. The test passes a fake and checks
-// what the code asked it to do. mock.fn from node:test records every call:
+// takes that dependency as a parameter, so a test can pass a fake and check
+// what the code asked it to do. Without one, a test can only see the return
+// value, and a mailer that sent the wrong text to the wrong person looks
+// fine. mock.fn from node:test records every call:
 //
-//	const send = mock.fn(async (_to: string, _subject: string) => {});
-//	await remindOverdue(invoices, { send }, now);
-//	assert.deepEqual(send.mock.calls.map((c) => c.arguments), [["ada@example.com", "..."]]);
+//	const charge = mock.fn(async (_cents: number) => {});
+//	await checkout(cart, { charge });
+//	assert.deepEqual(charge.mock.calls.map((c) => c.arguments), [[4500]]);
 //
-// The fake can also fail on purpose: mock.fn(async () => { throw new Error("smtp down") }).
-// Prefer a hand-written fake or mock.fn over mocking a module's imports: the
-// parameter makes the dependency visible, and the test cannot drift from it.
+// A fake can also fail on purpose: mock.fn(async () => { throw new Error("down") }).
 //
-// TODO:
-//  1. Test who gets a reminder: overdue, paid, due later, and due exactly
-//     now. Check the address and subject of each send.
-//  2. Test that a failed send rejects remindOverdue.
+// Done when: your tests of `remindOverdue` (with `Invoice` values you build)
+// pin who gets a reminder (paid, not due yet, due exactly now, overdue), the
+// address and subject of each send, and that a failed send rejects the call.
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { type Invoice, remindOverdue } from "./reminders.ts";

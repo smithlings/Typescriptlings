@@ -4,12 +4,12 @@
 //	GET /api/orders 503 340
 //
 // becomes "/api/orders: 2 requests, 50% errors". Lines that do not parse are
-// skipped. An error is any status of 500 or more.
+// skipped. An error is any status of 500 or more. The parser is right; the
+// summary uses two ideas from this course wrongly.
 //
-// TODO:
-//  1. Group the entries by path with Map.groupBy (07_maps_sets/04).
-//  2. Format the error rate with Intl.NumberFormat's percent style (05), so
-//     German readers get "33,3 %".
+// Done when: `report` gives one line per path with every request for that
+// path counted, and an error rate written the way the reader's locale writes
+// a percentage ("33.3%" in en-US, "33,3 %" in de-DE).
 export interface Entry {
 	path: string;
 	status: number;

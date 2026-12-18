@@ -2,21 +2,18 @@
 
 // A package's "exports" in package.json lists the paths other code may
 // import. Everything else is private: importing it fails with
-// ERR_PACKAGE_PATH_NOT_EXPORTED, and the type checker refuses it too.
+// ERR_PACKAGE_PATH_NOT_EXPORTED, and the type checker refuses it too. That
+// is how a library keeps the freedom to move its internals, and why a deep
+// import into them breaks on the library's next patch release.
 //
 //	"exports": { ".": "./index.ts", "./testing": "./testing.ts" }
+//	import { fakeClock } from "@acme/time/testing";
 //
-// That is how a library keeps the freedom to move its internals. As a
-// consumer, import only what the package exports. A deep import into
-// someone's internals is the import that breaks on their next patch
-// release.
-//
-// The package.json here makes this folder the package @acme/slugs. Code
+// The package.json here makes this folder the package @acme/slugs, and code
 // inside a package can import it by its own name.
 //
-// TODO:
-//  1. Import normalize from the package's public entry point instead of its
-//     internals.
+// Done when: consumer.ts loads under Node and `tagFor` turns a label into a
+// tag.
 import { normalize } from "@acme/slugs/internal/normalize.ts";
 
 export function tagFor(label: string): string {

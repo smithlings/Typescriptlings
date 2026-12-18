@@ -2,22 +2,18 @@
 
 // A UserRepository: the one place that knows SQL, column names and the
 // driver's errors. Callers get Users and the repository's own errors, and
-// never see a row or an SQLite error code.
-//
-//	create   inserts with placeholders (02); a duplicate email becomes a
-//	         ConflictError the HTTP layer can map to 409 (18_http_server/04)
-//	find     maps the row (03, 04); a missing user is a NotFoundError
-//	         (10_errors/03), because the service asked for a user that must
-//	         exist
+// never see a row or an SQLite error code. The HTTP layer maps a conflict to
+// 409 (18_http_server) and a missing user to 404, without knowing which
+// database is underneath.
 //
 // SQLite reports a UNIQUE violation as an error whose errcode is 2067
-// (SQLITE_CONSTRAINT_UNIQUE).
+// (SQLITE_CONSTRAINT_UNIQUE). Placeholders (02) and row mapping (03, 04) are
+// already right here; two error paths are not.
 //
-// TODO:
-//  1. In create, turn a UNIQUE violation into a ConflictError, keeping the
-//     driver error as its cause. Let every other error through unchanged.
-//  2. In find, throw NotFoundError for a missing user instead of returning
-//     undefined.
+// Done when: `UserRepository` creates and finds users with NULL names mapped to
+// undefined; a duplicate email throws a `ConflictError` whose cause is the
+// driver's error; other database errors pass through unchanged; and finding a
+// missing id throws a `NotFoundError`.
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 
 export class NotFoundError extends Error {

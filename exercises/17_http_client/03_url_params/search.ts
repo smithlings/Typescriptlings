@@ -1,16 +1,16 @@
 // I AM NOT DONE
 
 // Building a query string with a template literal breaks on the first value
-// that contains &, = , # or a space: "rock & roll" becomes q=rock and a stray
-// " roll" parameter. URL and URLSearchParams encode every value for you:
+// that contains &, =, # or a space: "rock & roll" becomes q=rock and a stray
+// " roll" parameter, and "c#" loses everything after the #. The server gets
+// a different search from the one the user typed. URL and URLSearchParams
+// encode each value for you:
 //
-//	const url = new URL("/search", base);
-//	url.searchParams.set("q", query);
+//	const url = new URL("/v1/orders", base);
+//	url.searchParams.set("status", status);
 //
-// Use them for every URL that contains a value you did not type yourself.
-//
-// TODO:
-//  1. Build the URL with new URL and searchParams.
+// Done when: `search` sends any query, and the page number, to the server
+// exactly as given.
 export async function search(base: string, query: string, page: number): Promise<unknown> {
 	const url = `${base}/search?q=${query}&page=${page}`;
 	const res = await fetch(url);

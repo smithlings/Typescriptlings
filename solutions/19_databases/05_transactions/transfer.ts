@@ -1,21 +1,18 @@
-// Two statements that must both happen, such as taking money from one
-// account and adding it to another, need a transaction. Without one, an
-// error between them leaves the first change in place: the money is gone
-// from one account and never arrives in the other.
+// Two statements that must both happen, such as taking money from one account
+// and adding it to another, need a transaction. Without one, an error between
+// them leaves the first change in place: the money is gone from one account
+// and never arrives in the other.
 //
-//	db.exec("BEGIN");
-//	try {
-//		...;
-//		db.exec("COMMIT");
-//	} catch (err) {
-//		db.exec("ROLLBACK");
-//		throw err;
-//	}
+//	db.exec("BEGIN");    // changes from here on are provisional
+//	db.exec("COMMIT");   // keep them all
+//	db.exec("ROLLBACK"); // undo them all
 //
-// Rethrow after the rollback: the caller still needs to know it failed.
+// The caller still needs to know a transfer failed, so the error must reach
+// it after the database is put back.
 //
-// TODO:
-//  1. Run both updates in one transaction, rolling back on any error.
+// Done when: `transfer` moves the amount between two accounts, and on any
+// error (a missing account, an overdraft) changes nothing, leaves no
+// transaction open and still throws.
 import type { DatabaseSync } from "node:sqlite";
 
 export function transfer(db: DatabaseSync, from: number, to: number, cents: number): void {

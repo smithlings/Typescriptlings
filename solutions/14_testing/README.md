@@ -31,3 +31,6 @@ What makes a test able to fail:
 
 Do not read `mutants/` before you write your tests. Write the tests from the
 doc comment on the code, then let the grader tell you what you missed.
+
+The last exercise turns this around: its tests are written, and the code
+under them is wrong.

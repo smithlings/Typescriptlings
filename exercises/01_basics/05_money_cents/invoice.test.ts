@@ -8,5 +8,10 @@ test("totals are exact to the cent", () => {
 });
 
 test("an order of exactly the threshold ships free", () => {
-	assert.equal(freeShipping([70, 10], 80), true, "70 + 10 cents is 80 cents, but 0.7 + 0.1 dollars is 0.7999...: add whole cents");
+	assert.equal(freeShipping([70, 10], 80), true, "70 + 10 cents is exactly 80 cents, but 0.7 + 0.1 dollars is 0.7999..., just under 0.8");
+});
+
+test("an order below the threshold pays for shipping", () => {
+	assert.equal(freeShipping([70, 9], 80), false);
+	assert.equal(freeShipping([], 1), false);
 });

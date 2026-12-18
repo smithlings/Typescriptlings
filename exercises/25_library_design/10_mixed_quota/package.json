@@ -1,0 +1,8 @@
+{
+	"name": "@acme/quota",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./index.ts"
+	}
+}

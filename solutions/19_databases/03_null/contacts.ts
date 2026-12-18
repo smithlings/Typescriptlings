@@ -1,14 +1,14 @@
 // A nullable column comes back as null when it is empty. Your own types
-// probably use an optional field (phone?: string) or undefined for
-// "missing", and code downstream checks `=== undefined`, which null fails.
+// probably use an optional field (phone?: string) or undefined for "missing",
+// and code downstream checks `=== undefined`, which null fails.
 //
-// Decide what NULL means once, where the row becomes your type, and convert
-// it there:
+// Decide what NULL means once, at the place where a row becomes your type, so
+// nothing past that point ever sees a database null:
 //
-//	phone: row.phone === null ? undefined : String(row.phone)
+//	nickname: row.nickname ?? "anonymous", // NULL means "use the default"
 //
-// TODO:
-//  1. Turn a NULL phone into undefined when mapping the row.
+// Done when: `contact` returns a `Contact` whose phone is the stored number, or
+// undefined when the column is NULL.
 import type { DatabaseSync } from "node:sqlite";
 
 export interface Contact {

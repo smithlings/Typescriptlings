@@ -15,7 +15,7 @@ test("no more than limit calls run at once, and results keep their order", async
 	};
 	const names = Array.from({ length: 50 }, (_, i) => `img${i}.jpg`);
 	const thumbs = await mapLimit(names, 4, resize);
-	assert.equal(peak, 4, `${peak} resizes ran at once: cap them at the limit`);
+	assert.equal(peak, 4, `${peak} resizes ran at once, want 4 (the limit)`);
 	assert.deepEqual(
 		thumbs,
 		names.map((n) => `thumb-${n}`),

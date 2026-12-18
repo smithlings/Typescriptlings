@@ -6,7 +6,15 @@ pre-commit:
       run: npx biome check --no-errors-on-unmatched {staged_files}
     typecheck:
       glob: "{runner,solutions}/**/*.ts"
-      run: npm run typecheck && node runner/main.ts verify solutions
+      run: npm run typecheck && node --test "runner/*.test.ts" && node runner/main.ts verify solutions
+    content:
+      glob: "{runner,exercises,solutions}/**/*"
+      run: >-
+        node runner/main.ts verify shipped &&
+        node runner/main.ts verify hints &&
+        node runner/main.ts verify done &&
+        node runner/main.ts verify headers &&
+        node runner/main.ts verify compare
 
 commit-msg:
   commands:

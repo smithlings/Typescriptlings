@@ -9,5 +9,5 @@ test("the new playlist has the track at the end", () => {
 test("the caller's playlist is not changed", () => {
 	const mine = ["intro"];
 	withTrack(mine, "outro");
-	assert.deepEqual(mine, ["intro"], "push changed the caller's array: copy it first");
+	assert.deepEqual(mine, ["intro"], "the caller's array changed: push added the track to the array that was passed in");
 });

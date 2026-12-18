@@ -2,14 +2,14 @@
 // function, so the rules live in one place:
 //
 //	- URLs are built with URL, never by joining strings (03).
-//	- A non-2xx answer becomes an HttpError that carries the status, so
-//	  callers branch on err.status, not on the message (01, 10_errors/03).
+//	- A non-2xx answer becomes an error that carries the status, so callers
+//	  branch on err.status, not on the message (01, 10_errors/03).
 //	- Bodies are checked before they are returned (02, 08_json).
+//	- A method catches only the errors it can handle (10_errors/04).
 //
-// TODO:
-//  1. Throw HttpError with the status for any response that is not ok.
-//  2. In orderOrUndefined, turn a 404 into undefined and let every other
-//     error through (10_errors/04: handle only what you can handle).
+// Done when: `OrdersClient` rejects every non-2xx answer with an `HttpError`
+// carrying its status, `order` resolves with a checked order, and
+// `orderOrUndefined` turns a 404, and nothing else, into undefined.
 export class HttpError extends Error {
 	override name = "HttpError";
 	readonly status: number;

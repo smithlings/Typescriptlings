@@ -6,13 +6,12 @@
 //		while (n > 0) yield n--;
 //	}
 //
-// Use one when the input is large, slow or endless (lines of a log, rows
-// from a cursor) and the caller may stop early. Building the whole result
-// first reads every input item even when the caller wanted one chunk.
+// The source here may be large, slow or endless (lines of a log, rows from a
+// cursor), and the caller may stop after one chunk. Building the whole result
+// first reads every item of the source even then.
 //
-// TODO:
-//  1. Make chunks a generator that yields each chunk as soon as it is full,
-//     so a caller that stops early never reads the rest of the source.
+// Done when: `chunks` groups items into arrays of size, with a short last
+// chunk, and taking only the first chunk reads only that many items.
 export function* chunks<T>(source: Iterable<T>, size: number): Generator<T[]> {
 	let chunk: T[] = [];
 	for (const item of source) {

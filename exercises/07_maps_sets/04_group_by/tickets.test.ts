@@ -14,3 +14,16 @@ test("tickets are grouped by assignee, with unassigned ones together", () => {
 		[1, 3],
 	);
 });
+
+test("unassigned tickets can come first, and every ticket keeps its group", () => {
+	const groups = byAssignee([
+		{ id: 4, assignee: null },
+		{ id: 5, assignee: "grace" },
+		{ id: 6, assignee: null },
+	]);
+	assert.deepEqual([...groups.keys()], ["unassigned", "grace"]);
+	assert.deepEqual(
+		groups.get("unassigned")?.map((t) => t.id),
+		[4, 6],
+	);
+});

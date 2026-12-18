@@ -1,17 +1,20 @@
 // I AM NOT DONE
 
-// sort, reverse and splice change the array in place. ES2023 added copies
-// that return a new array instead: toSorted, toReversed, toSpliced, and with
-// (replace one element).
+// sort, reverse and splice change the array in place, and sort and reverse
+// return that same array, so the result looks like a copy but is not. ES2023
+// added versions that return a new array and leave the original alone.
 //
-//	const newest = orders.toSorted((a, b) => b.placedAt - a.placedAt);
+//	const backwards = steps.toReversed(); // steps is unchanged
 //
-// Use the to- versions on data you did not create, such as props, state, or
-// an array a caller passed in. Sorting a React state array in place is a
-// classic way to make a component stop re-rendering.
+// Do not reorder data you did not create, such as props, state, or an array a
+// caller passed in. Sorting React state in place is a classic way to make a
+// component stop re-rendering.
 //
 // TODO:
 //  1. Return the newest orders without reordering the caller's array.
+//
+// Done when: `newestFirst` returns the newest orders up to the limit, newest
+// first, and the caller's array keeps its order.
 export interface Order {
 	id: string;
 	placedAt: number;

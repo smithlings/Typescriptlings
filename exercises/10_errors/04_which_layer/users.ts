@@ -3,18 +3,18 @@
 // Three layers, one request: GET /users/:id.
 //
 //	repository  reads the store, throws NotFoundError for a missing row
-//	service     applies the rules, lets errors it cannot fix pass up
-//	handler     the edge: turns errors into status codes, logs the unknown
+//	service     applies the business rules
+//	handler     the edge: turns errors into status codes and reports them
 //
 // The service below catches everything, logs it, and returns null. That
 // looks careful and is two bugs: a broken database now reads as "no such
 // user" (a 404 for an outage), and the error is logged in the wrong place, so
-// the handler has nothing left to report.
+// the handler has nothing left to report. The chapter README has the rule.
 //
-// TODO:
-//  1. Take the try/catch out of the service. It has nothing to add.
-//  2. In the handler, answer 404 for NotFoundError and 500 for anything
-//     else, logging only the 500.
+// Done when: `getUserHandler`, with a `UserService` over a `UserRepository`
+// and a `UserStore`, answers 200 for a user, 404 (not logged) for a missing
+// one, and 500 for a broken store, passing the original error to the
+// `Logger` exactly once.
 export class NotFoundError extends Error {
 	override name = "NotFoundError";
 }

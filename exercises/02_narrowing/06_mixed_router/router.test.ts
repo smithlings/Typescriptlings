@@ -12,5 +12,9 @@ test("each event type is routed with its own fields", () => {
 });
 
 test("an attempt of 0 is reported as 0", () => {
-	assert.equal(route({ type: "invoice.paid", invoiceId: "in_3", attempt: 0 }), "mark in_3 paid (attempt 0)");
+	assert.equal(
+		route({ type: "invoice.paid", invoiceId: "in_3", attempt: 0 }),
+		"mark in_3 paid (attempt 0)",
+		"an attempt of 0 was replaced by the default",
+	);
 });

@@ -6,14 +6,15 @@
 //	Schema.parse(data)      throws a ZodError
 //	Schema.safeParse(data)  returns { success: true, data } or { success: false, error }
 //
-// A request body is the client's mistake and part of normal use: safeParse,
-// and answer 400. Settings read at startup are the operator's mistake: parse,
-// and let the service refuse to start. Wrapping parse in try/catch to get a
-// 400 works, but it is safeParse with extra steps.
+// A request body is the client's mistake and part of normal use; a thrown
+// error there becomes a 500 for a typo in a form. Settings read at startup
+// are the operator's mistake, and the service should refuse to start.
+// Wrapping one call in try/catch to get the other's behaviour works, and
+// says the wrong thing to the reader.
 //
-// TODO:
-//  1. Answer a bad comment with 400 and the problems, using safeParse.
-//  2. Leave loadSettings throwing.
+// Done when: `postComment` answers 201 with the trimmed comment, or 400 with
+// a body that names the bad field, without throwing; and `loadSettings`
+// throws a ZodError for bad settings.
 import { z } from "zod";
 
 const Settings = z.object({

@@ -1,16 +1,20 @@
 // I AM NOT DONE
 
-// A union type says a value is one of several things. Before you use it,
-// narrow it: check which one it is, and inside that branch TypeScript knows
-// the narrower type.
+// A union type says a value is one of several things. Before using it as one
+// of them, narrow it: check which it is, and inside that branch TypeScript
+// knows the narrower type. Without the check, the compiler stops you calling
+// a string method on what may be a number.
 //
 //	function len(x: string | string[]) {
-//		if (typeof x === "string") return 1; // x: string here
-//		return x.length;                     // x: string[] here
+//		if (Array.isArray(x)) return x.length; // x: string[] here
+//		return 1;                              // x: string here
 //	}
 //
 // TODO:
-//  1. Narrow port with typeof before treating it as a string.
+//  1. Read the compile error on port.
+//  2. Handle each member of the union in its own branch.
+//
+// Done when: `portNumber` turns both 8080 and "8443" into a number.
 /** A port from a config file, which may be written as 8080 or "8080". */
 export function portNumber(port: number | string): number {
 	return Number(port.trim());

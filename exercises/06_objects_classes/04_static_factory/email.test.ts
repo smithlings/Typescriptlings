@@ -11,6 +11,6 @@ test("invalid addresses are refused", () => {
 });
 
 test("an Email cannot be made without parse", () => {
-	// @ts-expect-error: the constructor must be private
+	// @ts-expect-error: code outside Email built one without going through parse
 	void new Email("nope");
 });

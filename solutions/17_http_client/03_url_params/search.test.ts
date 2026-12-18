@@ -25,6 +25,7 @@ test("the query reaches the server exactly as typed", async (t) => {
 		json(res, 200, { q: params.get("q"), page: params.get("page") });
 	});
 	for (const q of ["rock & roll", "c#", "a=b", "100% cotton"]) {
-		assert.deepEqual(await search(base, q, 2), { q, page: "2" }, `${JSON.stringify(q)} arrived changed: encode it`);
+		const got = await search(base, q, 2);
+		assert.deepEqual(got, { q, page: "2" }, `searching for ${JSON.stringify(q)} reached the server as ${JSON.stringify(got)}`);
 	}
 });

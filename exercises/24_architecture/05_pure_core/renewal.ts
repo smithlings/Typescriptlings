@@ -2,18 +2,19 @@
 
 // A function that loads data, decides, and writes the result can only be
 // tested with fakes for everything it touches, so its rules get one or two
-// tests instead of one per case. Split it:
+// tests instead of one per case. Pulling the decision out leaves two parts:
 //
-//	decide(sub, now)  pure: data in, decision out; test every row of its table
-//	renew(id, deps)   the shell: load, call decide, act; one or two tests
+//	a pure core   data in, decision out; test every row of its table
+//	a thin shell  load, ask the core, act; one or two tests
 //
 // The smell is a long function with awaits between its if statements, or a
-// rule that is only tested through a mocked database.
+// rule that is only tested through a mocked database. The rules, in order:
+// canceled is skipped; 3 or more failed charges is canceled; before
+// renewsAt is skipped; otherwise charge.
 //
-// TODO:
-//  1. Move the rules out of renew into an exported, pure decide(sub, now)
-//     that implements the table in its doc comment.
-//  2. Make renew load, call decide, and act on the decision.
+// Done when: `decide` returns the `Decision` for any `Subscription` at a
+// given time, without I/O, and `renew` loads, decides and acts: a paid charge
+// pushes renewsAt on and clears failures, a failed one counts against it.
 const MAX_FAILED_CHARGES = 3;
 const PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
 

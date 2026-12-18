@@ -1,14 +1,14 @@
-// JSON has no date type. JSON.stringify turns a Date into an ISO string, and
-// JSON.parse leaves it a string, so a round trip quietly changes the type. A
-// cast (as Booking) hides it until someone calls .getTime() on a string.
+// JSON has no date type, yet data holding dates goes through JSON all the
+// time: API responses, caches, files. Know what a Date is after a round trip
+// before trusting the type written on the result.
 //
-// Convert explicitly when you read, and fail when the text is not a date:
+//	const sent = JSON.stringify({ at: new Date(0) });
 //
-//	const at = new Date(text);
-//	if (Number.isNaN(at.getTime())) throw new Error(`bad date: ${text}`);
+// Building a Date from bad text does not throw: new Date("soon") is a Date
+// whose getTime() is NaN.
 //
-// TODO:
-//  1. Turn startsAt back into a Date, and throw on an invalid one.
+// Done when: `fromJSON` returns a `Booking` whose startsAt is a real Date, and
+// throws an error mentioning "invalid startsAt" when it is not a date.
 export interface Booking {
 	room: string;
 	startsAt: Date;

@@ -1,17 +1,16 @@
 // I AM NOT DONE
 
-// Annotating a constant with a wide type (const r: Record<string, Route>)
-// throws away what TypeScript knew about it: the exact keys are gone, so
-// routes.hmoe compiles. `satisfies` checks the value against the type but
-// keeps the narrow type the value already has:
+// Giving a constant a wide type, by annotation or by `as`, throws away what
+// TypeScript knew about it: the exact keys are gone, so routes.hmoe compiles
+// and reading any key may be undefined. `as` also checks almost nothing. The
+// `satisfies` operator checks the value against a type but keeps the narrow
+// type the value already has:
 //
-//	const routes = { home: "/", about: "/about" } satisfies Record<string, string>;
-//	routes.hmoe; // error: no such key
+//	const server = { port: 8080, host: "localhost" } satisfies ServerConfig;
+//	server.port.toFixed(0); // port is still the number 8080
 //
-// Use it for config objects and lookup tables.
-//
-// TODO:
-//  1. Use satisfies so RouteName is the union of the real keys.
+// Done when: `href` resolves each name in `routes` to its path, and
+// `RouteName` accepts only the real route names.
 export interface Route {
 	path: string;
 	auth: boolean;

@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-const REDIRECT = join(import.meta.dirname, "redirect.ts");
+// A file URL, not a path: --import reads C:\... on Windows as a URL with scheme c:.
+const REDIRECT = pathToFileURL(join(import.meta.dirname, "redirect.ts")).href;
 
 /**
  * Runs the learner's test file once against each file in dir/mutants/. Each

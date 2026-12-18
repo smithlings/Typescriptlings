@@ -1,17 +1,18 @@
 // I AM NOT DONE
 
-// A class can take type parameters too. The cache below stores any kind of
-// value, and each instance remembers which kind, so get() needs no cast:
+// A class can take type parameters too. The cache below stores unknown, so
+// every get() needs a cast at the call site, and a cast to the wrong type
+// compiles. Each instance should remember which kind of value it holds:
 //
-//	const sessions = new TtlCache<Session>(60_000, Date.now);
-//	sessions.get("abc"); // Session | undefined
+//	const queue = new Queue<EmailJob>();
+//	queue.take(); // EmailJob | undefined
 //
-// The clock is passed in rather than read from Date.now inside, so a test
-// can move time forward without waiting. Expired entries must not come back.
+// The clock is passed in rather than read from Date.now inside, so a test can
+// move time forward without waiting.
 //
-// TODO:
-//  1. Make TtlCache generic in the value type V.
-//  2. Treat an entry as expired once ttlMs has passed since it was set.
+// Done when: a `TtlCache` made for one value type gives that type back from
+// get(), returns an entry until its ttl has passed, and has forgotten it once
+// exactly ttl milliseconds have passed since it was set.
 export class TtlCache {
 	readonly #entries = new Map<string, { value: unknown; expiresAt: number }>();
 	readonly #ttlMs: number;
