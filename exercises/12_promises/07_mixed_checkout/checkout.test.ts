@@ -24,7 +24,7 @@ test("both lookups are in flight at once", async () => {
 	};
 	const result = priceCart(catalog, new Map([["MUG-1", 2]]));
 	await setImmediate();
-	assert.deepEqual(started, ["prices", "stock"], "the stock lookup waited for prices: use Promise.all");
+	assert.deepEqual(started, ["prices", "stock"], "the stock lookup did not start until prices had answered");
 	p.resolve(prices);
 	s.resolve(new Map([["MUG-1", 5]]));
 	assert.deepEqual(await result, { ok: true, totalCents: 2500 });

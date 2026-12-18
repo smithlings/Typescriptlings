@@ -10,5 +10,10 @@ test("a failed download falls back to the default", async () => {
 	const failing = async (): Promise<string> => {
 		throw new Error("503 from CDN");
 	};
-	assert.equal(await avatarFor("u1", failing), DEFAULT_AVATAR, "the rejection escaped the try: return await it");
+	const got = await avatarFor("u1", failing).catch((err: unknown) => err);
+	assert.equal(
+		got,
+		DEFAULT_AVATAR,
+		`avatarFor rejected with ${got}, want the default avatar: the download rejected after the try had already finished`,
+	);
 });

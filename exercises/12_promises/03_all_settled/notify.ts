@@ -1,16 +1,16 @@
 // I AM NOT DONE
 
 // Promise.all gives up on the first rejection and throws away every other
-// result. When each part is useful on its own (send to email, SMS and push;
-// one being down should not cancel the others) use Promise.allSettled. It
-// always resolves, with one entry per promise:
+// result. When each part is useful on its own (send to email, SMS and push)
+// one channel being down must not turn the whole broadcast into a failure,
+// or hide which channels did deliver.
 //
-//	{ status: "fulfilled", value } | { status: "rejected", reason }
+//	type Outcome<T> = { status: "fulfilled"; value: T } | { status: "rejected"; reason: unknown };
 //
-// Then decide, per entry, what a failure means. Here it means "report it".
+// Then decide, per part, what a failure means. Here it means "report it".
 //
-// TODO:
-//  1. Send on every channel even if one fails, and report each outcome.
+// Done when: `broadcast` sends on every channel even when one fails, and
+// reports which channel names were sent and which failed.
 export type Channel = (message: string) => Promise<void>;
 
 export async function broadcast(

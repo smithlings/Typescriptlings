@@ -1,18 +1,14 @@
-// Inside try, `return promise` hands the promise to the caller unsettled.
-// If it rejects later, the rejection happens outside the try, and the catch
-// never runs. `return await promise` settles it here, inside the try:
+// A fallback for a download that can fail: try the CDN, and if anything goes
+// wrong, show the default avatar rather than a broken image. A try/catch in
+// an async function covers what happens inside the try, and for a promise
+// "inside" is not always where it looks.
 //
-//	try {
-//		return await fetchAvatar(id);
-//	} catch {
-//		return DEFAULT_AVATAR;
+//	async function latestBuild(repo: Repo): Promise<Build> {
+//		return repo.fetchLatest(); // an async function may return a promise
 //	}
 //
-// Outside a try block the two are the same, so write return await only
-// where a try or a finally needs it.
-//
-// TODO:
-//  1. Make the fallback apply when the download rejects.
+// Done when: `avatarFor` returns the downloaded URL, and `DEFAULT_AVATAR`
+// when the download rejects.
 export const DEFAULT_AVATAR = "https://example.com/avatars/default.png";
 
 export async function avatarFor(userId: string, download: (id: string) => Promise<string>): Promise<string> {

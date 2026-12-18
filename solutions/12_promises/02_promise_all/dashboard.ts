@@ -1,14 +1,15 @@
 // Each await pauses until its promise settles, so three awaits in a row take
-// the sum of the three waits. When the calls do not depend on each other,
-// start them all, then wait for all of them:
+// the sum of the three waits. When the calls do not depend on each other, a
+// dashboard that could load in 200ms takes 600ms.
 //
-//	const [user, orders] = await Promise.all([api.user(id), api.orders(id)]);
+//	const rates = await fx.rates(); // 200ms
+//	const fees = await bank.fees(); // 200ms more, though it needs no rates
 //
-// Promise.all rejects as soon as one rejects. Use it when the result is
-// useless without every part, as on this dashboard.
+// Here the dashboard is useless without every part, so one failed request
+// may fail the whole load.
 //
-// TODO:
-//  1. Start the three requests together and await them with Promise.all.
+// Done when: `loadDashboard` has all three `DashboardApi` requests started
+// before waiting for any of them, and returns "<name> (<plan>): <n> unread".
 export interface DashboardApi {
 	profile(userId: string): Promise<{ name: string }>;
 	unread(userId: string): Promise<number>;

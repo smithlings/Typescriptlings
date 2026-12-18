@@ -2,21 +2,18 @@
 
 // Calling an async function without await starts it and walks away. If it
 // then rejects, nobody is listening: Node reports an unhandled rejection and,
-// by default, exits the process. A failing analytics call can take down the
-// whole server.
+// by default, exits the process. A failing audit call can take down the whole
+// server.
 //
-// Decide for every call. If the caller needs the outcome, await it. If the
-// work is truly background (an audit entry, a metric), say so in the code
-// and give the rejection somewhere to go:
+//	void sendWelcomeEmail(user); // started, and nobody hears if it fails
 //
-//	audit.record(event).catch((err) => log.error("audit", err));
+// Decide for every call: if the caller needs the outcome, wait for it. The
+// test runner fails a test that leaves a rejection unhandled, and shows the
+// rejected error itself, here "audit service unavailable".
 //
-// The test runner fails a test that leaves a rejection unhandled, and shows
-// the rejected error itself, here "audit service unavailable".
-//
-// TODO:
-//  1. Keep the audit call in the background, but log its failure instead of
-//     leaving the rejection unhandled.
+// Done when: `signup` returns the new user id without waiting for the audit
+// entry, and a failed audit entry reaches logError instead of being left
+// unhandled.
 export interface Deps {
 	saveUser(email: string): Promise<string>;
 	recordAudit(event: string): Promise<void>;
