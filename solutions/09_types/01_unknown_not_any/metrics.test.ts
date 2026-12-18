@@ -8,6 +8,11 @@ test("finite numbers are kept", () => {
 
 test("anything else reads as 0", () => {
 	for (const v of ["42", null, undefined, NaN, Infinity, { value: 1 }]) {
-		assert.equal(gauge(v), 0, `${String(v)} should read as 0`);
+		const got = gauge(v);
+		assert.equal(
+			got,
+			0,
+			`${String(v)} came back as ${JSON.stringify(got)} although gauge promises a number; a value typed any reached the return unchecked`,
+		);
 	}
 });
