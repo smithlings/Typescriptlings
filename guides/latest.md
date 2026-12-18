@@ -5,16 +5,25 @@ JavaScript or TypeScript feature that is new in the toolchain this repo
 targets, and nothing older. `.nvmrc` and `engines` in `package.json` name
 the Node release, `package.json` names the TypeScript release, and the
 chapter README names both in its title. Today they are Node 26 and
-TypeScript 7.0.
+TypeScript 7.1.
 
 A feature is "new" when it reached the current ECMAScript edition, or it
 runs unflagged in the targeted Node and is typed in TypeScript's `esnext`
 lib for the first time. A feature that runs but is not typed (such as
-`Math.sumPrecise` in TypeScript 7.0) waits for the next rotation.
+`Iterator.concat` in TypeScript 7.0) waits until TypeScript types it, and
+one that is typed but does not run (such as `Math.sumPrecise` in
+TypeScript 7.1 on Node 26) waits until Node ships it.
 
-When Node or TypeScript ships a release the repo moves to, the chapter's
-exercises move into the topical chapters they belong to, and the chapter is
-rebuilt. The directory keeps its name.
+When the repo moves to a new Node major, or a new TypeScript major, the
+chapter's exercises move into the topical chapters they belong to, and the
+chapter is rebuilt (a rotation). When only TypeScript moves by a minor
+release (7.0 to 7.1, with Node unchanged), there is no rotation: the
+features that release makes "new" are added to the chapter as extra
+exercises before its mixed exercise, the mixed exercise is renumbered, and
+the README title and table are updated. That is how 7.1 added
+`Iterator.concat` and `JSON.rawJSON` to the Node 26 chapter. A minor
+brings too little to fill a chapter, and rotating would move exercises
+out after only a few months. The directory keeps its name either way.
 
 ## The rule
 
@@ -32,7 +41,23 @@ rebuilt. The directory keeps its name.
    same rotation, and so does the table in
    [writing-exercises.md](writing-exercises.md).
 
-## Steps for a new release
+## Steps for a TypeScript minor (no rotation)
+
+1. Update TypeScript in `package.json` and run
+   `node runner/main.ts verify solutions`. Fix anything that fails.
+2. Probe what the release newly types with `node -e` and with `tsc`. Run
+   `tsc` on a scratch file outside the repo, or pass `--ignoreConfig`:
+   since TypeScript 7.1, `tsc file.ts` in a directory that has a
+   `tsconfig.json` stops with error TS5112 instead of compiling the file.
+   For example
+   `npx tsc --ignoreConfig --noEmit --strict --lib esnext --target esnext probe.ts`.
+3. Write one exercise per new feature, add it before the mixed exercise,
+   renumber the mixed exercise, and use the feature in it if it fits.
+4. Update the chapter README: title, table row with a destination for
+   each new exercise, and the left-out list.
+5. Run both checks: every exercise fails as shipped, every solution passes.
+
+## Steps for a new release (rotation)
 
 Using Node 28 as the example.
 
@@ -53,7 +78,9 @@ Using Node 28 as the example.
 7. Read the Node release notes, the TypeScript release notes, and the
    [TC39 finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md).
    Pick the changes a working web developer will meet. Probe each one with
-   `node -e` and with `tsc` before writing about it. Write one exercise
+   `node -e` and with `tsc` before writing about it. Inside the repo, a
+   `tsc probe.ts` needs `--ignoreConfig` (error TS5112 otherwise, since
+   TypeScript 7.1); `tsc -p` with a config is unaffected. Write one exercise
    each, then a mixed exercise that also uses an earlier chapter.
 8. Rewrite the chapter README: the releases, the table with a destination
    for every exercise, and the features left out with the reason for each.
