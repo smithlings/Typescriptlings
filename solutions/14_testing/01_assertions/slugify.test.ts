@@ -1,19 +1,18 @@
 // A test calls the code with an input you chose and compares the result with
 // a value you worked out by hand:
 //
-//	test("a title with punctuation becomes dashes", () => {
-//		assert.equal(slugify("Ship it!"), "ship-it");
+//	test("initials are the first letter of each name", () => {
+//		assert.equal(initials("Ada Lovelace"), "AL");
 //	});
 //
-// The test below passes, and it would still pass if slugify forgot to
-// lowercase, or left a dash at the end. A test that cannot fail checks
-// nothing. Read slugify's doc comment and test each thing it promises.
+// A test that cannot fail checks nothing. The test below passes, and it
+// would still pass if slugify broke most of what its doc comment promises.
+// The grader plants one bug at a time in a copy of slugify.ts and reruns your
+// tests against each copy; every run has to fail.
 //
-// TODO:
-//  1. Add tests for each rule: lowercase, runs of punctuation and spaces
-//     become one dash, no dash at either end, accents folded ("é" to "e").
-//  2. Run the exercise. The grader names any planted bug that your tests
-//     let through.
+// Done when: your tests of `slugify` fail if it keeps capitals, turns each
+// separator into its own dash, leaves a dash at either end, or drops accented
+// letters instead of folding them to plain ones.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { slugify } from "./slugify.ts";
