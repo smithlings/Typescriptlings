@@ -1,14 +1,17 @@
 // I AM NOT DONE
 
-// Count log lines by level, in the order levels first appear, and stop at
-// the first FATAL line: nothing after a crash is trustworthy.
+// Count log lines by level, in the order levels first appear, and stop at the
+// first FATAL line: nothing after a crash is trustworthy.
 //
 //	tally(["INFO a", "WARN b", "INFO c"]) // [["INFO", 2], ["WARN", 1]]
 //
 // TODO:
-//  1. Loop over the lines' values (01).
-//  2. A line with no level is skipped. Use ?? when reading the count (02_narrowing).
-//  3. Stop the loop at FATAL, after counting it.
+//  1. Keep the loop over the lines' values (01).
+//  2. Skip lines that have no level.
+//  3. Stop the scan at FATAL, after counting it (03).
+//
+// Done when: `tally` counts levels in first-seen order, skips blank lines, and
+// counts nothing after the first FATAL.
 export function tally(lines: readonly string[]): [string, number][] {
 	const counts = new Map<string, number>();
 	for (const line of lines) {
