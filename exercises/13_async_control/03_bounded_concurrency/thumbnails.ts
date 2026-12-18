@@ -1,18 +1,17 @@
 // I AM NOT DONE
 
-// Promise.all(items.map(work)) starts every item at once. For ten items that
-// is fine. For ten thousand it opens ten thousand sockets or file handles,
-// hits rate limits, and runs out of memory. Cap how many run at a time:
-// start `limit` workers that each take the next item until none are left.
+// Mapping a list to one promise per item starts every item at once. For ten
+// items that is fine. For ten thousand it opens ten thousand sockets or file
+// handles, hits rate limits, and runs out of memory.
 //
-//	await Promise.all(Array.from({ length: limit }, async () => {
-//		while (next < items.length) { const i = next++; results[i] = await work(items[i]); }
-//	}));
+//	const pages = await Promise.all(urls.map((url) => fetch(url, { signal })));
 //
-// p-limit on npm does the same; the loop above is short enough to own.
+// p-limit on npm caps how many run at a time. The code that does it is short
+// enough to own.
 //
-// TODO:
-//  1. Run at most `limit` calls at once, and keep results in input order.
+// Done when: `mapLimit` never has more than limit calls of work running at
+// once, returns the results in input order, and rejects a limit below 1 with
+// a RangeError.
 export async function mapLimit<T, R>(items: readonly T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
 	if (!Number.isInteger(limit) || limit < 1) throw new RangeError(`limit must be a whole number of 1 or more, got ${limit}`);
 	return Promise.all(items.map(work));

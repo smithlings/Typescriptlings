@@ -1,14 +1,14 @@
 // I AM NOT DONE
 
-// Process a queue of email jobs with a few workers. A failing job is
-// recorded and the rest carry on; an abort stops the workers from taking new
-// jobs.
+// Process a queue of email jobs with a few workers. A failing job is recorded
+// and the rest carry on; an abort stops the workers from taking new jobs.
+// Uses ideas from this chapter, 12_promises and 10_errors.
 //
-// TODO:
-//  1. Run at most `workers` jobs at once (03).
-//  2. Record each job's failure as a value instead of rejecting the whole
-//     run (12_promises/03, 10_errors).
-//  3. Check the signal before taking each job (01).
+//	type Outcome = { id: string; ok: true } | { id: string; ok: false; error: string };
+//
+// Done when: `runJobs` runs at most workers `Job`s at once, returns one
+// outcome per job (a failed one with its error message), and once the signal
+// aborts takes no new job and rejects with the abort reason.
 export interface Job {
 	id: string;
 	to: string;

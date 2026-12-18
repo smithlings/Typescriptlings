@@ -15,6 +15,14 @@ test("an abort stops the export before the next row", async () => {
 		if (id === "b") controller.abort(new Error("user closed the tab"));
 		return `row ${id}`;
 	};
-	await assert.rejects(exportRows(["a", "b", "c", "d"], fetchRow, controller.signal), /user closed the tab/);
-	assert.deepEqual(fetched, ["a", "b"], "rows after the abort were still fetched");
+	const outcome = await exportRows(["a", "b", "c", "d"], fetchRow, controller.signal).then(
+		(rows) => `resolved with ${rows.length} rows`,
+		(err: unknown) => err,
+	);
+	assert.deepEqual(
+		fetched,
+		["a", "b"],
+		"the controller aborted while row b was being fetched, and rows c and d were fetched anyway: abort() alone stops nothing",
+	);
+	assert.match(String(outcome), /user closed the tab/, `exportRows ${outcome}, want a rejection with the abort reason`);
 });
