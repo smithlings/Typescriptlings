@@ -1,18 +1,19 @@
 // I AM NOT DONE
 
 // keyof T is the union of T's keys, and T[K] is the type stored under key K.
-// Together they type functions that take a field name as a string, and the
-// compiler rejects a field that does not exist:
+// They type functions that take a field name as a string, where a plain
+// string parameter would turn every typo into a runtime undefined:
 //
-//	function get<T, K extends keyof T>(obj: T, key: K): T[K] {
-//		return obj[key];
-//	}
+//	type Invoice = { id: string; totalCents: number };
+//	type Field = keyof Invoice; // "id" | "totalCents"
+//	type Total = Invoice["totalCents"]; // number
 //
-// Use them where a column, sort key or form field is chosen by name. A
-// plain string parameter there turns every typo into a runtime undefined.
+// pluck below already rejects a field that does not exist. The test file
+// still does not compile: read the error.
 //
-// TODO:
-//  1. Type key as one of T's keys, and the result as that field's type.
-export function pluck<T>(rows: readonly T[], key: string): unknown[] {
-	return rows.map((row) => (row as Record<string, unknown>)[key]);
+// Done when: `pluck` returns one field from each row, typed as that field's
+// type (number[] for totalCents), and a field that does not exist does not
+// compile.
+export function pluck<T>(rows: readonly T[], key: keyof T): T[keyof T][] {
+	return rows.map((row) => row[key]);
 }

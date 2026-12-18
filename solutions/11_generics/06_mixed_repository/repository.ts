@@ -2,13 +2,16 @@
 // orders and invoices, and each instance knows its entity type.
 //
 //	const orders = new Repository<Order>();
-//	orders.where("status", "paid"); // Order[]
+//	orders.save({ id: "o1", status: "paid", totalCents: 500 });
 //
-// TODO:
-//  1. Constrain T to things with a string id (02).
-//  2. Type where's field and value with keyof and T[K] (03), so a wrong
-//     field or a wrong value type does not compile.
-//  3. Return a copy from all(), never the internal map (05_arrays).
+// where() takes its field as any string and its value as unknown, so a
+// misspelt field or an impossible value compiles and quietly matches
+// nothing. Uses ideas from this chapter and from 05_arrays.
+//
+// Done when: a `Repository` stores rows by id, all() returns a list the
+// caller may change freely, where() returns the rows whose field equals the
+// value, a wrong field or a value of the wrong type for that field does not
+// compile, and only rows with a string id can be stored.
 export class Repository<T extends { readonly id: string }> {
 	readonly #rows = new Map<string, T>();
 

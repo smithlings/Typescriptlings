@@ -22,5 +22,5 @@ test("taking the first chunk reads only that much of the source", () => {
 	const log = lines(100_000);
 	const first = chunks(log.source, 10).next().value;
 	assert.equal(first?.length, 10);
-	assert.equal(log.read(), 10, `read ${log.read()} lines to produce one chunk of 10: yield as you go`);
+	assert.equal(log.read(), 10, `read ${log.read()} lines of the source to produce one chunk of 10, want 10`);
 });
