@@ -1,8 +1,9 @@
-// Node ships an argument parser: util.parseArgs. It handles --port 8080,
-// --port=8080, -v, positionals and defaults, and with strict: true it throws
-// on a flag it does not know, so a typo like --prot fails loudly instead of
-// being ignored. For a small CLI you do not need commander or yargs, and a
-// hand-written loop always misses one of those forms.
+// A hand-written argument loop always misses a form: --port=8080 next to
+// --port 8080, -p for --port, or a typo like --prot that it quietly treats
+// as a file name. Node ships a parser, util.parseArgs, that knows all the
+// forms, fills in defaults, and with strict: true throws on a flag it does
+// not know, so a typo fails loudly. For a small CLI you do not need commander
+// or yargs.
 //
 //	const { values, positionals } = parseArgs({
 //		args,
@@ -10,9 +11,9 @@
 //		allowPositionals: true,
 //	});
 //
-// TODO:
-//  1. Replace the hand-written loop with parseArgs, strict, with defaults
-//     of "8080" for port and false for verbose.
+// Done when: `parseCli` reads --port/-p (default 8080) and --verbose/-v in
+// every common form, keeps the other arguments as files, and throws for an
+// unknown flag or a port that is not a number.
 import { parseArgs } from "node:util";
 
 export interface CliOptions {

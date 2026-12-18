@@ -1,21 +1,22 @@
 // I AM NOT DONE
 
 // Date is one instant counted in milliseconds. Calendar questions ("same
-// time tomorrow", "one month later") are not millisecond questions: a day
-// across a daylight saving change is 23 or 25 hours, and months have
-// different lengths. Adding 86_400_000 ms gets both wrong.
+// time tomorrow", "one month later") are not millisecond questions, and
+// turning them into milliseconds answers a different question.
 //
-// Temporal, built into Node 26, keeps the calendar and the time zone with
-// the value and does calendar arithmetic:
+// Temporal, built into Node 26, keeps the calendar and the time zone with the
+// value and does calendar arithmetic:
 //
-//	zoned.add({ days: 1 });              // same wall-clock time tomorrow
-//	Temporal.PlainDate.from("2026-01-31").add({ months: 1 }); // 2026-02-28
+//	zoned.add({ hours: 2 });       // two hours later, in the same zone
+//	plainDate.add({ years: 1 });   // the same date next year
+//	plainDate.until(other).days;   // whole days between two dates
 //
 // Use ZonedDateTime for things people schedule in a place, PlainDate for
 // dates without a time (birthdays, renewals), and Instant for timestamps.
 //
-// TODO:
-//  1. Do both calculations with Temporal's add, not milliseconds or Date.
+// Done when: `nextOccurrence` gives the same wall-clock time on the next day
+// in the meeting's zone, and `renewsOn` gives the date some months later,
+// clamped to the end of a shorter month.
 /** The same wall-clock time on the next day, in the meeting's time zone. */
 export function nextOccurrence(at: Temporal.ZonedDateTime): Temporal.ZonedDateTime {
 	return Temporal.Instant.fromEpochMilliseconds(at.epochMilliseconds + 24 * 60 * 60 * 1000).toZonedDateTimeISO(at.timeZoneId);

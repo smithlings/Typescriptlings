@@ -4,18 +4,18 @@
 // The *Sync functions block the whole process while the disk works, so one
 // slow read stalls every other request.
 //
-// mkdir with { recursive: true } creates every missing parent folder, and it
-// does not fail when the folder already exists, so you never need to check
-// first (and checking first is a race anyway):
+// Creating a folder raises two questions: what if its parent is missing, and
+// what if it already exists? Checking first with access() or stat() is a
+// race, because another request can create the folder between the check and
+// the mkdir. Read the options mkdir takes:
 //
-//	await mkdir(join(root, "2026", "03"), { recursive: true });
+//	await mkdir(dir, { mode: 0o750 });
 //
 // In tests, make a fresh folder with mkdtemp under os.tmpdir() and delete it
 // in t.after, so runs never see each other's files.
 //
-// TODO:
-//  1. Make saveReport create the year and month folders, including when
-//     they already exist.
+// Done when: `saveReport` writes the file to root/YYYY/MM/name, creating the
+// folders on the first report of a month and not failing on the second.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
