@@ -1,17 +1,18 @@
-// Another service's JSON is outside data, like a request body: its shape is a
-// promise someone else made, and they can break it in a deploy you never
-// hear about. `await res.json() as Forecast` believes them, and the wrong
-// shape fails three functions later with "cannot read properties of null".
-//
-// Narrow it where it arrives and fail there, naming what was wrong:
+// Another service's JSON is outside data, like a request body: its shape is
+// a promise someone else made, and they can break it in a deploy you never
+// hear about. A cast such as `as Forecast` believes them, and a wrong shape
+// fails three functions later with "cannot read properties of null", far
+// from the request that caused it. Treat the body as unknown and fail where
+// it arrives, saying what was wrong:
 //
 //	const data: unknown = await res.json();
-//	if (!isForecast(data)) throw new Error(`weather API: unexpected body`);
+//	if (!isInvoice(data)) throw new Error("billing API: unexpected body");
 //
 // Chapters 21 and 22 do this with a schema validator.
 //
-// TODO:
-//  1. Treat the body as unknown and check it before returning a Forecast.
+// Done when: `forecast` resolves with a `Forecast` only when the body has a
+// string city and a numeric celsius, and rejects with "unexpected body"
+// otherwise.
 export interface Forecast {
 	city: string;
 	celsius: number;

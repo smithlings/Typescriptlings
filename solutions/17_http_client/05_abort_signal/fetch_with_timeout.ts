@@ -1,19 +1,18 @@
 // A request with no deadline can hang for minutes. Every outbound call needs
 // one, and the caller often has its own reason to give up too: the user
 // navigated away, or the incoming request that started this one was closed.
+// A request should stop at whichever comes first. fetch takes one
+// AbortSignal:
 //
-// Take the caller's AbortSignal, make one for the timeout, and combine them
-// with AbortSignal.any. The request stops at whichever fires first:
-//
-//	const signal = AbortSignal.any([callerSignal, AbortSignal.timeout(ms)]);
-//	await fetch(url, { signal });
+//	await fetch(url, { signal: AbortSignal.timeout(5_000) });
+//	controller.abort(); // rejects any fetch given controller.signal
 //
 // An aborted fetch rejects with a DOMException named "AbortError" (or
 // "TimeoutError" for AbortSignal.timeout).
 //
-// TODO:
-//  1. Combine the caller's signal with the timeout, so either one stops the
-//     request.
+// Done when: `getText` returns the body of a request that answers in time,
+// and rejects with an AbortError as soon as the caller's signal aborts,
+// while still giving up after `timeoutMs`.
 export interface RequestOptions {
 	/** Stops the request when the caller gives up. */
 	signal: AbortSignal;

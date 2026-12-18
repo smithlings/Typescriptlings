@@ -30,5 +30,9 @@ test("the caller's abort stops a request that is still waiting", async (t) => {
 	controller.abort();
 	res.end("too late");
 
-	await assert.rejects(request, { name: "AbortError" }, "the caller aborted, but the request kept waiting: pass its signal to fetch");
+	await assert.rejects(
+		request,
+		{ name: "AbortError" },
+		"the caller aborted, but the request kept waiting and resolved with the late answer",
+	);
 });

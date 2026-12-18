@@ -1,15 +1,16 @@
-// fetch sends a body as-is. Pass it an object and it calls String() on it,
-// so the server receives "[object Object]". To send JSON, serialise it and
-// say so in the content-type header:
+// fetch sends a body as it is given. Pass it an object and it calls String()
+// on it, so the server receives "[object Object]", and without a
+// content-type the server cannot tell JSON from form data anyway. A body is
+// text or bytes, and its headers say what kind:
 //
 //	await fetch(url, {
-//		method: "POST",
-//		headers: { "content-type": "application/json" },
-//		body: JSON.stringify(payload),
+//		method: "PUT",
+//		headers: { "content-type": "text/csv" },
+//		body: rows.join("\n"),
 //	});
 //
-// TODO:
-//  1. Send the issue as JSON with the right content-type.
+// Done when: `createIssue` sends the `NewIssue` as a JSON body labelled as
+// JSON, with the bearer token, and returns the status.
 export interface NewIssue {
 	title: string;
 	labels: string[];

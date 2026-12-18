@@ -26,10 +26,14 @@ test("a 200 response is parsed", async (t) => {
 
 test("a 404 rejects instead of returning the error body as data", async (t) => {
 	const base = await serve(t, (_req, res) => json(res, 404, { error: "not found" }));
-	await assert.rejects(getJSON(`${base}/products/nope`), /404/, "fetch resolves on a 404: check res.ok");
+	await assert.rejects(getJSON(`${base}/products/nope`), /404/, "a 404 resolved with the error body as if it were the product");
 });
 
 test("a 500 rejects", async (t) => {
 	const base = await serve(t, (_req, res) => json(res, 500, { error: "boom" }));
-	await assert.rejects(getJSON(`${base}/products/p1`), new RegExp(`GET ${base}/products/p1: 500`));
+	await assert.rejects(
+		getJSON(`${base}/products/p1`),
+		new RegExp(`GET ${base}/products/p1: 500`),
+		`a 500 should reject with a message containing "GET ${base}/products/p1: 500"`,
+	);
 });
