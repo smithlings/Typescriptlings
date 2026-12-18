@@ -21,5 +21,6 @@
 		"noImplicitReturns": true,
 		"skipLibCheck": true
 	},
-	"include": ["exercises", "solutions", "runner"]
+	"include": ["exercises", "solutions", "runner"],
+	"exclude": ["**/compare/**", "**/reference/**", "**/testdata/**", "**/corpus/**", "**/mutants/**"]
 }
