@@ -15,7 +15,7 @@ jobs:
   check:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -28,7 +28,25 @@ jobs:
         run: npx biome ci
       - name: typecheck the runner
         run: npm run typecheck
+      - name: runner unit tests
+        run: node --test "runner/*.test.ts"
+      # Every verify step runs even when an earlier one failed, so one run
+      # shows every problem.
       - name: solutions pass
+        if: ${{ !cancelled() }}
         run: node runner/main.ts verify solutions
       - name: exercises fail as shipped
+        if: ${{ !cancelled() }}
         run: node runner/main.ts verify shipped
+      - name: every exercise has 2 to 4 hints
+        if: ${{ !cancelled() }}
+        run: node runner/main.ts verify hints
+      - name: Done when names what the tests import
+        if: ${{ !cancelled() }}
+        run: node runner/main.ts verify done
+      - name: solution headers match the exercises
+        if: ${{ !cancelled() }}
+        run: node runner/main.ts verify headers
+      - name: both designs of every judging exercise pass
+        if: ${{ !cancelled() }}
+        run: node runner/main.ts verify compare
