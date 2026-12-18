@@ -1,0 +1,3 @@
+// Keeps the repo's own lint run quiet about the planted problems.
+// The test does not copy this file.
+{ "root": false, "extends": "//", "linter": { "enabled": false }, "assist": { "enabled": false } }
