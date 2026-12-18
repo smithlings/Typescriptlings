@@ -16,7 +16,7 @@ test("the balance cannot be set from outside, even past the compiler", () => {
 			(a as unknown as { balanceCents: number }).balanceCents = 1_000_000;
 		},
 		TypeError,
-		"the balance should only have a getter",
+		"code outside the class set balanceCents without deposit or withdraw",
 	);
-	assert.deepEqual(Object.keys(a), [], "the balance should not show up as a public key");
+	assert.deepEqual(Object.keys(a), [], "Object.keys(account) listed the balance, so outside code can see and change it");
 });
