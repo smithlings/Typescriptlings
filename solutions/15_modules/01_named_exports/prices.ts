@@ -1,17 +1,17 @@
-// A module shares values with `export`. Prefer named exports to a default
-// export:
+// A module shares values with `export`. A default export has no name of its
+// own, so every importer picks one, and the same function ends up called
+// format, fmt and formatPrice across a codebase. Search, rename and editor
+// auto-import then miss half of the call sites. A name given once, in the
+// module, stays the same in every file:
 //
-//	export function formatPrice(cents: number): string { ... }
-//	import { formatPrice } from "./prices.ts";
+//	export const TAX_RATE = 0.25;
+//	import { TAX_RATE } from "./tax.ts";
 //
-// A default export has no name of its own, so every importer picks one, and
-// the same function ends up called format, fmt and formatPrice across a
-// codebase. Named exports keep one name everywhere, which makes search,
-// rename and editor auto-import work. Use a default only where a tool
-// demands it, such as some framework config files.
+// Keep default exports for the few tools that demand one, such as some
+// framework config files.
 //
-// TODO:
-//  1. Turn the default export into a named export called formatPrice.
+// Done when: the test can import `formatPrice` by that name, and it formats
+// cents as a price in the given currency, euros by default.
 export function formatPrice(cents: number, currency = "EUR"): string {
 	return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }

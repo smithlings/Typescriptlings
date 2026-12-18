@@ -1,19 +1,16 @@
-// Node's ES module loader does not guess. `import "./format"` is a file
-// called format with no extension, and it does not exist. Write the real
-// file name:
+// Node's ES module loader does not guess file names. An import with no
+// extension names a file with no extension, which does not exist, so the
+// program dies at load with ERR_MODULE_NOT_FOUND. Bundlers and older setups
+// let you leave the extension off, which is why tutorials do; Node never has.
 //
-//	import { formatDate } from "./dates.ts";
-//
-// Bundlers and older setups let you leave the extension off, which is why
-// you will see it in tutorials. Node never has. When you compile TypeScript
-// to JavaScript for publishing, the rewriteRelativeImportExtensions option
-// turns ".ts" into ".js" in the output for you.
+//	Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/app/src/dates'
 //
 // The compiler's error suggests "./format.js". That is right for code that
-// is compiled first; this repo runs the .ts files as they are, so write .ts.
+// is compiled to JavaScript first; this repo runs the .ts files as they are.
+// When you do compile for publishing, rewriteRelativeImportExtensions turns
+// ".ts" into ".js" in the output.
 //
-// TODO:
-//  1. Fix the import so Node can find the file.
+// Done when: report.ts loads under Node and `table` aligns rows in columns.
 import { padEnd } from "./format.ts";
 
 export function table(rows: readonly [string, number][]): string {

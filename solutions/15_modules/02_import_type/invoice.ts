@@ -1,16 +1,14 @@
-// Types are erased before the code runs, so an import that brings in only a
-// type must say so:
+// Types are erased before the code runs. Node strips them one file at a
+// time, without reading the files they come from, so it cannot tell that an
+// imported name is only a type. It keeps the import, asks the other module at
+// runtime for an export that does not exist, and the program crashes at load.
+// verbatimModuleSyntax, on in this repo, makes the compiler insist that an
+// import of a type says so:
 //
-//	import type { Currency } from "./currency.ts";
-//	import { type Currency, toMinorUnits } from "./currency.ts"; // mixed
+//	import type { Route } from "./router.ts";
 //
-// This repo turns on verbatimModuleSyntax, which makes the compiler insist.
-// The reason is practical: Node strips types without reading other files,
-// so it cannot tell that Currency is only a type. A plain import would ask
-// currency.ts at runtime for an export that does not exist, and crash.
-//
-// TODO:
-//  1. Mark the type-only names as types in the import.
+// Done when: invoice.ts type-checks and `invoiceLine` shows an amount in
+// minor units with its currency.
 import { type Currency, type Money, toMinorUnits } from "./currency.ts";
 
 export function invoiceLine(description: string, amount: number, currency: Currency): string {
