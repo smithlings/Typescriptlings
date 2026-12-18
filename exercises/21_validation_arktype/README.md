@@ -63,3 +63,10 @@ else out.name; // typed
 The full reference ships with the package, in
 `node_modules/arktype/skills/arktype/SKILL.md`, and online at
 [arktype.io](https://arktype.io).
+
+## Predict and recall
+
+Exercise 03 has a `PREDICT.md`: write your answers under its questions
+before the runner will test it. The last exercise,
+`07_recall_invoice_cache`, brings back an idea from an earlier chapter
+without saying which; its `PREDICT.md` asks you to name it first.

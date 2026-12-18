@@ -9,16 +9,13 @@
 //	parseLimit("20");  // 20
 //	parseLimit("abc"); // ArkErrors: must be a well-formed integer string
 //
-// Other converters: string.boolean.parse ("true"/"false"), string.date.parse,
-// string.json.parse, string.url.parse, and .pipe(fn) for your own.
+// There are .parse keywords for numbers, booleans, dates, JSON and URLs, and
+// .pipe(fn) for your own. A bad environment is the operator's mistake, found
+// at startup: the service should refuse to start, naming the variable.
 //
-// A bad environment is the operator's mistake, found at startup. Throwing
-// is right there: the service should refuse to start, saying which variable
-// is wrong.
-//
-// TODO:
-//  1. Turn PORT into a number from 1 to 65535, defaulting to "3000".
-//  2. Turn DEBUG, when set, into a boolean.
+// Done when: `loadEnv` returns `Settings` with PORT as a number from 1 to
+// 65535 (default 3000) and DEBUG as a boolean (default false), and throws
+// naming PORT, DEBUG or DATABASE_URL when that variable is bad or missing.
 import { type } from "arktype";
 
 const Env = type({
