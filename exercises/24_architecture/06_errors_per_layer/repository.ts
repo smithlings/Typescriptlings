@@ -1,20 +1,21 @@
 // I AM NOT DONE
 
 // Each layer speaks its own language. The driver throws DriverError with a
-// code; the rest of the app should not know which database it runs on. The
-// repository is the one place that knows both, so it translates:
+// code; the rest of the app should not know which database it runs on, and
+// the HTTP layer should not care which layer an error came from:
 //
-//	repository  DriverError UNIQUE_VIOLATION -> ConflictError (cause kept)
-//	service     lets it pass; it has nothing to add
-//	onError     ConflictError -> 409; anything else -> log once, 500
+//	driver      DriverError { code }
+//	service     has nothing to add to an error it cannot fix
+//	onError     the one place errors become status codes
 //
 // The smell is a driver's error code ("23505", "SQLITE_CONSTRAINT") checked
 // in a service or a handler, or a duplicate signup answered with a 500.
 //
-// TODO:
-//  1. In insert, turn a UNIQUE_VIOLATION into a ConflictError naming the
-//     slug, keeping the driver error as its cause. Rethrow anything else
-//     untouched.
+// Done when: `createTeam` answers 201 for a new team and 409 "team acme
+// already exists" for a taken slug without logging it; a lost connection is
+// a 500 logged once with the driver's own error; and `TeamRepository`
+// rejects a taken slug with a `ConflictError` whose cause is the
+// `DriverError`. `TeamService`, `Driver` and `Reply` stay as they are.
 import type { Driver } from "./driver.ts";
 
 export class TeamRepository {

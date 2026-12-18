@@ -6,11 +6,11 @@
 //
 // Two things are in the wrong place.
 //
-// TODO:
-//  1. The service reads the real time. Use the injected clock.
-//  2. The handler answers 409 for every error, so an outage looks like a
-//     taken email and every conflict is logged. Answer 409 for
-//     ConflictError only; log and answer 500 for the rest.
+// Done when: `postSignup`, with a `SignupService` over an
+// `AccountRepository`, answers 201 with the lowercased email and the time
+// from the injected clock; 400 for a bad body; 409 for a taken email without
+// logging; and 500, logged once, when the `Driver` throws a `DriverError`
+// for a lost connection.
 import { type AccountRow, type Driver, DriverError } from "./store.ts";
 
 export class ConflictError extends Error {

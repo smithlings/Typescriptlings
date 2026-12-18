@@ -4,15 +4,16 @@
 // retries 3 times, sends 9 requests for one failure, to a service that is
 // probably failing because it is overloaded. Timeouts stack the same way.
 //
-// Retry in one place: the outermost caller that knows the budget (how long
-// the user or the job can wait). Clients and repositories make one attempt
-// and report the failure.
+// Only the outermost caller knows the budget: how long the user or the job
+// can wait. Code below it that retries on its own spends a budget it cannot
+// see.
 //
 // The smell is retry() or a loop of attempts inside a client, a repository
 // or an SDK wrapper.
 //
-// TODO:
-//  1. Make capture a single attempt. The job already retries.
+// Done when: `captureAll` makes at most 3 requests per payment, capturing a
+// payment that succeeds on the third, and `PaymentsGateway`'s capture makes
+// exactly one request per call.
 import { retry } from "./retry.ts";
 
 export interface Http {

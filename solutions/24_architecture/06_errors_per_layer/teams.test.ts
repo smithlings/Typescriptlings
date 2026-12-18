@@ -26,7 +26,7 @@ test("a taken slug is a 409 naming the slug, and is not logged", async () => {
 	assert.deepEqual(
 		await call("acme"),
 		{ status: 409, body: { error: "team acme already exists" } },
-		"translate the driver's error in the repository",
+		"a taken slug should be a 409 that names the slug",
 	);
 	assert.equal(logged.length, 0, "a taken slug is a normal answer, not an error to log");
 });
@@ -37,7 +37,7 @@ test("a lost connection is a 500, logged once with the driver's own error", asyn
 		throw lost;
 	});
 	assert.equal((await call("acme")).status, 500);
-	assert.deepEqual(logged, [lost], "errors the repository cannot translate pass through unchanged");
+	assert.deepEqual(logged, [lost], "the logged error should be the driver's own CONNECTION_LOST error, unchanged");
 });
 
 test("the conflict keeps the driver error as its cause", async () => {

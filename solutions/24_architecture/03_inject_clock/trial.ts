@@ -2,16 +2,17 @@
 // exact instant the rule flips. With Date.now() inside the rule, that test
 // has to sleep for two weeks or fake the system clock for the whole process.
 //
-// Take the clock as a dependency instead, defaulting to the real one:
+// When the current time is a dependency like any other, production code
+// passes nothing and gets the real clock, and a test passes a function it
+// controls:
 //
-//	constructor({ now = Date.now }: { now?: () => number }) { ... }
+//	const fixed = () => Date.UTC(2026, 0, 1);
 //
-// Production code passes nothing; a test passes () => fixedTime and moves it.
 // The smell is a test with a sleep in it, or one that fails near midnight.
 //
-// TODO:
-//  1. Add a `now` option to TrialOptions, defaulting to Date.now, and use it
-//     everywhere the policy needs the current time.
+// Done when: `TrialPolicy` takes an optional `now` that defaults to the real
+// clock, and isActive and daysLeft follow it, flipping exactly at the end
+// instant.
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface TrialOptions {

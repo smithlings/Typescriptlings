@@ -3,16 +3,17 @@
 // Request data is untrusted until something checks it. Check it once, at
 // the edge where it enters, and hand the rest of the program a typed value:
 //
-//	handler: unknown body -> parseNewTodo -> NewTodo  (or a 400)
-//	service: NewTodo only; never sees raw input
+//	transport: unknown input -> parse -> typed value (or an error reply)
+//	service:   typed values only; never sees raw input
 //
 // The smell is a service that takes unknown and checks fields itself. Every
 // caller (HTTP, a CLI, a queue worker) then gets slightly different checks,
-// and bad input turns into a 500 from deep inside instead of a 400.
+// and bad input turns into a 500 from deep inside instead of a 400. The type
+// of the service's parameter is where the compiler can hold that line.
 //
-// TODO:
-//  1. Parse the body in createTodo and answer 400 for anything invalid.
-//  2. Change TodoService.create (service.ts) to take a NewTodo.
+// Done when: `createTodo` answers 201 with a trimmed title and a real Date
+// for a valid body, and 400 for every bad body without the bad input ever
+// reaching `TodoService`, whose create no longer accepts raw request data.
 import type { NewTodo, Todo, TodoService } from "./service.ts";
 
 export type Response = { status: 201; body: Todo } | { status: 400; body: { error: string } };
