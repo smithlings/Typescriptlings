@@ -9,7 +9,7 @@ test("ids are sorted as numbers and split into batches", () => {
 test("the caller's ids keep their order", () => {
 	const ids = ["3", "1"];
 	batches(ids, 5);
-	assert.deepEqual(ids, ["3", "1"]);
+	assert.deepEqual(ids, ["3", "1"], "the caller's ids were reordered");
 });
 
 test("a batch size below 1 is refused", () => {

@@ -1,14 +1,16 @@
-// sort() with no comparator converts every element to a string and sorts
-// the strings, so [10, 9, 100] sorts as [10, 100, 9]. For numbers, pass a
-// comparator that returns negative, zero or positive:
+// Sorting numbers is one of the first things people do with an array, and one
+// of the first places JavaScript surprises them. Know what sort and toSorted
+// do when called with no arguments before trusting them with numbers.
 //
-//	values.toSorted((a, b) => a - b); // ascending
+//	["pear", "apple", "fig"].toSorted(); // ["apple", "fig", "pear"]
 //
-// For strings people read, use localeCompare or Intl.Collator, so "é" sorts
-// next to "e".
+// For strings people read, use localeCompare or Intl.Collator, so accented
+// letters sort next to plain ones.
 //
 // TODO:
-//  1. Sort the latencies as numbers.
+//  1. Sort the latencies by their value.
+//
+// Done when: `p50` returns the median latency, or undefined for no samples.
 /** The 50th percentile (median) of request latencies in milliseconds. */
 export function p50(latenciesMs: readonly number[]): number | undefined {
 	const sorted = latenciesMs.toSorted((a, b) => a - b);

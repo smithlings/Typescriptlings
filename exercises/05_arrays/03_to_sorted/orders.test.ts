@@ -23,6 +23,6 @@ test("the caller's array keeps its order", () => {
 	assert.deepEqual(
 		orders.map((o) => o.id),
 		["a", "b"],
-		"sort() reorders in place; use toSorted()",
+		"the caller's array was reordered: sort() sorts in place and returns the same array",
 	);
 });
