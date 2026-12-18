@@ -1,19 +1,20 @@
 // I AM NOT DONE
 
 // node:http is what every Node framework is built on. A handler gets the
-// request and a response to fill in, and nothing is done for you: no routing,
-// no JSON, no 404. You pick the status, set the content-type, and serialise
-// the body yourself:
+// request and a response to fill in, and nothing is done for you: no
+// routing, no JSON, no 404. Whatever the handler writes is the answer, for
+// every path, and a body with no content-type leaves the client guessing.
+// You pick the status, set the headers and serialise the body yourself:
 //
-//	res.writeHead(200, { "content-type": "application/json" });
-//	res.end(JSON.stringify(body));
+//	res.writeHead(201, { "content-type": "text/plain" });
+//	res.end("created");
 //
 // Writing one handler by hand shows what a framework saves you from, and
 // what it is doing when a response looks wrong.
 //
-// TODO:
-//  1. Answer GET /health with 200 and a JSON body, with its content-type.
-//  2. Answer every other path with 404 and a JSON error.
+// Done when: `handler` answers GET /health with 200 and a JSON body labelled
+// as JSON, and every other path with 404 and a JSON error naming the method
+// and path.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 function sendJSON(res: ServerResponse, status: number, body: unknown): void {

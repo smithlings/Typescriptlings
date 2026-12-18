@@ -1,17 +1,19 @@
-// A request body is outside data (08_json). Check it at the edge, before any
-// service sees it, and answer a bad one with 400 and a reason. Hono's
-// validator middleware runs your check and hands the handler a typed value:
+// A request body is outside data (08_json). A cast such as
+// `(await c.req.json()) as Signup` checks nothing, so a body of ["ada"]
+// reaches the service, which fails somewhere inside or stores garbage. Check
+// it at the edge, before any service sees it, and answer a bad one with 400
+// and a reason. Hono's validator middleware runs a check and hands the
+// handler the value it returns:
 //
-//	app.post("/x", validator("json", (value, c) => {
-//		if (!isThing(value)) return c.json({ error: "..." }, 400);
-//		return value;            // what c.req.valid("json") returns
-//	}), (c) => { const body = c.req.valid("json"); ... });
+//	app.get("/search", validator("query", (value, c) => ...), (c) => {
+//		const query = c.req.valid("query");
+//	});
 //
 // Chapters 21 and 22 replace the hand-written check with a schema.
 //
-// TODO:
-//  1. Validate the body with validator("json", ...) and read it with
-//     c.req.valid("json") instead of casting c.req.json().
+// Done when: `signupApp` registers a valid `Signup` and answers 201, and
+// answers any invalid body with 400 and an error string before the service
+// runs.
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 

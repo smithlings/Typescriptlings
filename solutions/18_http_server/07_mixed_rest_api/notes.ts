@@ -2,13 +2,16 @@
 //
 //	NoteService   the rules; throws NotFoundError (10_errors/03)
 //	notesApp      the HTTP edge: safety middleware first (03), the body
-//	              checked before the service sees it (05), status codes that
-//	              say what happened (02), and one onError (04)
+//	              checked before the service sees it (05), status codes
+//	              that say what happened (02), and one onError (04)
 //
-// TODO:
-//  1. Map NotFoundError to 404 in onError, and keep the generic 500.
-//  2. Validate the POST body: text must be a non-empty string under 500
-//     characters (05, 01_basics/04 for counting).
+// A note's text is trimmed, and must be 1 to 499 characters as a person
+// counts them (01_basics/04): an emoji is one character.
+//
+// Done when: `notesApp` with a `NoteService` creates, reads, lists and
+// deletes notes with the right status codes, answers a missing note with
+// 404 without logging it, refuses an invalid text with 400, and sends the
+// security headers.
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { validator } from "hono/validator";

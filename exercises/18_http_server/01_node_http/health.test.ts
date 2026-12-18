@@ -17,12 +17,12 @@ async function serve(t: TestContext): Promise<string> {
 test("GET /health answers 200 with JSON", async (t) => {
 	const res = await fetch(`${await serve(t)}/health`);
 	assert.equal(res.status, 200);
-	assert.equal(res.headers.get("content-type"), "application/json", "say what the body is with a content-type header");
+	assert.equal(res.headers.get("content-type"), "application/json", "the body is JSON, but the response did not say so");
 	assert.deepEqual(await res.json(), { status: "ok" });
 });
 
 test("an unknown path answers 404", async (t) => {
 	const res = await fetch(`${await serve(t)}/admin`);
-	assert.equal(res.status, 404, "node:http has no router: unmatched paths must be answered by hand");
+	assert.equal(res.status, 404, `GET /admin answered ${res.status}; node:http answers every path with whatever the handler writes`);
 	assert.deepEqual(await res.json(), { error: "no route for GET /admin" });
 });
