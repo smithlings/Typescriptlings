@@ -6,11 +6,15 @@
 //	const byPrice = (a: Item, b: Item) => a.price - b.price;
 //	items.toSorted(byPrice);
 //
-// Type function values with an arrow type: (input: string) => string.
+// Type a function value with an arrow type, such as (n: number) => boolean. A
+// value typed unknown cannot be called.
 //
 // TODO:
-//  1. Give Step a type, so compose can call it.
-//  2. Make compose run the steps in order, left to right.
+//  1. Give Step a type that says what each step takes and returns.
+//  2. Make compose run the steps in the order they are listed.
+//
+// Done when: `compose(trim, lower, slug)` turns "  Hello World  " into
+// "hello-world", with `trim`, `lower` and `slug` all typed as Step.
 export type Step = unknown;
 
 export function compose(...steps: Step[]): Step {

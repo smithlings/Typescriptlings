@@ -1,14 +1,16 @@
-// In a method, `this` is whatever object the method was called on. Pass the
-// method somewhere as a bare function (a callback, an event handler) and it
-// is called on nothing, so `this` is undefined.
+// In a method, `this` is the object the method was called on, decided at the
+// call, not where the method was written. Methods get passed around all the
+// time: as callbacks, event handlers, arguments to map.
 //
-// Arrow functions do not have their own `this`; they use the one around them.
-// A class field holding an arrow function is bound to its instance for good:
+// Arrow functions have no `this` of their own; they use the one around them:
 //
-//	class Clicker { count = 0; onClick = () => { this.count++; }; }
+//	class Basket { n = 0; addAll(xs: number[]) { xs.forEach((x) => { this.n += x; }); } }
 //
 // TODO:
-//  1. Make increment safe to pass around as a callback.
+//  1. Make increment safe to hand to dispatch.
+//
+// Done when: `dispatch(button.increment, 3)` leaves a `LikeButton` with 3
+// likes.
 export class LikeButton {
 	likes = 0;
 
