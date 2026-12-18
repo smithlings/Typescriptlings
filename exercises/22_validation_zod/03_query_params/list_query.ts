@@ -1,18 +1,18 @@
 // I AM NOT DONE
 
-// A query string is all strings: ?page=2&archived=false. z.coerce converts
-// before checking, so z.coerce.number() turns "2" into 2.
+// A query string is all strings: ?page=2&archived=false. Before checking,
+// z.coerce runs JavaScript's own conversion on the input (Number(),
+// String(), Boolean(), and so on), so z.coerce.number() turns "2" into 2:
 //
-// Coercion runs JavaScript's own conversion, with its surprises:
+//	z.coerce.number().int().min(1)  // "2" -> 2, "two" -> refused
+//	z.coerce.string()               // 42 -> "42"
 //
-//	z.coerce.number()   ""      -> 0      (Number(""))
-//	z.coerce.boolean()  "false" -> true   (Boolean("false"): any non-empty string)
+// Defaults fill in params the URL leaves out, so the handler always gets a
+// full, typed query.
 //
-// For flags, use z.stringbool(), which accepts "true"/"false", "1"/"0",
-// "yes"/"no", "on"/"off" and a few more, and rejects anything else.
-//
-// TODO:
-//  1. Make ?archived=false mean false.
+// Done when: `parseQuery` gives page 1, limit 20 and archived false when the
+// params are missing, converts given values ("true" and "false" for
+// archived), and returns undefined for out-of-range or junk values.
 import { z } from "zod";
 
 const ListQuery = z.object({

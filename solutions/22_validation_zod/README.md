@@ -28,8 +28,15 @@ that accept one (Hono, tRPC, form libraries) take either. Pick one per
 codebase. This repo prefers arktype for new code; zod is here because you
 will read and maintain a lot of it.
 
-Two zod traps the exercises cover: `z.coerce.boolean()` turns the string
-`"false"` into `true` (use `z.stringbool()`), and `z.coerce.number()` turns
-`""` into `0`.
+`z.coerce` runs JavaScript's own conversion before checking, and inherits
+its surprises: `z.coerce.number()` turns `""` into `0`. Exercise 03 asks
+you to predict another one before you run it.
+
+## Predict and recall
+
+Exercise 03 has a `PREDICT.md`: write your answers under its questions
+before the runner will test it. The last exercise, `07_recall_payment_events`, brings
+back an idea from an earlier chapter without saying which; its
+`PREDICT.md` asks you to name it first.
 
 Reference: [zod.dev](https://zod.dev).
