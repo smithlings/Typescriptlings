@@ -28,5 +28,5 @@ test("a broken store is a 500, logged once, not a 404", () => {
 		},
 	});
 	assert.equal(call("u1").status, 500, "the service turned an outage into 'not found'");
-	assert.deepEqual(logged, [outage], "log the original error exactly once, at the edge");
+	assert.deepEqual(logged, [outage], "want the original error logged exactly once");
 });

@@ -1,12 +1,15 @@
-// Import contacts from CSV lines. Two kinds of failure, two treatments:
+// Import contacts from CSV text. Two kinds of failure come up, and they
+// deserve different treatment:
 //
-//	a bad row          expected; skip it and report it by line number
-//	an unreadable file not ours to fix; let it go up with context
+//	a bad row          expected; whoever imports must see which line
+//	an unreadable file not ours to fix; the caller must see which file
 //
-// TODO:
-//  1. Collect bad rows as values, keep importing (05).
-//  2. Wrap a read failure with the path and its cause (02), so the caller
-//     sees which file broke.
+// Today one bad row throws the whole import away, and an unreadable file is
+// logged and then reported as an empty, successful import.
+//
+// Done when: `importContacts` imports the good rows, reports each bad one by
+// line number and reason, and fails on an unreadable file with an Error whose
+// message is "import contacts from <path>" and whose cause is the read error.
 export interface Contact {
 	name: string;
 	email: string;

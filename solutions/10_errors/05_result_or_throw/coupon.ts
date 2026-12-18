@@ -1,17 +1,16 @@
 // Not every failure is exceptional. A user typing an expired coupon code is
-// normal use; the checkout page must show why. Return those failures as
-// values, in a union the compiler makes the caller handle:
+// normal use, and the checkout page must show why. Thrown, that failure is
+// invisible in the function's type, and a page that forgets the try/catch
+// answers a typo with a 500.
 //
-//	type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
+//	type Parsed = { ok: true; value: Date } | { ok: false; error: "empty" | "format" };
 //
-// Keep throw for bugs and for failures nobody nearby can fix (the database
-// is down). A rule of thumb: if the UI shows the reason to the user, return
-// it; if only a developer can act on it, throw it.
+// A rule of thumb: if the UI shows the reason to the user, the caller should
+// receive it as a value; if only a developer can act on it, throw it.
 //
-// TODO:
-//  1. Return the expected failures as { ok: false, error } values instead of
-//     throwing.
-//  2. Keep the throw for the programming error.
+// Done when: `applyCoupon` returns the discounted total for a valid `Coupon`,
+// returns "unknown" and "expired" as failures the page can show, and throws a
+// RangeError for a coupon whose percentOff is out of range.
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 export type CouponError = "unknown" | "expired";
 
