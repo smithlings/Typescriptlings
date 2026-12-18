@@ -1,13 +1,17 @@
 // I AM NOT DONE
 
-// A Map compares keys with ===, so two objects with the same contents are
-// two different keys. Use a primitive key, such as an id or a string built
-// from the fields, when "the same" means "equal contents":
+// A Map takes any value as a key, objects included. Before keying by an
+// object, know what "the same key" means to a Map, and to a plain object used
+// as a dictionary.
 //
-//	const key = `${userId}:${device}`;
+//	const lastSeen = new Map<Socket, Date>();
+//	lastSeen.set(socket, new Date());
 //
-// TODO:
-//  1. Key the cache by a string made from the session's fields.
+// Here a session belongs to a user on a device, and each request builds its
+// key afresh from the request's own data.
+//
+// Done when: `SessionCache` finds a token by any `SessionKey` with the same
+// userId and device as the one it was stored under.
 export interface SessionKey {
 	userId: string;
 	device: string;

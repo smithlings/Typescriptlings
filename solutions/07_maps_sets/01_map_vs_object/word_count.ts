@@ -2,14 +2,14 @@
 // counts["constructor"] already exists before you add anything, and a key
 // such as "__proto__" from user input can change the object's prototype.
 //
-// For keys that come from data, use a Map. It has no inherited keys, any value
-// can be a key, it keeps insertion order, and size is one property away.
+// A Map has no inherited keys, takes any value as a key, keeps insertion
+// order, and has size:
 //
-//	const counts = new Map<string, number>();
-//	counts.set(word, (counts.get(word) ?? 0) + 1);
+//	const seen = new Map<string, Date>();
+//	seen.set(ip, new Date());
 //
-// TODO:
-//  1. Count words with a Map instead of an object.
+// Done when: `wordCounts` counts every word in order of first appearance,
+// including words such as "constructor" and "toString".
 export function wordCounts(text: string): Map<string, number> {
 	const counts = new Map<string, number>();
 	for (const word of text.toLowerCase().split(/\s+/).filter(Boolean)) {
