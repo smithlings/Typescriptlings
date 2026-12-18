@@ -4,10 +4,10 @@
 // return a typed, readonly value, or throw an error that says which field is
 // wrong. A bad config must stop the service at startup, not at 3am.
 //
-// TODO:
-//  1. Parse as unknown and check each field (01).
-//  2. Default retries with ??, so 0 is kept (02_narrowing).
-//  3. Throw an Error naming the bad field.
+// Done when: `loadConfig` returns a `Config` for valid text with retries
+// defaulting to 3 (and 0 kept), and throws an error naming config.port,
+// config.databaseUrl or config.retries for a bad value, a databaseUrl that is
+// not a URL included.
 export interface Config {
 	readonly port: number;
 	readonly databaseUrl: string;

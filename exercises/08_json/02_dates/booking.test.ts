@@ -5,7 +5,7 @@ import { fromJSON } from "./booking.ts";
 test("a booking survives a round trip with a real Date", () => {
 	const original = { room: "Orion", startsAt: new Date("2026-03-01T09:00:00Z") };
 	const back = fromJSON(JSON.stringify(original));
-	assert.ok(back.startsAt instanceof Date, "startsAt came back as a string");
+	assert.ok(back.startsAt instanceof Date, `startsAt came back as a ${typeof back.startsAt}, though Booking says Date`);
 	assert.equal(back.startsAt.getTime(), original.startsAt.getTime());
 });
 

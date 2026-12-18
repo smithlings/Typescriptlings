@@ -1,15 +1,13 @@
-// JSON.stringify drops object fields whose value is undefined, and JSON has
-// no undefined at all. null survives. In a PATCH request that difference has a
-// meaning:
+// A PATCH request changes only what its body mentions, so what the body
+// leaves out and what it sets both carry a meaning:
 //
-//	{ "nickname": null }   // clear the nickname
-//	{}                     // leave the nickname alone
+//	{ "nickname": "ada" }   // set the nickname
+//	{}                      // leave the nickname alone
 //
-// So use null for "set to empty" and leave the key out for "no change", and
-// do not use undefined to mean anything on the wire.
+// and the API also needs a way to say "clear it".
 //
-// TODO:
-//  1. Send null when the user cleared the nickname, so the server sees it.
+// Done when: `patchBody` sends a new nickname, sends nothing for an untouched
+// one, and sends a nickname of null when the user cleared it.
 export interface ProfileForm {
 	nickname: string;
 	/** The user pressed "clear" on the nickname field. */
