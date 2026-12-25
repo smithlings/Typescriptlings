@@ -1,9 +1,11 @@
 // Options are often optional: the caller leaves out what they do not care
 // about, and the function fills in a default. A default must fill in only
-// what was left out. A caller who passes 0 or "" made a choice, and quietly
+// what was left out. A caller who passes 0 or "" made a choice, and
 // overriding it is a bug the caller cannot see.
 //
-//	interface RetryOptions { retries?: number | undefined } // may be left out
+//	interface RetryOptions { retries?: number | undefined } // ?: may be left out
+//
+// `Required<RetryOptions>` is the same type with no field left out.
 //
 // TODO:
 //  1. Find which values the defaults replace today.

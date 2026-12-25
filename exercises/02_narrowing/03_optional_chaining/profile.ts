@@ -8,12 +8,17 @@
 //
 //	const city = order.shipping?.address.city; // shipping may be absent
 //
+// `a!` also quiets the compiler, and it is only a promise: "a is there, believe
+// me". Nothing checks it, and when a is missing after all, the program crashes
+// as before. Decide what happens when it is missing instead.
+//
 // TODO:
 //  1. Read the compile errors: they point at each part that may be missing.
 //  2. Fall back to the default avatar when there is nothing to read.
 //
-// Done when: `avatarUrl` returns the user's avatar, or the default URL for a
-// user with no profile or no avatar.
+// Done when: `avatarUrl` returns the user's avatar, or
+// "https://example.com/avatars/default.png" for a user with no profile or no
+// avatar.
 export interface User {
 	id: string;
 	profile?: { avatar?: { url: string } };
