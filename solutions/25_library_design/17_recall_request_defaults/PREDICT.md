@@ -6,13 +6,13 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-Readonly: a function given data it does not own writes to it instead of
-returning a new value (06_objects_classes/02_readonly).
+A function that writes to data which belongs to the caller.
 
 ## Where in the code?
 
-withDefaults assigns into request.headers and returns the same object, so
-the caller's base request is changed for every later call.
+withDefaults assigns to request.headers and returns the same object. The
+base request keeps the first request id, so every later call is sent with
+that id too. With frozen headers, it throws.
 
 ## Ready? Write yes below once your answers are final.
 

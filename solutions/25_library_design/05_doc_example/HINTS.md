@@ -1,16 +1,25 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Read the cause
+## Copy it yourself
 
-The failing test prints the example it ran and, as the cause, the assertion
-inside it that failed. Compare the numbers it shows.
+Pretend you found this example in your editor and paste it into a file. It
+uses a name it never defines, and a comment states a result. Is the comment
+still true?
 
-## Which one is out of date
+## A comment cannot fail
 
-The function's own test, and the first paragraph of its doc comment, say
-what it returns now. The example was written for an earlier version.
+"// 90" is a claim nobody checks. Turn the claim into an assertion about what
+the function returns today. The doc comment and the function's own test tell
+you the unit.
 
-## Make the example true again
+## What should an example show?
 
-Change the example so it states what the function returns today. Keep it
-an assertion: that is what keeps it from going stale again.
+The last three tests each break the function in one way and expect your
+example to notice. Choose an input that would come out wrong if only its
+first unit counted, and show what a caller gets for a text that makes no
+sense.
+
+## Asserting an error
+
+assert.throws takes a function that makes the call, and optionally the class
+of the error. The doc comment names that class.

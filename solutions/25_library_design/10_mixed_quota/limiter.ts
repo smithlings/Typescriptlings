@@ -2,7 +2,7 @@
 // each key (an API token, a customer id) may make `limit` calls per window.
 // It is a library, so everything it hands out is a promise to callers: the
 // error they catch, the usage numbers they read, the clock they can replace
-// in their tests. This version passes its own happy-path tests, but three
+// in their tests. This version passes its own simple tests, but three
 // of those promises are broken, one of them in a way chapter 24 covers.
 //
 // Done when: `createLimiter` returns a `Limiter` that runs on the clock

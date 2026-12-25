@@ -1,7 +1,7 @@
 // I AM NOT DONE
 
 // The billing library charges invoices through a card gateway. When the
-// charge fails, the caller (a checkout page, a nightly dunning job) has to
+// charge fails, the caller (a checkout page, a nightly job for unpaid invoices) has to
 // know, and the on-call engineer has to know why. Returning null tells
 // neither: the checkout shows "paid", and the gateway's reason is gone. A
 // failure is part of the function's contract, so reject, say what failed in

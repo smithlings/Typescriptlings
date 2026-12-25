@@ -8,5 +8,4 @@ forgets to update next time drops a setting silently.
 {b} would win if the settings grew rules that tie fields together (a
 timeout that must stay under the retry budget, a URL that must be https
 unless a test flag is set), or if callers passed `SenderConfig` around and
-needed `instanceof` to know it was already validated. A class is a good
-home for invariants; a plain object is a good home for data.
+needed `instanceof` to know it was already validated.

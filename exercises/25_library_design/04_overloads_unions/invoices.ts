@@ -6,7 +6,7 @@
 // signatures; a call must match one of them, and a `string | number` value
 // matches neither `(x: string)` nor `(x: number)`.
 //
-// Overloads earn their keep when the return type depends on the argument:
+// Overloads are worth it when the return type depends on the argument:
 // they let each call site get the precise type back instead of a union it
 // must narrow again.
 //
