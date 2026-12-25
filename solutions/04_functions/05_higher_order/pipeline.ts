@@ -11,14 +11,18 @@
 //  1. Give Step a type that says what each step takes and returns.
 //  2. Make compose run the steps in the order they are listed.
 //
-// Done when: `compose(trim, lower, slug)` turns "  Hello World  " into
-// "hello-world", with `trim`, `lower` and `slug` all typed as Step.
+// Done when: `compose` makes one step out of any steps, which run in the order
+// they are listed. `compose(trim, lower, slug)` turns "  Hello World  " into
+// "hello-world". A `Step` takes a text and returns a text, nothing else, and
+// `trim`, `lower` and `slug` are all typed as Step.
 export type Step = (input: string) => string;
 
+/** `...steps` collects all arguments in one array. `reduce` hands the value on from the first step to the last. */
 export function compose(...steps: Step[]): Step {
 	return (input) => steps.reduce((value, step) => step(value), input);
 }
 
 export const trim: Step = (s) => s.trim();
 export const lower: Step = (s) => s.toLowerCase();
+/** Puts one dash in place of all that is no letter from a to z and no digit. */
 export const slug: Step = (s) => s.replaceAll(/[^a-z0-9]+/g, "-");
