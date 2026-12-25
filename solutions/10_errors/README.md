@@ -1,4 +1,4 @@
-# Errors: where, not just how
+# Errors: which layer does what
 
 Writing `try`/`catch` is the easy part. The skill is deciding, at each layer,
 which of four things to do with an error:
@@ -10,7 +10,8 @@ which of four things to do with an error:
 | Handle it               | You can recover: a default, a retry, a different answer.              | `if (err instanceof NotFoundError) return defaultTheme;` |
 | Translate and report    | You are at the edge: an HTTP handler, a CLI's `main`, a queue worker. | map to a 404, log once, exit 1                           |
 
-In a typical service that sorts into layers:
+In a typical service that sorts into layers. The status code in the table is the
+number in an HTTP answer that says how it went, such as 404 for "not there":
 
 | Layer                              | Its job with errors                                                                                                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,6 +36,10 @@ The rules the exercises drill:
 6. Branch on the error's class or a `code` field, never on its message text.
 7. Clean up in `finally`, or with `using`, so a thrown error does not leak
    the resource.
+
+At the end of the chapter, `11_first_own_program` has no code for you to repair. You make a small program in a folder of
+your own, and its `BRIEF.md` goes with you step by step. It is the bottom row of the second table: a `main` that tells a person, and the
+terminal, what went wrong.
 
 Further reading: [Node.js best practices, section 2](https://github.com/goldbergyoni/nodebestpractices#2-error-handling-practices)
 and [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).

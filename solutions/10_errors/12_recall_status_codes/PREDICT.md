@@ -6,13 +6,13 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-A missing key (07_maps_sets/02_missing_keys). Map.get gives undefined for a
-code the table does not have, and the non-null assertion hid that.
+A key that is missing from a Map.
 
 ## Where in the code?
 
-The statusByCode.get(err.code)! line in toResponse. An unknown code becomes
-status undefined instead of falling through to the logged 500.
+The line `statusByCode.get(err.code)!` in toResponse. For a code that is not
+in the table, status is undefined. The response goes out like that, and
+nothing is logged, because the function returns before it reaches the log.
 
 ## Ready? Write yes below once your answers are final.
 

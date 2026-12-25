@@ -14,5 +14,5 @@ the new error is made. Give it a name first.
 ## The Error constructor takes a second argument
 
 new Error accepts an options object as well as the message. One of its
-fields keeps the original error attached. The message should be "load
+fields keeps the original error attached: `new Error(message, { cause: err })`. The message should be "load
 template " followed by the path, with no "failed to".

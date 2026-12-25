@@ -6,9 +6,9 @@
 //		if (Error.isError(err) && err.cause instanceof RateLimitedError) retry();
 //	}
 //
-// An error can carry the error that led to it as its cause. The cause keeps its type and stack, so code above can still check it, and
-// Node prints the whole chain. Leave out "failed to" and "error:", which every
-// layer would repeat.
+// An error can carry the error that led to it as its cause. The cause keeps its
+// type and stack, so code above can still check it, and Node prints the whole
+// chain. Leave out "failed to" and "error:", which every layer would repeat.
 //
 // Done when: `loadTemplate` on a missing file throws an Error whose message is
 // "load template <path>" and whose cause is the original ENOENT error.
