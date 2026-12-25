@@ -1,0 +1,97 @@
+=== branch.ts
+   1 +import { nextOpenDay } from "./dates/index.ts";
+   2 +
+   3  /** This branch of the tool hire. It is closed on Mondays. */
+   4  export const branch = { name: "Harbour Street", closedOn: 1 };
+   5 +
+   6 +/** For the sign at the door. */
+   7 +export function doorSign(today: Date): string {
+   8 +	return nextOpenDay(today) === today ? "Open" : `Open again on ${nextOpenDay(today).toISOString().slice(0, 10)}`;
+   9 +}
+
+=== dates/days.ts
+   1 +import type { Day } from "./open.ts";
+   2 +
+   3 +const DAY_MS = 24 * 60 * 60 * 1000;
+   4 +
+   5 +/** The days from one midnight in UTC to another. It reads like `later - earlier`. */
+   6 +export function daysBetween(later: Date, earlier: Date): number {
+   7 +	return (later.getTime() - earlier.getTime()) / DAY_MS;
+   8 +}
+   9 +
+  10 +export function addDays(date: Date, days: number): Date {
+  11 +	return new Date(date.getTime() + days * DAY_MS);
+  12 +}
+  13 +
+  14 +export function dayOf(date: Date): Day {
+  15 +	return date.toISOString().slice(0, 10);
+  16 +}
+
+=== dates/index.ts
+   1 +export { addDays, dayOf, daysBetween } from "./days.ts";
+   2 +export { isOpen, nextOpenDay } from "./open.ts";
+
+=== dates/open.ts
+   1 +import { readFileSync } from "node:fs";
+   2 +import { branch } from "../branch.ts";
+   3 +import { addDays, dayOf } from "./days.ts";
+   4 +
+   5 +/** A day as text, such as "2026-12-24". */
+   6 +export type Day = string;
+   7 +
+   8 +const HOLIDAYS: Day[] = JSON.parse(readFileSync(new URL("../holidays.json", import.meta.url), "utf8"));
+   9 +const CLOSED_ON = branch.closedOn;
+  10 +
+  11 +export function isOpen(date: Date): boolean {
+  12 +	return date.getUTCDay() !== CLOSED_ON && !HOLIDAYS.includes(dayOf(date));
+  13 +}
+  14 +
+  15 +/** The date itself if the shop is open then, or the next day on which it is. */
+  16 +export function nextOpenDay(date: Date): Date {
+  17 +	let day = date;
+  18 +	while (!isOpen(day)) day = addDays(day, 1);
+  19 +	return day;
+  20 +}
+
+=== fees.ts
+     -const PER_DAY = 450;
+   1 +import { daysBetween } from "./dates/index.ts";
+   2
+     -function daysBetween(from: Date, to: Date): number {
+     -	return (to.getTime() - from.getTime()) / (24 * 60 * 60 * 1000);
+     -}
+   3 +const PER_DAY = 450;
+   4
+   5  export function lateFeeCents(due: Date, back: Date): number {
+     -	return Math.max(0, daysBetween(due, back)) * PER_DAY;
+   6 +	return Math.max(0, daysBetween(back, due)) * PER_DAY;
+   7  }
+
+=== reminders.ts
+     -import { readFileSync } from "node:fs";
+   1  import { branch } from "./branch.ts";
+     -
+     -const HOLIDAYS: string[] = JSON.parse(readFileSync(new URL("holidays.json", import.meta.url), "utf8"));
+     -
+     -function isOpen(day: Date): boolean {
+     -	return day.getUTCDay() !== branch.closedOn && !HOLIDAYS.includes(day.toISOString().slice(0, 10));
+     -}
+   2 +import { dayOf, nextOpenDay } from "./dates/index.ts";
+   3
+   4  export function reminder(tool: string, due: Date): string {
+     -	let day = due;
+     -	while (!isOpen(day)) day = new Date(day.getTime() + 24 * 60 * 60 * 1000);
+     -	return `Please bring the ${tool} back to ${branch.name} on ${day.toISOString().slice(0, 10)}`;
+   5 +	return `Please bring the ${tool} back to ${branch.name} on ${dayOf(nextOpenDay(due))}`;
+   6  }
+
+=== website.ts
+     -function daysBetween(from: Date, to: Date): number {
+     -	return (to.getTime() - from.getTime()) / (24 * 60 * 60 * 1000);
+     -}
+   1 +import { daysBetween } from "./dates/index.ts";
+   2
+   3  export function whenBack(tool: string, today: Date, due: Date): string {
+   4  	const days = daysBetween(today, due);
+   5  	return days <= 0 ? `The ${tool} comes back today` : `The ${tool} is back in ${days} days`;
+   6  }
