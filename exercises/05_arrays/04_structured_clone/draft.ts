@@ -13,12 +13,13 @@
 // TODO:
 //  1. Make startDraft return a copy the editor can change at any depth.
 //
-// Done when: `startDraft` returns a draft whose tags and author can change
-// without touching the saved post.
+// Done when: `startDraft` returns a draft whose tags, author and publishedAt
+// can change without touching the saved post, and are of the same types.
 export interface Post {
 	title: string;
 	tags: string[];
 	author: { name: string };
+	publishedAt: Date;
 }
 
 export function startDraft(saved: Post): Post {

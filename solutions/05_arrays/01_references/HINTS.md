@@ -8,7 +8,7 @@ at that same array.
 ## Build a new array
 
 Make a new array holding the old tracks and then the new one, and return
-that. Spread or concat both do it.
+that. `[...a, ...b]` is a new array with the elements of a and then those of b.
 
 ## Let the compiler help
 

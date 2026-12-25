@@ -6,11 +6,14 @@ your first answers, so you can compare them with what the tests show.
 
 ## What does [10, 9, 1].toSorted() return?
 
-[1, 10, 9]. With no comparator the numbers are compared as strings, and "10" comes before "9".
+It returns [1, 10, 9]. Without a comparator, toSorted compares the elements
+as strings. The string "10" comes before "9", because the character "1"
+comes before "9".
 
 ## What does p50([120, 9, 1000, 85, 30]) return as shipped?
 
-30. As text the order is 1000, 120, 30, 85, 9, and the middle one is 30.
+It returns 30, and the real median is 85. Compared as strings, the order is
+1000, 120, 30, 85, 9, and 30 is in the middle of that.
 
 ## Ready? Write yes below once your answers are final.
 
