@@ -8,10 +8,12 @@
 //	lastSeen.set(socket, new Date());
 //
 // Here a session belongs to a user on a device, and each request builds its
-// key afresh from the request's own data.
+// key afresh from the request's own data. Both come from outside, so either
+// may contain any character.
 //
 // Done when: `SessionCache` finds a token by any `SessionKey` with the same
-// userId and device as the one it was stored under.
+// userId and device as the one it was stored under, and by no other, whatever
+// characters the two contain.
 export interface SessionKey {
 	userId: string;
 	device: string;

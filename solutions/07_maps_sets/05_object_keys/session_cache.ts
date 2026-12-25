@@ -6,10 +6,12 @@
 //	lastSeen.set(socket, new Date());
 //
 // Here a session belongs to a user on a device, and each request builds its
-// key afresh from the request's own data.
+// key afresh from the request's own data. Both come from outside, so either
+// may contain any character.
 //
 // Done when: `SessionCache` finds a token by any `SessionKey` with the same
-// userId and device as the one it was stored under.
+// userId and device as the one it was stored under, and by no other, whatever
+// characters the two contain.
 export interface SessionKey {
 	userId: string;
 	device: string;
@@ -18,11 +20,11 @@ export interface SessionKey {
 export class SessionCache {
 	readonly #tokens = new Map<string, string>();
 
-	set(key: SessionKey, token: string): void {
-		this.#tokens.set(`${key.userId}:${key.device}`, token);
+	set({ userId, device }: SessionKey, token: string): void {
+		this.#tokens.set(JSON.stringify([userId, device]), token);
 	}
 
-	get(key: SessionKey): string | undefined {
-		return this.#tokens.get(`${key.userId}:${key.device}`);
+	get({ userId, device }: SessionKey): string | undefined {
+		return this.#tokens.get(JSON.stringify([userId, device]));
 	}
 }
