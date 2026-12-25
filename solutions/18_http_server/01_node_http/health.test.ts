@@ -26,3 +26,15 @@ test("an unknown path answers 404", async (t) => {
 	assert.equal(res.status, 404, `GET /admin answered ${res.status}; node:http answers every path with whatever the handler writes`);
 	assert.deepEqual(await res.json(), { error: "no route for GET /admin" });
 });
+
+test("a 404 names the method and the path that were asked for", async (t) => {
+	const base = await serve(t);
+	for (const [method, path] of [
+		["POST", "/health"],
+		["DELETE", "/users/7"],
+	] as const) {
+		const res = await fetch(`${base}${path}`, { method });
+		assert.equal(res.status, 404, `${method} ${path} answered ${res.status}, want 404`);
+		assert.deepEqual(await res.json(), { error: `no route for ${method} ${path}` });
+	}
+});

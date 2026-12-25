@@ -1,0 +1,135 @@
+=== app.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { mkdtemp, rm, writeFile } from "node:fs/promises";
+   3  import { tmpdir } from "node:os";
+   4  import { join } from "node:path";
+   5  import { type TestContext, test } from "node:test";
+   6  import { parkingApp } from "./app.ts";
+   7  import { Store } from "./store.ts";
+   8
+   9  const staff = { headers: { authorization: "Bearer desk-key" } };
+  10
+  11  async function garage(t: TestContext) {
+  12  	const folder = await mkdtemp(join(tmpdir(), "parking-"));
+  13  	t.after(() => rm(folder, { recursive: true, force: true }));
+  14  	const spaces = [
+  15  		{ id: "A1", level: 0, taken: false },
+  16  		{ id: "A2", level: 0, taken: true },
+  17  		{ id: "C7", level: 2, taken: false },
+  18  	];
+  19  	await writeFile(join(folder, "spaces.json"), JSON.stringify(spaces));
+  20  	await writeFile(join(folder, "bookings.json"), JSON.stringify([{ id: "b1", space: "A2", plate: "W 3310 K" }]));
+  21  	return parkingApp(new Store(folder), "desk-key");
+  22  }
+  23
+  24  test("the free spaces", async (t) => {
+  25  	const res = await (await garage(t)).request("/spaces");
+  26  	assert.deepEqual(((await res.json()) as { id: string }[]).map((space) => space.id), ["A1", "C7"]);
+  27  });
+  28
+  29  test("a booking is only for the staff", async (t) => {
+  30  	const app = await garage(t);
+  31  	assert.equal((await app.request("/bookings/b1")).status, 401);
+  32  	assert.equal((await app.request("/bookings/b1", staff)).status, 200);
+  33  });
+  34 +
+  35 +test("the free spaces of one level", async (t) => {
+  36 +	const app = await garage(t);
+  37 +	const res = await app.request("/spaces?level=2");
+  38 +	assert.deepEqual(((await res.json()) as { id: string }[]).map((space) => space.id), ["C7"]);
+  39 +	assert.equal((await app.request("/spaces?level=roof")).status, 400);
+  40 +});
+  41 +
+  42 +test("the desk cancels a booking", async (t) => {
+  43 +	const app = await garage(t);
+  44 +	assert.equal((await app.request("/bookings/b1", { ...staff, method: "DELETE" })).status, 204);
+  45 +	assert.equal((await app.request("/bookings/b1", staff)).status, 404);
+  46 +	assert.equal((await app.request("/bookings/b1", { ...staff, method: "DELETE" })).status, 204);
+  47 +});
+
+=== app.ts
+   1  import { Hono } from "hono";
+   2  import { bearerAuth } from "hono/bearer-auth";
+   3  import { HTTPException } from "hono/http-exception";
+   4  import type { Store } from "./store.ts";
+   5
+   6  export function parkingApp(store: Store, staffKey: string): Hono {
+   7  	const app = new Hono();
+   8
+   9  	app.onError((err, c) => {
+  10  		if (err instanceof HTTPException) return err.getResponse();
+  11  		console.error(err);
+     -		return c.json({ error: "something went wrong, please call the desk" }, 500);
+  12 +		return c.json({ error: `something went wrong, please call the desk: ${err.message}` }, 500);
+  13  	});
+  14
+  15  	/** For the signs at the entrance and for the website. */
+  16  	app.get("/spaces", async (c) => {
+  17 +		const wanted = c.req.query("level");
+  18 +		const level = Number(wanted);
+  19 +		if (wanted !== undefined && !Number.isInteger(level)) return c.json({ error: "level is a whole number" }, 400);
+  20  		const spaces = await store.spaces();
+     -		return c.json(spaces.filter((space) => !space.taken));
+  21 +		c.header("Access-Control-Allow-Origin", "*");
+  22 +		return c.json(spaces.filter((space) => !space.taken && (wanted === undefined || space.level === level)));
+  23  	});
+  24
+  25 +	/** For the tablet at the desk. */
+  26 +	app.delete("/bookings/:id", async (c) => {
+  27 +		await store.cancel(c.req.param("id"));
+  28 +		return c.body(null, 204);
+  29 +	});
+  30 +
+  31  	app.use("/bookings/*", bearerAuth({ token: staffKey }));
+  32
+  33  	app.get("/bookings/:id", async (c) => {
+  34  		const booking = (await store.bookings()).find(({ id }) => id === c.req.param("id"));
+  35  		return booking === undefined ? c.json({ error: "no such booking" }, 404) : c.json(booking);
+  36  	});
+  37
+  38  	return app;
+  39  }
+
+=== store.ts
+     -import { readFile } from "node:fs/promises";
+   1 +import { readFile, writeFile } from "node:fs/promises";
+   2
+   3  export interface Space {
+   4  	id: string;
+   5  	/** 0 is the ground floor, and -1 is below it. */
+   6  	level: number;
+   7  	/** Whether a car stands there now. */
+   8  	taken: boolean;
+   9  }
+  10
+  11  export interface Booking {
+  12  	id: string;
+  13  	space: string;
+  14  	/** The number plate of the guest. */
+  15  	plate: string;
+  16  }
+  17
+  18  /** Keeps the spaces and the bookings in two files. */
+  19  export class Store {
+  20  	readonly #folder: string;
+  21
+  22  	constructor(folder: string) {
+  23  		this.#folder = folder;
+  24  	}
+  25
+  26  	async spaces(): Promise<Space[]> {
+  27  		return JSON.parse(await readFile(`${this.#folder}/spaces.json`, "utf8"));
+  28  	}
+  29
+  30  	async bookings(): Promise<Booking[]> {
+  31  		return JSON.parse(await readFile(`${this.#folder}/bookings.json`, "utf8"));
+  32  	}
+  33 +
+  34 +	/** Gives false when there was no such booking. */
+  35 +	async cancel(id: string): Promise<boolean> {
+  36 +		const all = await this.bookings();
+  37 +		const rest = all.filter((booking) => booking.id !== id);
+  38 +		await writeFile(`${this.#folder}/bookings.json`, JSON.stringify(rest));
+  39 +		return rest.length < all.length;
+  40 +	}
+  41  }

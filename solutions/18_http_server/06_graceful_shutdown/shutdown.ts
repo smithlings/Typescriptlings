@@ -1,5 +1,6 @@
-// When a deploy replaces your process, it sends SIGTERM and waits a while
-// before SIGKILL. Use that time: stop accepting new connections, let the
+// When a deploy replaces your process, it sends SIGTERM, which asks the
+// process to stop. A while later it sends SIGKILL, which ends the process at
+// once. Use the time between: stop accepting new connections, let the
 // requests already in flight finish, then exit. Cutting them instead means
 // a user's checkout fails halfway through, during every deploy.
 //

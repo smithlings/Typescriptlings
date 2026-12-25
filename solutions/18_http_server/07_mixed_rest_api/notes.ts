@@ -6,11 +6,12 @@
 //	              that say what happened (02), and one onError (04)
 //
 // A note's text is trimmed, and must be 1 to 499 characters as a person
-// counts them (01_basics/04): an emoji is one character.
+// counts them (01_basics/05): an emoji is one character.
 //
 // Done when: `notesApp` with a `NoteService` creates, reads, lists and
 // deletes notes with the right status codes, answers a missing note with
-// 404 without logging it, refuses an invalid text with 400, and sends the
+// 404 without logging it, refuses an invalid text with 400, answers any other
+// error with a 500 that leaks nothing and logs it once, and sends the
 // security headers.
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";

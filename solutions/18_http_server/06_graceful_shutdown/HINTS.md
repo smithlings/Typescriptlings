@@ -13,5 +13,6 @@ idle, such as keep-alive sockets waiting for a next request.
 
 ## Only the idle ones
 
-Replace the call that ends every connection with the one that ends only
-idle ones. Keep closeAllConnections for a forced stage after a deadline.
+Replace the call that ends every connection with `closeIdleConnections`,
+which ends only idle ones. Keep closeAllConnections for a forced stage after
+a deadline.

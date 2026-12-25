@@ -7,8 +7,10 @@
 //	204 No Content  done, nothing to send back
 //	400 / 404 / 409 the client's request was wrong, missing, or conflicts
 //
-// In Hono, c.json(body, status) sets both, c.header(name, value) adds a
-// header, and c.req.param("id") reads a route parameter.
+// In Hono, app.get(path, handler) says who answers a GET for that path. In
+// "/books/:id", `:id` stands for any text, and c.req.param("id") reads it. The
+// handler gets c, which holds the request and makes the answer: c.json(body,
+// status) sets both, and c.header(name, value) adds a header.
 //
 // Done when: `booksApp` answers a found book with 200, a missing one with
 // 404, and a created one with 201 and a Location header pointing at it.
