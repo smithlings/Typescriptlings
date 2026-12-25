@@ -6,6 +6,8 @@
 //
 //	const isDate = (v: unknown): v is Date => v instanceof Date;
 //
+// `x instanceof Date` asks whether the class Date made x.
+//
 // A function that returns plain boolean tells the compiler nothing about its
 // argument, however careful the check inside.
 //

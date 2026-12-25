@@ -6,13 +6,12 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-|| against ??. || falls back on every falsy value, so 0, false and "" are
-treated as "not set"; ?? falls back only on undefined and null.
+`||` used for a default, where `??` was meant.
 
 ## Where in the code?
 
-The three fallbacks in resolvePrefs. A digestHour of 0, a sound of false
-and a signature of "" are real choices, and || replaces each one with the
+The three fallbacks in resolvePrefs. A digestHour of 0, a sound of false and
+a signature of "" were all chosen by the user, and each is replaced with the
 default.
 
 ## Ready? Write yes below once your answers are final.
