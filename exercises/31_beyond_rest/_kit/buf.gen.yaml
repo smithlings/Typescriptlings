@@ -1,0 +1,9 @@
+# How buf makes the *_pb.ts files from the .proto files. The README of the chapter has the command.
+version: v2
+inputs:
+  - directory: .
+plugins:
+  - local: protoc-gen-es
+    out: .
+    # erasable_syntax: Node runs the result as it is, because it has no `enum`.
+    opt: [target=ts, import_extension=ts, erasable_syntax=true]
