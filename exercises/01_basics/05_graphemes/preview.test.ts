@@ -15,5 +15,9 @@ test("emoji count as one character each", () => {
 });
 
 test("an emoji is never cut in half", () => {
-	assert.equal(preview("hi 👨‍👩‍👧 family", 5), "hi 👨‍👩‍👧…");
+	assert.equal(
+		preview("hi 👨‍👩‍👧 family", 5),
+		"hi 👨‍👩‍👧…",
+		"a reader sees one family. In the text it is three people joined by invisible signs, and it was cut between them",
+	);
 });

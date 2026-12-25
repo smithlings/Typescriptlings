@@ -1,21 +1,25 @@
 // I AM NOT DONE
 
-// Everything from a form, a URL or an environment variable arrives as a
-// string. Turning it into a number is a decision about what to reject: a
-// quantity field holding "12px" or "" is a mistake to report, not a number to
-// guess at.
+// Everything from a form or a URL arrives as text. Turning it into a number is
+// a decision about what to reject: a quantity field holding "12px" or "" is a
+// mistake to report, not a number to guess at. Parse strictly where the text
+// comes in, and the rest of the code can trust the number.
 //
-//	const raw = url.searchParams.get("qty"); // string | null, never a number
+//	Number("2.50") // 2.5
+//	Number("2 kg") // NaN, "not a number"
+//	Number("0x10") // 16, because 0x begins a number in another notation
+//	Number("1e2")  // 100, a 1 with two zeros
 //
-// Parse strictly at the edge, where the text comes in, so the rest of the code
-// can trust that it holds a real number.
+// `undefined` is the value for "nothing here", and the type
+// `number | undefined` means a number or nothing.
 //
 // TODO:
 //  1. Work out which inputs the current parsing lets through.
 //  2. Reject everything that is not a whole number of 1 or more.
 //
 // Done when: `parseQuantity` returns the number for "3" or " 12 ", and
-// undefined for "3abc", "12px", "", "0", "-2" and "1.5".
+// undefined for "3abc", "12px", "", "0", "-2" and "1.5". Only plain digits count
+// as a quantity, so "0x10" and "1e2" give undefined too.
 export function parseQuantity(input: string): number | undefined {
 	const n = parseInt(input, 10);
 	return Number.isNaN(n) ? undefined : n;

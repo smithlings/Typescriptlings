@@ -6,11 +6,15 @@ your first answers, so you can compare them with what the tests show.
 
 ## What does parseQuantity("12px") return as shipped?
 
-12. parseInt reads the digits at the start and stops at "p" without complaint.
+It returns the number 12. parseInt reads digits from the start of the text
+and stops at the first character that does not fit, here the "p". It does
+not say that something was left over, so a typing mistake becomes a
+quantity.
 
 ## And parseQuantity("1.5")?
 
-1. parseInt stops at the ".", so a fraction is cut to its whole part.
+It returns 1. parseInt reads whole numbers only, so it stops at the "." and
+drops the rest. Somebody asked for 1.5, gets 1, and nobody is told.
 
 ## Ready? Write yes below once your answers are final.
 

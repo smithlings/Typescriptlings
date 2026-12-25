@@ -10,12 +10,15 @@
 //
 //	const shown = (cents / 100).toFixed(2); // formatting, at the very end
 //
-// TODO:
-//  1. Find the function that does its arithmetic in fractions.
-//  2. Make it compare amounts that are exact.
+// A price that somebody types is in dollars, so it has to become cents once, at
+// the start. There the error waits as well: 19.99 * 100 is 1998.9999999999998.
 //
-// Done when: `total` and `freeShipping` agree to the cent, and an order of
-// exactly the threshold ships free.
+// TODO:
+//  1. Find the two functions that trust a fraction to be exact.
+//  2. Let one compare amounts that are exact, and the other give whole cents.
+//
+// Done when: `total` and `freeShipping` agree to the cent, an order of exactly
+// the threshold ships free, and `toCents` gives 1999 for "19.99".
 export function formatCents(cents: number): string {
 	return `$${(cents / 100).toFixed(2)}`;
 }
@@ -32,4 +35,15 @@ export function freeShipping(pricesInCents: readonly number[], thresholdCents: n
 	let dollars = 0;
 	for (const cents of pricesInCents) dollars += cents / 100;
 	return dollars >= thresholdCents / 100;
+}
+
+/** Digits, and perhaps a point with one or two digits after it: "5", "19.99". `\d` stands for a digit. */
+const PRICE = /^\d+(\.\d{1,2})?$/;
+
+/** The cents of a price that was typed in dollars, or undefined if the text is no price. */
+export function toCents(typed: string): number | undefined {
+	const text = typed.trim();
+	if (!PRICE.test(text)) return undefined;
+	const cents = Number(text) * 100;
+	return Number.isInteger(cents) ? cents : undefined;
 }

@@ -11,7 +11,7 @@ test("counts over 99 are capped", () => {
 });
 
 test("zero, empty and junk counts show no badge", () => {
-	for (const header of ["0", "", "7 messages", "-1", "2.5"]) {
+	for (const header of ["0", "", "7 messages", "-1", "2.5", "0x10", "1e2"]) {
 		assert.equal(badge("Grace", header), "Grace", `header ${JSON.stringify(header)} should show no count`);
 	}
 });

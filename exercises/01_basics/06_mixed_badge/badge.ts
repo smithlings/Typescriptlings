@@ -12,7 +12,7 @@
 //
 // TODO:
 //  1. Read the count strictly (03).
-//  2. Shorten the name by visible characters (04).
+//  2. Shorten the name by visible characters (05).
 //
 // Done when: `badge` shows counts from 1 to 99, caps larger ones at 99+, shows
 // no count for junk, and never splits an emoji in a long name.
