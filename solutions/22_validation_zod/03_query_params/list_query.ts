@@ -6,7 +6,8 @@
 //	z.coerce.string()               // 42 -> "42"
 //
 // Defaults fill in params the URL leaves out, so the handler always gets a
-// full, typed query.
+// full, typed query. If a default is a list, zod makes a copy of it for each parse,
+// so that nobody can change it for the next one.
 //
 // Done when: `parseQuery` gives page 1, limit 20 and archived false when the
 // params are missing, converts given values ("true" and "false" for

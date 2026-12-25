@@ -1,16 +1,25 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Where did the error go?
+## Where did the errors go?
 
-The refine fails as it should, but fieldErrors has no endsAt key. The
-message was recorded against the object as a whole.
+Both rules fail as they should, but fieldErrors has no endsAt and no guests.
+The messages were recorded against the object as a whole. One of the options
+of refine, next to message, says where an error belongs.
 
-## A refine error can point at a field
+## One rule, many errors
 
-The second argument of refine takes more than a message. One of its
-options says which field the error belongs to.
+A refine has a single message. To name every guest who is listed twice you
+need one error for each, so that rule has to be a superRefine that adds them
+in a loop. In refine and in addIssue the option for the field is `path`, a
+list with the name of the field in it.
 
-## Point it at endsAt
+## Once per guest
 
-Add a path to the refine options, as an array holding the field name the
-user should change.
+Three times "ada" is still one message. Collect the names that appear again
+in a Set before you add errors.
+
+## A start that is not a date
+
+Date.parse gives NaN for it, and every comparison with NaN is false. So "is
+after" fails for a date that cannot be compared. Ask the question the other
+way round, or leave the rule out when either date is invalid.

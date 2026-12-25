@@ -12,5 +12,5 @@ of the data it produces. The header shows its sibling for the input side.
 
 ## Replace, do not repair
 
-Delete the interface and declare a type alias named Delivery using that
-helper on `typeof Delivery`.
+Delete the interface and declare a type alias named Delivery, using
+`z.infer` on `typeof Delivery`.

@@ -5,6 +5,7 @@
 //
 // zod can join several object schemas on a tag field:
 //
+//	const circle = z.object({ kind: z.literal("circle"), radius: z.number() });
 //	const Shape = z.discriminatedUnion("kind", [circle, square]);
 //
 // It reads the tag first and checks only the matching case, so errors name

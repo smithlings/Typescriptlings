@@ -13,13 +13,14 @@
 //
 // Done when: `parseDelivery` returns a valid delivery and undefined for an
 // invalid one, and the `Delivery` type has exactly the fields the schema
-// checks, lastError included, with the same types.
+// checks, lastError included, with the same types. A delivery without
+// `attempts` gets 0, so whoever reads it finds a number.
 import { z } from "zod";
 
 export const Delivery = z.object({
 	id: z.string().min(1),
 	url: z.url(),
-	attempts: z.int().nonnegative(),
+	attempts: z.int().nonnegative().default(0),
 	lastError: z.string().optional(),
 });
 export interface Delivery {

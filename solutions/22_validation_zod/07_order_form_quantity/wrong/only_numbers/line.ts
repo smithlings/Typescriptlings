@@ -1,0 +1,15 @@
+// Wrong: refuses every order from the form, where 20 arrives as text
+// Caught by: the form and the app can both order
+import { z } from "zod";
+
+const Line = z.object({
+	sku: z.string().min(1),
+	quantity: z.int().min(1).max(500),
+});
+export type Line = z.infer<typeof Line>;
+
+/** The order line in a request body that has already been read, from a form or from JSON. */
+export function readLine(body: unknown): Line | undefined {
+	const result = Line.safeParse(body);
+	return result.success ? result.data : undefined;
+}
