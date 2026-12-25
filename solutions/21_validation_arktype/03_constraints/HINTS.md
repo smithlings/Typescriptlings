@@ -13,4 +13,4 @@ whole number is a sub-keyword of number.
 ## A URL is not a link
 
 "string.url" accepts any scheme, javascript: and mailto: included. The
-url keyword has a sub-keyword that allows only http and https.
+sub-keyword "string.url.http" allows only http and https.

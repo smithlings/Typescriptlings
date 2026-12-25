@@ -9,12 +9,14 @@
 //	const out = Invite(body);
 //	if (out instanceof type.errors) console.log(out.summary);
 //
-// Each issue has a path (["email"]), a code and a message ("must be an email
-// address"). Throwing is for data whose failure is a bug (chapter 10, 05).
+// out.issues is the list of problems. Each issue has a path (["email"]), a
+// code and a message ("must be an email address"). Throwing is for data whose
+// failure is a bug (chapter 10, 05).
 //
 // Done when: `createUser` answers 201 with the lowercased email for a valid
-// body, and 400 listing every problem as { path, message } for a bad body or
-// a body that is not an object, without throwing.
+// body, and 400 with `{ errors: [{ path: "email", message: "..." }] }` for a
+// bad body or a body that is not an object, without throwing. There is one
+// entry for every problem, with the path joined into a text.
 import { type } from "arktype";
 
 const CreateUser = type({

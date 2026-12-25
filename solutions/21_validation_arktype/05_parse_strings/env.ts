@@ -8,8 +8,9 @@
 //	parseLimit("abc"); // ArkErrors: must be a well-formed integer string
 //
 // There are .parse keywords for numbers, booleans, dates, JSON and URLs, and
-// .pipe(fn) for your own. A bad environment is the operator's mistake, found
-// at startup: the service should refuse to start, naming the variable.
+// .pipe(fn) for your own. A bad environment is the mistake of the operator,
+// the person who runs the service. It is found at startup: the service should
+// refuse to start, naming the variable.
 //
 // Done when: `loadEnv` returns `Settings` with PORT as a number from 1 to
 // 65535 (default 3000) and DEBUG as a boolean (default false), and throws
