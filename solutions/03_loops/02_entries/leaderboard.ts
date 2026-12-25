@@ -4,7 +4,8 @@
 //
 //	for (const [sku, cents] of Object.entries(prices)) { ... }
 //
-// Arrays give the same [position, value] pairs.
+// `Object.entries` gives every key as text, and "0" + 1 is "01". An array has
+// a method `entries()` of its own, and there the position is a number.
 //
 // TODO:
 //  1. Find what is wrong with the hand-kept counter.
@@ -20,7 +21,10 @@ export function leaderboard(players: readonly string[]): string[] {
 	return lines;
 }
 
-/** Formats {"ada": 3, "linus": 1} as ["ada: 3", "linus: 1"]. */
+/**
+ * Formats {"ada": 3, "linus": 1} as ["ada: 3", "linus: 1"]. A `Record<string, number>` is an
+ * object with a number in every field. `map` makes a new array with one result for each element.
+ */
 export function scores(byPlayer: Readonly<Record<string, number>>): string[] {
 	return Object.entries(byPlayer).map(([name, score]) => `${name}: ${score}`);
 }

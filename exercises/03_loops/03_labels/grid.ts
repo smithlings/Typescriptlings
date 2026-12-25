@@ -18,7 +18,7 @@
 //
 // Done when: `firstFreeSeat` returns "row-seat" of the earliest free seat, or
 // undefined when every seat is taken.
-/** Returns "row-seat" of the first free seat, scanning row by row. */
+/** Returns "row-seat" of the first free seat, scanning row by row. In each row, `true` is a taken seat. */
 export function firstFreeSeat(rows: readonly (readonly boolean[])[]): string | undefined {
 	let found: string | undefined;
 	for (const [r, seats] of rows.entries()) {

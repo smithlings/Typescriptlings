@@ -1,8 +1,11 @@
 // I AM NOT DONE
 
-// A closure captures a variable, not its value at the time. var is scoped to
-// the whole function, so every callback made in a var loop shares one
-// variable and sees its final value.
+// A function can use a variable from outside it. It then keeps the variable
+// itself, not the value of that moment, and is called a closure. `var` makes
+// one variable for the whole function, however often a loop runs.
+//
+// `() => string` is the type of a function that takes nothing and returns
+// text, and `(() => string)[]` is an array of such functions.
 //
 //	const later: (() => string)[] = [];
 //	for (const name of ["a", "b"]) later.push(() => name); // "a", then "b"

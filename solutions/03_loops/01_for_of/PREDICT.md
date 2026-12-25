@@ -6,7 +6,9 @@ your first answers, so you can compare them with what the tests show.
 
 ## What does hashtags(["typescript", "node"]) return as shipped?
 
-"#0 #1". for...in walks an array's property names, which are its indexes as strings.
+It returns "#0 #1". for...in walks the property names of an object. For an
+array those are the indexes, as strings, so the loop never sees the tags
+themselves.
 
 ## Ready? Write yes below once your answers are final.
 
