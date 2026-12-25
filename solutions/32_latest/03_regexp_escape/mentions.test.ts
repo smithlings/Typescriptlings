@@ -12,6 +12,18 @@ test("terms with regex characters match only themselves", () => {
 	assert.equal(mentions("costs $5 or $50", "$5"), 2);
 });
 
+test("every character that is special in a regex is matched as itself", () => {
+	for (const term of ["(", ")", "[", "]", "{", "}", "*", "?", "^", "\\", "/", "a|b", "[x]", "\\d", "^a"]) {
+		let got: unknown;
+		try {
+			got = mentions(`7 a b ${term} x`, term);
+		} catch (err) {
+			got = String(err);
+		}
+		assert.equal(got, 1, `${JSON.stringify(term)} appears once in the text, and mentions gave ${got}`);
+	}
+});
+
 test("an empty term matches nothing", () => {
 	assert.equal(mentions("anything", ""), 0);
 });

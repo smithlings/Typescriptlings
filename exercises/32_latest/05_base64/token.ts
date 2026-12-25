@@ -1,3 +1,6 @@
+// I AM NOT DONE
+
+// Base64 writes bytes as letters, digits and two signs, so they can travel as text.
 // Uint8Array now converts to and from base64 and hex without Buffer or the
 // btoa/atob pair. btoa works on strings of bytes, not bytes, and only does
 // the standard alphabet, whose "+" and "/" and "=" padding break inside URLs
@@ -14,9 +17,9 @@
 // Done when: `encodeToken` gives unpadded URL-safe base64 and `decodeToken`
 // turns it back into the same bytes.
 export function encodeToken(bytes: Uint8Array): string {
-	return bytes.toBase64({ alphabet: "base64url", omitPadding: true });
+	return btoa(String.fromCharCode(...bytes));
 }
 
 export function decodeToken(token: string): Uint8Array {
-	return Uint8Array.fromBase64(token, { alphabet: "base64url" });
+	return Uint8Array.from(atob(token), (c) => c.charCodeAt(0));
 }

@@ -2,13 +2,15 @@
 
 // A payment provider identifies orders with 19-digit numbers and wants them
 // as JSON numbers, not strings. A JavaScript number holds integers exactly
-// only up to 2^53, so Number(id) quietly rounds the last digits, and
+// only up to 2^53, so Number(id) rounds the last digits, and
 // JSON.parse rounds them on the way in before your code sees the value.
 //
 // ES2026 gives JSON access to the source text. JSON.rawJSON(text) is a value
 // that JSON.stringify writes out as exactly that text (JSON.isRawJSON tells
-// you whether a value is one), and a JSON.parse reviver gets a third
-// argument whose `source` is the text a primitive was parsed from:
+// you whether a value is one). JSON.parse takes a function too, a reviver. It
+// runs for every key, and what it returns becomes the value. It now gets a
+// third argument whose `source` is the text of a number, string, true, false
+// or null. For an object or a list, `source` is undefined:
 //
 //	JSON.stringify({ price: JSON.rawJSON("19.90") }); // {"price":19.90}
 //	JSON.parse(text, (key, value, context) => context.source);

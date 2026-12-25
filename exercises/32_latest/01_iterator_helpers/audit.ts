@@ -8,7 +8,8 @@
 //	Iterator.from(rows).filter(isActive).take(10).toArray();
 //
 // Spreading into an array first ([...rows].filter(...).slice(0, 10)) reads
-// every row, which on a large or endless source is the whole difference.
+// every row, which takes long on a large source and never ends on an
+// endless one.
 //
 // Done when: `firstFlagged` returns the first n flagged ids of `AuditEvent`s
 // in order and stops reading once it has them.

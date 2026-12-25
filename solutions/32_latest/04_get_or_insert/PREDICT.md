@@ -6,8 +6,10 @@ your first answers, so you can compare them with what the tests show.
 
 ## How many entries does `indexByTag` return for the two posts in the test (p1 tagged node and testing, p2 tagged node)?
 
-None. The map comes back empty: `index.get(tag) ?? []` makes a new array
-for a missing tag, the id is pushed into it, and nothing ever stores it.
+It returns an empty map, with no entries. For a tag that is missing,
+`index.get(tag) ?? []` makes a new array, and the id of the post goes into
+it. Nobody stores that array in the map, so it is lost, and the next post
+with the same tag finds nothing either.
 
 ## Ready? Write yes below once your answers are final.
 

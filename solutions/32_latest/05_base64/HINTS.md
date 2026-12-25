@@ -12,5 +12,5 @@ to and from base64 itself, and takes options.
 
 ## Close to the fix
 
-Both directions take an `alphabet` option; the encoding side also takes
-one that leaves the padding off.
+`toBase64` and `fromBase64` both take an `alphabet` option, and the URL-safe
+one is called "base64url". `toBase64` also takes `omitPadding`.
