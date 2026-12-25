@@ -6,13 +6,14 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-Loop closures (03_loops/04_loop_closures). A var loop counter is shared by
-every closure made in the loop.
+A loop counter made with `var`, shared by all the functions made in the
+loop.
 
 ## Where in the code?
 
-The for (var i ...) loop in columns(). Each cell function reads fields[i]
-later, when i equals fields.length.
+The `for (var i ...)` loop in columns. Each cell function reads fields[i]
+only when toCsv calls it, and by then i is fields.length. There is no such
+field, so every cell is "undefined".
 
 ## Ready? Write yes below once your answers are final.
 

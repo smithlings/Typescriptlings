@@ -11,7 +11,7 @@
 // first reads every item of the source even then.
 //
 // Done when: `chunks` groups items into arrays of size, with a short last
-// chunk, and taking only the first chunk reads only that many items.
+// chunk, and taking a few chunks reads only that many items of the source.
 export function* chunks<T>(source: Iterable<T>, size: number): Generator<T[]> {
 	let chunk: T[] = [];
 	for (const item of source) {

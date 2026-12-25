@@ -24,3 +24,12 @@ test("taking the first chunk reads only that much of the source", () => {
 	assert.equal(first?.length, 10);
 	assert.equal(log.read(), 10, `read ${log.read()} lines of the source to produce one chunk of 10, want 10`);
 });
+
+test("every later chunk reads only its own part of the source too", () => {
+	const log = lines(100_000);
+	const taken = chunks(log.source, 10);
+	for (const want of [10, 20, 30]) {
+		assert.equal(taken.next().value?.length, 10);
+		assert.equal(log.read(), want, `read ${log.read()} lines of the source to produce ${want / 10} chunks of 10, want ${want}`);
+	}
+});

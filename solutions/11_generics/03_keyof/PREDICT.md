@@ -7,16 +7,16 @@ what the tests show.
 
 ## As shipped, what type does TypeScript give pluck(invoices, "totalCents")?
 
-(string | number)[], not number[]. key is typed keyof T, so the return
-type T[keyof T][] is the type of any field of an invoice, and the literal
-"totalCents" the caller passed is forgotten. That is why
-`const totals: number[]` does not compile.
+It gives (string | number)[], and not number[]. T[keyof T] means "the type
+of any field", and an invoice has a string and a number. The caller named
+"totalCents", but the signature does not keep which key it was. That is why
+the test file did not compile.
 
 ## As shipped, does pluck(invoices, "total") compile?
 
-No. keyof T already limits key to "id" | "totalCents", so the
-@ts-expect-error line has its error and passes. Only the result type is
-wrong.
+No, it does not compile as shipped either. `keyof T` allows only "id" and
+"totalCents", so a wrong field was refused from the start. Only the type of
+the result was too wide.
 
 ## Ready? Write yes below once your answers are final.
 
