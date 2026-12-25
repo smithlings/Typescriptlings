@@ -1,0 +1,106 @@
+=== coupon.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+     -import { priceWith } from "./coupon.ts";
+   3 +import * as fc from "fast-check";
+   4 +import { type Coupon, discount, priceWith, total } from "./coupon.ts";
+   5
+     -const spring = { percent: 25, minimum: 2_000, atMost: 5_000 };
+   6 +/** Any basket: plants, pots and seeds. */
+   7 +const baskets = fc.array(
+   8 +	fc.record({
+   9 +		cents: fc.integer({ min: 50, max: 900 }),
+  10 +		count: fc.integer({ min: 1, max: 3 }),
+  11 +	}),
+  12 +	{ minLength: 1, maxLength: 4 },
+  13 +);
+  14
+     -test("a quarter off, rounded down to a whole cent", () => {
+     -	assert.equal(priceWith([{ cents: 1_999, count: 2 }], spring), 2_999);
+     -	assert.equal(priceWith([{ cents: 90_000, count: 1 }], spring), 85_000);
+  15 +/** Any coupon that the office can enter. */
+  16 +const coupons: fc.Arbitrary<Coupon> = fc.record({
+  17 +	percent: fc.integer({ min: 1, max: 99 }),
+  18 +	minimum: fc.integer({ min: 10_000, max: 50_000 }),
+  19 +	atMost: fc.integer({ min: 100, max: 5_000 }),
+  20  });
+  21
+     -test("the coupon counts from the minimum on", () => {
+     -	assert.equal(priceWith([{ cents: 1_999, count: 1 }], spring), 1_999);
+     -	assert.equal(priceWith([{ cents: 1_000, count: 2 }], spring), 1_500);
+  22 +test("the price is right for any basket and any coupon", async () => {
+  23 +	await fc.assert(
+  24 +		fc.property(baskets, coupons, (lines, coupon) => {
+  25 +			const cents = total(lines);
+  26 +			assert.equal(priceWith(lines, coupon), cents - discount(cents, coupon));
+  27 +		}),
+  28 +	);
+  29  });
+  30
+     -test("an empty basket costs nothing, and 100% off is a gift", () => {
+     -	assert.equal(priceWith([], spring), 0);
+     -	assert.equal(priceWith([{ cents: 2_400, count: 1 }], { ...spring, percent: 100 }), 0);
+  31 +test("from the minimum on, the coupon takes something off", async () => {
+  32 +	await fc.assert(
+  33 +		fc.property(baskets, coupons, (lines, coupon) => {
+  34 +			if (total(lines) < coupon.minimum) return;
+  35 +			assert.ok(priceWith(lines, coupon) < total(lines));
+  36 +		}),
+  37 +	);
+  38  });
+  39 +
+  40 +test("a price is a whole number of cents, and never more than without the coupon", async () => {
+  41 +	await fc.assert(
+  42 +		fc.property(baskets, coupons, (lines, coupon) => {
+  43 +			const price = priceWith(lines, { ...coupon, minimum: 0 });
+  44 +			assert.ok(Number.isInteger(price), `${price} is not a whole number of cents`);
+  45 +			assert.ok(price >= 0 && price <= total(lines));
+  46 +		}),
+  47 +	);
+  48 +});
+  49 +
+  50 +test("a coupon never takes off more than its percentage", async () => {
+  51 +	await fc.assert(
+  52 +		fc.property(baskets, coupons, (lines, coupon) => {
+  53 +			const off = total(lines) - priceWith(lines, { ...coupon, minimum: 0 });
+  54 +			assert.ok(off * 100 <= total(lines) * coupon.percent);
+  55 +		}),
+  56 +		// The fern of 12 May: 25% of 19.99 took off a cent too much.
+  57 +		{ examples: [[[{ cents: 1_999, count: 1 }], { percent: 25, minimum: 0, atMost: 5_000 }]] },
+  58 +	);
+  59 +});
+
+=== coupon.ts
+   1  /** What the office can enter for a coupon. */
+   2  export interface Coupon {
+   3  	/** From 1 to 100. */
+   4  	percent: number;
+   5  	/** The coupon counts from this total on, in cents. 0 for a coupon that always counts. */
+   6  	minimum: number;
+   7  	/** The most it can take off, in cents. */
+   8  	atMost: number;
+   9  }
+  10
+  11  export interface Line {
+  12  	/** The price of one. A packet of seeds can be a gift and cost 0. */
+  13  	cents: number;
+  14  	count: number;
+  15  }
+  16
+     -function total(lines: readonly Line[]): number {
+  17 +export function total(lines: readonly Line[]): number {
+  18  	return lines.reduce((sum, { cents, count }) => sum + cents * count, 0);
+  19  }
+  20
+  21  /** What the coupon takes off, rounded down to a whole cent. */
+     -function discount(cents: number, { percent, minimum, atMost }: Coupon): number {
+  22 +export function discount(cents: number, { percent, minimum, atMost }: Coupon): number {
+  23  	if (cents < minimum) return 0;
+  24  	return Math.min(Math.floor((cents * percent) / 100), atMost);
+  25  }
+  26
+  27  /** What the customer pays for a basket, in cents. */
+  28  export function priceWith(lines: readonly Line[], coupon: Coupon): number {
+  29  	const cents = total(lines);
+  30  	return cents - discount(cents, coupon);
+  31  }

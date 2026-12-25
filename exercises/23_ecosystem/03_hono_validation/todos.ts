@@ -14,8 +14,9 @@
 // the Body schema here already refuses them.
 //
 // Done when: `todoApp` creates a todo for a valid body, and answers 400 with
-// the issues as { path, message } for a bad title or an undeclared key such
-// as admin, which is never stored.
+// `{ errors: [{ path: "title", message: "..." }] }` for a bad title or an
+// undeclared key such as admin, which is never stored. There is one entry for
+// every problem, with the path joined into a text.
 import { type } from "arktype";
 import { Hono } from "hono";
 import { validator } from "hono/validator";

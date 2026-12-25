@@ -1,22 +1,31 @@
 // I AM NOT DONE
 
 // This time you write the property. The test is the exercise: the grader
-// runs your test file against three broken copies of chunk, and each one
+// runs your test file against four broken copies of chunk, and each one
 // must make your tests fail. The example test below passes against all
-// three, because each bug hides in an input nobody thought to write down.
+// four, because each bug hides in an input nobody thought to write down.
 //
 // A property describes what must be true for any input, and fast-check
 // finds the inputs:
 //
-//	fc.assert(fc.property(fc.array(fc.string()), (names) => {
-//		assert.equal(dedupe(names).length <= names.length, true);
-//	}));
+//	test("dedupe adds no names", async () => {
+//		await fc.assert(fc.property(fc.array(fc.string()), (names) => {
+//			assert.equal(dedupe(names).length <= names.length, true);
+//		}));
+//	});
+//
+// `fc.assert` returns a promise. Without the `await`, the test counts as
+// passed before the property is done.
+//
+// fc comes from `import * as fc from "fast-check"`. A property can take several
+// inputs: fc.property(a, b, (x, y) => ...), with a generator for each.
 //
 // Ask what must hold for every result of a splitter, whatever the items and
 // the size.
 //
 // Done when: your tests in this file pass against `chunk` and fail against
-// each broken copy of it in mutants/.
+// each broken copy of it in mutants/. The last copy is wrong only for inputs
+// that fast-check generates, so examples alone do not catch it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chunk } from "./chunk.ts";
