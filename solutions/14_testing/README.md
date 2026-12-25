@@ -32,5 +32,7 @@ What makes a test able to fail:
 Do not read `mutants/` before you write your tests. Write the tests from the
 doc comment on the code, then let the grader tell you what you missed.
 
-The last exercise turns this around: its tests are written, and the code
-under them is wrong.
+The last exercises are different. `07_first_flaky_test` has no code to fix:
+you choose which check to run first. In `08_triage_pharmacy_tests` you judge
+short tests by reading them. From 09 on the tests are written, and the code
+under them is wrong or missing.

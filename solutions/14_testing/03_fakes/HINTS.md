@@ -14,5 +14,5 @@ fake recorded, address first, subject second.
 ## Make the fake fail
 
 Give remindOverdue a mailer whose send rejects, and check with an awaited
-assert.rejects that the whole call rejects. A version that forgets to wait
+assert.rejects that the whole call rejects: `await assert.rejects(remindOverdue(...))`. A version that forgets to wait
 for the mailer resolves instead.

@@ -1,18 +1,18 @@
 # Predict before you run
 
-Read ledger.ts and ledger.test.ts, then write your answer under each question and save. The
+Read report.ts and report.test.ts, then write your answer under each question and save. The
 runner does not run the tests until every question has an answer. It keeps
 your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-Money in whole cents (01_basics/05_money_cents): adding dollar
-fractions as floats leaves a tiny error.
+Numbers sorted without a comparator.
 
 ## Where in the code?
 
-sum() adds Number(entry.amount) in dollars, so 0.10 + 0.20 - 0.30
-is not exactly 0 and settled() compares it with ===.
+The first toSorted() in slowest, the one for the durations. It puts 9 above
+100, so `cutoff` is not the duration of the n-th slowest test, and the wrong
+tests are kept.
 
 ## Ready? Write yes below once your answers are final.
 

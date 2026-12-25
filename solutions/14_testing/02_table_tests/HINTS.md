@@ -16,4 +16,4 @@ the same at 1500 and 1501 g.
 
 Give each zone a row whose price only that zone has. Then make a second
 table of weights that must throw (0, 30001, a fraction) and check each with
-assert.throws(..., RangeError); add a row at exactly 30000 g that must not.
+assert.throws(() => shippingCents(...), RangeError); add a row at exactly 30000 g that must not.

@@ -14,6 +14,7 @@
 // Bugs live at edges: the smallest and largest allowed value, the exact
 // limit, one under it and one over it. A row in the middle of a range proves
 // little, which is why the one row below catches nothing.
+// `assert.throws(() => parse("x"), RangeError)` checks a refusal.
 //
 // Done when: your tests of `shippingCents` pin the price on both sides of
 // each step and the maximum, tell every `Zone` apart, and check that weights
