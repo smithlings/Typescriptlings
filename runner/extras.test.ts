@@ -895,7 +895,7 @@ cp extras/tracing/package-lock.json extras/tracing/node_modules/.package-lock.js
 	assert.equal(await tracing.missing(), undefined);
 
 	await writeFile(join(root, "broken"), "");
-	await assert.rejects(tracing.setup(walkWith(typed()).walk), /the test failed: node: exit code 1/);
+	await assert.rejects(tracing.setup(walkWith(typed()).walk), /the test failed: node(\.exe)?: exit code 1/);
 
 	await assert.rejects(tracing.remove(walkWith(typed("no")).walk));
 	assert.ok(existsSync(modules), "a no deletes nothing");

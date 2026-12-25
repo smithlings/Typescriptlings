@@ -34,7 +34,7 @@ import {
 } from "./stages.ts";
 import { block, keyed, lines, SUBMIT, sections, unanswered } from "./text.ts";
 import { stageRuns } from "./verify.ts";
-import { claimOf, onlySkipped, wrongReason } from "./wrong.ts";
+import { claimOf, notHere, onlySkipped, wrongReason } from "./wrong.ts";
 
 const tmp = await mkdtemp(join(tmpdir(), "typescriptlings-runner-"));
 after(() => rm(tmp, { recursive: true, force: true }));
@@ -348,6 +348,10 @@ test("tests that never finish are stopped, and the output names the one that hun
 	const spins = (await runTests(dir, ["spin.test.ts"], [], 1000)) ?? "";
 	assert.match(spins, /stopped\.\nYour code was at spin\.ts:[34]\.\n/);
 	assert.equal(await runTests(dir, ["ok.test.ts"]), undefined);
+
+	const link = join(tmp, "link-to-hang");
+	await symlink(dir, link, "junction");
+	assert.match((await runTests(link, ["spin.test.ts"], [], 1000)) ?? "", /Your code was at spin\.ts:[34]\./, "a folder behind a link");
 });
 
 test("a wrong solution says what is wrong and what catches it", () => {
@@ -357,6 +361,13 @@ test("a wrong solution says what is wrong and what catches it", () => {
 	});
 	assert.equal(claimOf("// Wrong: no second line\nexport {};\n"), undefined);
 	assert.equal(claimOf(""), undefined);
+});
+
+test("a wrong solution can say that one system does not show it", () => {
+	const text = "// Wrong: a.\r\n// Caught by: b\r\n// Not on windows: no signal\r\nexport {};\r\n";
+	assert.equal(notHere(text, "win32"), "no signal");
+	assert.equal(notHere(text, "linux"), undefined);
+	assert.equal(notHere("// Wrong: a.\n// Caught by: b\nexport {};\n// Not on windows: too late\n", "win32"), undefined);
 });
 
 test("a wrong solution must fail for the reason it names", () => {

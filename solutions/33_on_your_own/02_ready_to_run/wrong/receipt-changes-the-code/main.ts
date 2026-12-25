@@ -1,5 +1,6 @@
 // Wrong: a receipt that was not sent makes the exit code 1, days later
 // Caught by: a receipt that cannot be sent is a line in the log, and nobody else notices
+// Not on windows: it cannot send SIGTERM to another program
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { appendFile } from "node:fs/promises";

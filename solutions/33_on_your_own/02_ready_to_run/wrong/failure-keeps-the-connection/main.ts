@@ -1,5 +1,6 @@
 // Wrong: the answer 500 leaves the connection open, and it holds the program until the time is up
 // Caught by: an order that cannot be saved does not hold the program either
+// Not on windows: it cannot send SIGTERM to another program
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { appendFile } from "node:fs/promises";

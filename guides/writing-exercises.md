@@ -126,6 +126,10 @@ of the solution in a temporary copy, one solution at a time, and fails if
 one passes or fails for another reason, such as a missing import. Leave the
 exercise's header out of the wrong files.
 
+When Windows cannot show the mistake, because it has no such signal for
+example, a third line says why, and the solution is left out there:
+`// Not on windows: it cannot send SIGTERM to another program`.
+
 - Prefer a test of behaviour, then a type test with `@ts-expect-error`. Use
   a source check only where behaviour cannot tell the difference.
 - When the point is that a later mistake in the learner's own file must be a

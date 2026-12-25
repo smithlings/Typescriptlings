@@ -1,6 +1,6 @@
 // Finds out where a program hangs: node --import <this file> x.test.ts prints one line `at <file>:<line>` and ends.
 // A loop that never ends lets nothing else run in its thread, so a second thread stops it with the debugger.
-import { writeSync } from "node:fs";
+import { realpathSync, writeSync } from "node:fs";
 import { type Debugger, Session } from "node:inspector";
 import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,8 @@ const AFTER = 3000;
 if (isMainThread) {
 	new Worker(new URL(import.meta.url), { execArgv: [], argv: process.argv.slice(1) }).unref();
 } else {
-	const dir = dirname(process.argv[2]!);
+	// The debugger names files without the links on the way to them.
+	const dir = realpathSync(dirname(process.argv[2]!));
 	const session = new Session();
 	setTimeout(() => {
 		session.connectToMainThread();

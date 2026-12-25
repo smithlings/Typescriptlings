@@ -1,5 +1,6 @@
 // Wrong: the photo is complete in memory, but writing it takes time and can stop in the middle
 // Caught by: a full disk leaves nothing behind
+// Not on windows: it has no ulimit, which stands for the full disk
 import { randomUUID } from "node:crypto";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";

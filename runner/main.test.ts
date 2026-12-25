@@ -159,7 +159,9 @@ stage 2/2  01_x/06_stages
 });
 
 for (const command of ["list", "verify"])
-	test(`${command} that is stopped names only what it has checked`, async () => {
+	test(`${command} that is stopped names only what it has checked`, {
+		skip: process.platform === "win32" && "Windows cannot send SIGINT to one program, only end it",
+	}, async () => {
 		const root = await repo(`stopped-${command}`, true);
 		const slow = join(root, "exercises/01_x/04_slow");
 		await mkdir(slow);

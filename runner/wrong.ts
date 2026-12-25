@@ -26,6 +26,11 @@ export function claimOf(text: string): Claim | undefined {
 	return wrong && caught ? { wrong, caught } : undefined;
 }
 
+/** Why this system cannot show what is wrong, from a third line such as `// Not on windows: ...`, or undefined. */
+export function notHere(text: string, platform: string = process.platform): string | undefined {
+	return labelled((lines(text)[2] ?? "").replace(/^\/\/\s*/, ""), [`Not on ${platform === "win32" ? "windows" : platform}`])?.text;
+}
+
 /** The type errors in tsc's output, as `file.ts TS1234`, without repeats. */
 function typeErrors(output: string): string[] {
 	const found = lines(output).flatMap((l) => {
@@ -114,14 +119,15 @@ export async function runWith(
 }
 
 /** The claim and the layout problems of one directory under wrong/. */
-async function read(solution: string, wrong: string): Promise<{ claim?: Claim; problems: string[] }> {
+async function read(solution: string, wrong: string): Promise<{ claim?: Claim; skip?: string; problems: string[] }> {
 	const problems: string[] = [];
 	const known = new Set(await filesUnder(solution));
 	const files = await filesUnder(wrong);
 	for (const f of files) if (!known.has(f)) problems.push(`${f} is not a file of the solution, so it replaces nothing`);
 	for (const f of files.filter((f) => f.endsWith(".ts"))) {
-		const claim = claimOf(await readFile(join(wrong, f), "utf8"));
-		if (claim !== undefined) return { claim, problems };
+		const text = await readFile(join(wrong, f), "utf8");
+		const claim = claimOf(text);
+		if (claim !== undefined) return { claim, skip: notHere(text), problems };
 	}
 	return { problems: [...problems, "no .ts file starts with the lines `// Wrong: ...` and `// Caught by: ...`"] };
 }
@@ -146,7 +152,11 @@ export async function verifyWrong(only?: string): Promise<boolean> {
 		for (const slug of all.sort()) {
 			count++;
 			const wrong = join(solution, "wrong", slug);
-			const { claim, problems } = await read(solution, wrong);
+			const { claim, skip, problems } = await read(solution, wrong);
+			if (skip !== undefined && problems.length === 0) {
+				console.log(`- ${nameOf(dir)}/wrong/${slug} is not tested on this system: ${skip}`);
+				continue;
+			}
 			if (claim !== undefined && problems.length === 0) {
 				const result = await runWith(solution, wrong);
 				if (result !== undefined) {
