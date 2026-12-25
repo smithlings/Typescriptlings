@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-process.env.STATIONS ??= new URL("./stations.json", import.meta.url).pathname;
+process.env.STATIONS ??= fileURLToPath(new URL("./stations.json", import.meta.url));
 
 const stations: Record<string, string> = JSON.parse(readFileSync(process.env.STATIONS!, "utf8"));
 

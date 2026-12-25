@@ -42,7 +42,7 @@ test("a missing file tells every visitor where it should be, and the old app did
 	const { folder } = await garage(t);
 	await rm(join(folder, "spaces.json"));
 	const body = await (await parkingApp(new Store(folder), "k").request("/spaces")).text();
-	assert.ok(body.includes(folder), body);
+	assert.ok(body.includes(JSON.stringify(folder).slice(1, -1)), body);
 	const old = await (await oldApp(new OldStore(folder), "k").request("/spaces")).text();
 	assert.equal(old, '{"error":"something went wrong, please call the desk"}');
 });

@@ -15,7 +15,8 @@ test("with REPORT_LANGUAGE the comma is there, also on an English server", () =>
 	assert.equal(on("en_US.UTF-8", "de-DE"), "4,5 °C");
 });
 
-test("without it the language of the machine decides, and nothing complains", () => {
+const windows = process.platform === "win32" && "Windows does not take its language from LANG";
+test("without it the language of the machine decides, and nothing complains", { skip: windows }, () => {
 	assert.equal(on("en_US.UTF-8"), "4.5 °C");
 	assert.equal(on("C"), "4.5 °C");
 	assert.equal(on("de_DE.UTF-8"), "4,5 °C");

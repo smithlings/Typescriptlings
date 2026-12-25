@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -21,7 +21,8 @@ const CONFIG = `
 
 /** Runs tsc in a folder with the config and clock.js. Returns what it prints, and the text of each file afterwards. */
 function run(config: string, clock = CLOCK): { output: string; files: Record<string, string> } {
-	const dir = mkdtempSync(join(tmpdir(), "planetarium-"));
+	// tsc looks at the full name, and the temporary folder on Windows can have a short one.
+	const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "planetarium-")));
 	try {
 		writeFileSync(join(dir, "tsconfig.json"), config);
 		writeFileSync(join(dir, "clock.js"), clock);
@@ -29,7 +30,7 @@ function run(config: string, clock = CLOCK): { output: string; files: Record<str
 		const names = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
 		const files = names.map(({ parentPath, name }) => {
 			const path = join(parentPath, name);
-			return [relative(dir, path), readFileSync(path, "utf8")];
+			return [relative(dir, path).replaceAll("\\", "/"), readFileSync(path, "utf8")];
 		});
 		return { output: stdout + stderr, files: Object.fromEntries(files) };
 	} finally {

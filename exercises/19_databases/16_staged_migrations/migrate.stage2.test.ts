@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { type TestContext, test } from "node:test";
+import { after, test } from "node:test";
 import { migrate, type Step } from "./migrate.ts";
 
 // Stage 2: step 3 of the last release had a mistake in its second statement. At forty schools
@@ -28,11 +28,10 @@ const MISTAKE: Step[] = PLANNED.with(2, {
 });
 const UP_TO_DATE = { boats: ["Tern 2", "Plover 3"], courses: ["Knots"] };
 
-function folderFor(t: TestContext): string {
-	const folder = mkdtempSync(join(tmpdir(), "sailing-"));
-	t.after(() => rmSync(folder, { recursive: true, force: true }));
-	return folder;
-}
+// It goes when all tests are over. Windows does not delete a file while a database has it open.
+const root = mkdtempSync(join(tmpdir(), "sailing-"));
+after(() => rmSync(root, { recursive: true, force: true }));
+const newFolder = (): string => mkdtempSync(join(root, "school-"));
 
 const rows = (db: DatabaseSync, table: string): string[] =>
 	db
@@ -52,7 +51,7 @@ function messages(err: unknown): string {
 }
 
 test("stage 2: a step that fails leaves nothing behind", (t) => {
-	const file = join(folderFor(t), "school.db");
+	const file = join(newFolder(), "school.db");
 	const db = new DatabaseSync(file);
 	t.after(() => db.close());
 	assert.throws(
@@ -74,7 +73,7 @@ test("stage 2: a step that fails leaves nothing behind", (t) => {
 });
 
 test("stage 2: the next start goes on with the repaired step", (t) => {
-	const db = new DatabaseSync(join(folderFor(t), "school.db"));
+	const db = new DatabaseSync(join(newFolder(), "school.db"));
 	t.after(() => db.close());
 	for (const start of ["first", "second"]) assert.throws(() => migrate(db, MISTAKE), `the ${start} start, with the mistake in step 3`);
 	assert.deepEqual(contents(db), { boats: ["Tern"] }, "two starts with the mistake in step 3");
@@ -124,8 +123,8 @@ function powerFails(file: string, n: number) {
 	return { db: watch(real), state, close };
 }
 
-test("stage 2: the power fails after any statement, and the next start does what is left", (t) => {
-	const folder = folderFor(t);
+test("stage 2: the power fails after any statement, and the next start does what is left", () => {
+	const folder = newFolder();
 	for (let n = 1; n <= 100; n++) {
 		const file = join(folder, `${n}.db`);
 		const interrupted = powerFails(file, n);

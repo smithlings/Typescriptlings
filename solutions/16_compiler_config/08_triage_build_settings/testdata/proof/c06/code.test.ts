@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -10,7 +10,8 @@ const TSC = join(dirname(createRequire(import.meta.url).resolve("typescript/pack
 
 /** Writes the files into an empty directory and returns the errors that tsc finds, such as "main.ts TS2322". */
 function errors(files: Record<string, string>, ...args: string[]): string[] {
-	const dir = mkdtempSync(join(tmpdir(), "planetarium-"));
+	// tsc looks at the full name, and the temporary folder on Windows can have a short one.
+	const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "planetarium-")));
 	try {
 		for (const [name, text] of Object.entries(files)) {
 			mkdirSync(dirname(join(dir, name)), { recursive: true });

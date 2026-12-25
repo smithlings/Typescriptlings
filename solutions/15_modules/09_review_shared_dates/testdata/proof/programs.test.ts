@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { isOpen, nextOpenDay } from "../after/dates/index.ts";
 import { whenBack } from "../after/website.ts";
 import { whenBack as whenBackBefore } from "../before/website.ts";
@@ -12,7 +13,7 @@ const day = (text: string): Date => new Date(`${text}T00:00:00Z`);
 
 /** Loads one file in a new process, as each program does. */
 function load(dir: string, file: string): { status: number | null; stderr: string } {
-	const run = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(join(dir, file))})`], { encoding: "utf8" });
+	const run = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(dir, file)).href)})`], { encoding: "utf8" });
 	return { status: run.status, stderr: run.stderr };
 }
 

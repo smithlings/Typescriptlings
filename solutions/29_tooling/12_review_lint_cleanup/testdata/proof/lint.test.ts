@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import * as after from "../after/desk.ts";
 import { printLabels } from "../after/labels.ts";
 import * as routesAfter from "../after/routes.ts";
@@ -36,9 +37,9 @@ test("the page for invoices is gone when only the desk is loaded", () => {
 		["before", 200],
 		["after", 404],
 	] as const) {
-		const dir = join(import.meta.dirname, "..", version);
-		const code = `await import(${JSON.stringify(join(dir, "desk.ts"))}); await import(${JSON.stringify(join(dir, "labels.ts"))});
-			const { answer } = await import(${JSON.stringify(join(dir, "routes.ts"))}); console.log((await answer("/invoice", "7")).status);`;
+		const file = (name: string): string => JSON.stringify(pathToFileURL(join(import.meta.dirname, "..", version, name)).href);
+		const code = `await import(${file("desk.ts")}); await import(${file("labels.ts")});
+			const { answer } = await import(${file("routes.ts")}); console.log((await answer("/invoice", "7")).status);`;
 		const run = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
 		assert.equal(run.stdout.trim(), String(status), run.stderr);
 	}

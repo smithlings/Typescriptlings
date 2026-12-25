@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { mkdtemp, open, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, open, readdir, readFile, rm, stat } from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -44,7 +44,10 @@ test("a save that fails halfway leaves the old report and nothing else", async (
 test("a reader sees the old report until the new one is complete", async (t) => {
 	const root = await tempRoot(t);
 	const path = await saveReport(root, 2026, 3, "sales.csv", rows("old report"));
-	const reader = await open(path);
+	// Windows refuses to replace a file that somebody has open. There the number of the file tells whether it is a new one.
+	const windows = process.platform === "win32";
+	const { ino } = await stat(path, { bigint: true });
+	const reader = windows ? undefined : await open(path);
 	try {
 		let during = "";
 		async function* slow(): AsyncGenerator<string> {
@@ -55,9 +58,11 @@ test("a reader sees the old report until the new one is complete", async (t) => 
 		await saveReport(root, 2026, 3, "sales.csv", slow());
 		assert.equal(during, "old report", "someone who opened the report during the save");
 		assert.equal(await readFile(path, "utf8"), "new report");
-		assert.equal(await reader.readFile("utf8"), "old report", "the file was rewritten under someone who already had it open");
+		const message = "the file was rewritten under someone who already had it open";
+		if (reader !== undefined) assert.equal(await reader.readFile("utf8"), "old report", message);
+		else assert.notEqual((await stat(path, { bigint: true })).ino, ino, message);
 	} finally {
-		await reader.close();
+		await reader?.close();
 	}
 });
 

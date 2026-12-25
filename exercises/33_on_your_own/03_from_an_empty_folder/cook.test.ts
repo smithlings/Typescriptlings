@@ -211,8 +211,9 @@ check("a recipe from another editor, with \\r\\n or no end of the last line, is 
 	const same = async (args: readonly string[]): Promise<void> => {
 		const { code, said, stdout } = await run(dir, args);
 		assert.equal(code, 0, `want exit code 0:\n${said}`);
-		// A program on Windows may end its own lines with \\r\\n.
-		const text = process.platform === "win32" ? stdout.replaceAll("\r\n", "\n") : stdout;
+		// A program on Windows may end its own lines with \\r\\n, but then it does so with all of them.
+		const own = process.platform === "win32" && !/(^|[^\r])\n/.test(stdout);
+		const text = own ? stdout.replaceAll("\r\n", "\n") : stdout;
 		assert.ok(!text.includes("\r"), `${args[0]} prints a "\\r" from the recipe: ${JSON.stringify(stdout)}`);
 		if (args[0] === "shop") buys(linesOf(stdout), { "g tomatoes": 800, onions: 1, salt: undefined });
 	};

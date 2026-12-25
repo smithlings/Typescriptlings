@@ -16,7 +16,7 @@ const WORKSHEETS = [
 	"well... what is x.txt",
 	"..old/_1.txt",
 	"100% (a & b)!.txt",
-	"two\nlines.txt",
+	...(process.platform === "win32" ? [] : ["two\nlines.txt"]), // Windows has no such names
 	`${"long".repeat(36)}.txt`,
 ];
 const PRIVATE = ["passwords.txt", "worksheets-answers/fractions.txt"];
