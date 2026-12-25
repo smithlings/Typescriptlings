@@ -1,0 +1,58 @@
+// Wrong: somebody at the office reads the log, and the guest still reads an old price
+// Caught by: an old rate is never shown as if it were a new one
+const HOUR = 60 * 60 * 1000;
+
+/** How much of each currency you get for one euro. All of them have two decimals: no yen. */
+export type Table = Readonly<Record<string, number>>;
+
+export interface Parts {
+	/** Rejects by itself if the partner takes longer than five seconds. */
+	ask: () => Promise<Table>;
+	now: () => number;
+	log: (error: unknown) => void;
+}
+
+interface Rates {
+	table: Table;
+	at: number;
+}
+
+const amount = (euroCents: number, rate: number): string => ((euroCents * rate) / 100).toFixed(2);
+
+export class PriceTags {
+	readonly #parts: Parts;
+	#last: Rates | undefined;
+	#asking: Promise<void> | undefined;
+
+	constructor(parts: Parts) {
+		this.#parts = parts;
+	}
+
+	async label(euroCents: number, currency: string): Promise<string> {
+		const rates = await this.#rates();
+		const rate = rates?.table[currency];
+		if (rates === undefined || rate === undefined) return `${amount(euroCents, 1)} EUR`;
+		const label = `${amount(euroCents, rate)} ${currency}`;
+		return label;
+	}
+
+	/** The newest rates we have. While the partner is down, they can be old. */
+	async #rates(): Promise<Rates | undefined> {
+		if (this.#last !== undefined && this.#parts.now() - this.#last.at <= HOUR) return this.#last;
+		// A page makes twenty labels at once, and they all wait for the same answer.
+		this.#asking ??= this.#ask().finally(() => {
+			this.#asking = undefined;
+		});
+		await this.#asking;
+		return this.#last;
+	}
+
+	async #ask(): Promise<void> {
+		const { ask, now, log } = this.#parts;
+		try {
+			this.#last = { table: await ask(), at: now() };
+		} catch (error) {
+			log(error);
+		}
+	}
+}

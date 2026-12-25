@@ -10,25 +10,22 @@
 //	const data: unknown = await res.json();
 //	if (!isInvoice(data)) throw new Error("billing API: unexpected body");
 //
-// Chapters 21 and 22 do this with a schema validator.
+// A check like isInvoice returns `value is Invoice`, and the compiler believes
+// that without comparing it with the code inside: a field you forget to check
+// is a cast again. Chapters 21 and 22 do this with a schema validator.
 //
-// Done when: `forecast` resolves with a `Forecast` only when the body has a
-// string city and a numeric celsius, and rejects with "unexpected body"
-// otherwise.
-export interface Forecast {
-	city: string;
+// Done when: `forecast` resolves only with a real `Forecast`:
+//  - It has a string city and a list of days, which may be empty.
+//  - Each day has a string date and a numeric celsius.
+//  - For any other JSON it rejects with "unexpected body" in the message.
+export interface Day {
+	date: string;
 	celsius: number;
 }
 
-function isForecast(value: unknown): value is Forecast {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		"city" in value &&
-		typeof value.city === "string" &&
-		"celsius" in value &&
-		typeof value.celsius === "number"
-	);
+export interface Forecast {
+	city: string;
+	days: Day[];
 }
 
 export async function forecast(base: string, city: string): Promise<Forecast> {

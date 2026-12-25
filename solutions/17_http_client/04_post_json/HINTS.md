@@ -12,5 +12,6 @@ and the cast only hid that from the compiler.
 
 ## Serialise it and say so
 
-Turn the issue into JSON text yourself, and add a content-type header for
-JSON next to the authorization header.
+Turn the issue into JSON text yourself, and add a content-type header next
+to the authorization header. Its value for JSON is `application/json`. Then
+ask of the export file which of the two steps it still needs.

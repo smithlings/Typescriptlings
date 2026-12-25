@@ -6,6 +6,6 @@ your first answers, so you can compare them with what the tests show.
 
 ## The server answers 500 with the body {"error":"boom"}. Does the shipped getJSON resolve or reject, and with what?
 
-## And when nothing is listening on the port at all?
+## And when no server is running at that address at all?
 
 ## Ready? Write yes below once your answers are final.

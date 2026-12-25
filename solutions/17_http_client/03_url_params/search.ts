@@ -1,4 +1,5 @@
-// Building a query string with a template literal breaks on the first value
+// The part of a URL after the ? is the query string: names and values, with &
+// between them. Building it with a template literal breaks on the first value
 // that contains &, =, # or a space: "rock & roll" becomes q=rock and a stray
 // " roll" parameter, and "c#" loses everything after the #. The server gets
 // a different search from the one the user typed. URL and URLSearchParams

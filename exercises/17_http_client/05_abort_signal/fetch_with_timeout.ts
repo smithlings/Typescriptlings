@@ -9,6 +9,9 @@
 //	await fetch(url, { signal: AbortSignal.timeout(5_000) });
 //	controller.abort(); // rejects any fetch given controller.signal
 //
+// You joined two signals in 13_async_control/02 already, for a fetch of the test. Here
+// the real fetch talks to a server that never answers.
+//
 // An aborted fetch rejects with a DOMException named "AbortError" (or
 // "TimeoutError" for AbortSignal.timeout).
 //

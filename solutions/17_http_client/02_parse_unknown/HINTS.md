@@ -5,12 +5,19 @@ Hints for this exercise, from far to near. Take one at a time.
 forecast says it returns a Forecast. Find the line that makes that claim
 about the body, and ask who checked it.
 
-## A cast checks nothing
+## Write the check from the outside in
 
-as Forecast tells the compiler to believe the shape. A body with
-celsius: "cold" passes straight through.
+Read the body as unknown and write a function that returns
+`value is Forecast`. Start with what the value is at all. typeof null is
+"object", so an object check alone lets null through, and the next step then
+crashes.
 
-## Narrow it instead
+## Then the fields
 
-Read the body as unknown, check it with the guard already in the file,
-and throw an Error saying "unexpected body" when the check fails.
+`"city" in value` tells the compiler that the key is there; typeof then
+checks what it holds. A list has a check of its own, Array.isArray.
+
+## Then what is in the list
+
+Array.isArray says nothing about the elements. Give a day its own check and
+ask it about every element.

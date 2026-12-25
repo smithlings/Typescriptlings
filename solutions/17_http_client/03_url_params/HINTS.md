@@ -7,8 +7,8 @@ Those characters mean something in a URL.
 
 ## A template literal does no encoding
 
-&, =, # and spaces go into the URL as they are, so the server reads them
-as separators and fragments.
+&, =, # and spaces go into the URL as they are. The server reads & and = as
+separators, and what stands after a # is never sent.
 
 ## Let URL build it
 

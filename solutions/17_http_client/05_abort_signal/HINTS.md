@@ -13,6 +13,6 @@ several, aborting when any of them does.
 
 ## Combine them
 
-Build a combined signal from the caller's signal and
-AbortSignal.timeout(timeoutMs), and pass that to fetch. Drop the void
+`AbortSignal.any` takes a list of signals. Give it the caller's signal and
+AbortSignal.timeout(timeoutMs), and pass the result to fetch. Drop the void
 line.
