@@ -8,6 +8,8 @@ const CORPUS = join(import.meta.dirname, "corpus");
 
 // The planted casts, as file:line of the JSON.parse call.
 const WANTED = [
+	"feeds.mts:12",
+	"feeds.mts:18",
 	"invoices.mts:10",
 	"invoices.mts:21",
 	"settings.mts:14",

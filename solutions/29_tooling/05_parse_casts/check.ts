@@ -6,7 +6,7 @@
 //
 // The search below reads line by line. It trips over comments and strings
 // that mention JSON.parse and misses casts spread over lines or written
-// another way. The test runs it on the three files in corpus/.
+// another way. The test runs it on the files in corpus/.
 //
 //	const event = JSON.parse(body) as Event; // reported
 //	const raw: unknown = JSON.parse(body);    // fine

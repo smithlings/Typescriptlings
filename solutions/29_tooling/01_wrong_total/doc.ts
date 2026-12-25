@@ -1,7 +1,10 @@
 // A customer says the March invoice was 1024.59 when they ordered and is
 // 1024.58 now. testdata/history.bundle holds the invoice script's history:
 // tag v1.0 printed the right total, and 39 commits later main does not.
-// Reading 39 diffs is slow, and the commit messages may not tell the truth.
+// A commit is one saved change. It has a message, whose first line is the
+// subject, and a hash such as 3f9c2ab as its name. A tag is a fixed name for
+// one commit, and main stands for the newest one. Reading 39 changes is slow,
+// and the messages may not tell the truth.
 // Clone the bundle outside this repo and search the history for the first
 // commit that prints the wrong total:
 //

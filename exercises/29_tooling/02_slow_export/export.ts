@@ -1,8 +1,8 @@
 // I AM NOT DONE
 
 // The nightly CSV export of the day's orders gets slower every month,
-// and the team has three guesses about why. Guesses are cheap; measure
-// instead. bench.ts runs `exportCsv` on a synthetic day of orders (made up
+// and the team has three guesses about why. Measure instead.
+// bench.ts runs `exportCsv` on a synthetic day of orders (made up
 // in bench.ts, sized like a busy day), so you can time it and look inside:
 //
 //	node bench.ts

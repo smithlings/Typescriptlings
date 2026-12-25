@@ -1,0 +1,37 @@
+diff --git a/queue.ts b/queue.ts
+index b2d4389..5f34309 100644
+--- a/queue.ts
++++ b/queue.ts
+@@ -1,8 +1,6 @@
+ // Prints how long everybody in the karaoke queue has to wait.
+ import { readFileSync } from "node:fs";
+-
+-// Turns a length such as 3:50 into minutes.
+-const minutes = (length: string): number => Number(length.replace(":", "."));
++import { minutes } from "./time.ts";
+ 
+ // queue.txt has one line for each singer, in the order in which they sing:
+ // first the length of the song in minutes and seconds, then the name.
+@@ -10,8 +8,10 @@ const lines = readFileSync("queue.txt", "utf8").trim().split("\n");
+ 
+ // The first one sings at once. Everybody else waits for all the songs before.
+ let wait = 0;
++console.log("DEBUG", process.argv);
++const only = process.argv[2] === "--only" ? process.argv[3] : undefined;
+ for (const line of lines) {
+ 	const [length = "", name = ""] = line.split(" ");
+-	console.log(`${name} sings in ${Math.floor(wait)} minutes`);
++	if (only === undefined || only === name) console.log(`${name} sings in ${Math.floor(wait)} minutes`);
+ 	wait += minutes(length);
+ }
+diff --git a/time.ts b/time.ts
+new file mode 100644
+index 0000000..6a78717
+--- /dev/null
++++ b/time.ts
+@@ -0,0 +1,5 @@
++// Turns a length such as 3:50 into minutes. The part after the colon is seconds.
++export function minutes(length: string): number {
++	const [min, sec] = length.split(":").map(Number);
++	return (min ?? 0) + (sec ?? 0) / 60;
++}

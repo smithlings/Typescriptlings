@@ -1,0 +1,59 @@
+=== desk.ts
+     -export { PREFIX } from "./invoices.ts";
+   1  import { route } from "./routes.ts";
+   2  import type { Booking, Store } from "./store.ts";
+   3
+   4  export function pitchText(booking: Booking): string {
+     -	if (booking.pitch == null) return "any pitch";
+   5 +	if (booking.pitch === null) return "any pitch";
+   6  	return `pitch ${booking.pitch}`;
+   7  }
+   8
+   9  export function label(booking: Booking): string {
+     -	let text = `${booking.guest}, ${pitchText(booking)}`;
+  10 +	const text = `${booking.guest}, ${pitchText(booking)}`;
+  11  	return text;
+  12  }
+  13
+  14  export async function load(store: Store, id: string): Promise<Booking | undefined> {
+     -	return await store.find(id);
+  15 +	return store.find(id);
+  16  }
+  17
+  18  export function openDesk(store: Store): void {
+  19  	route("/book", async (body) => {
+  20  		const booking: Booking = JSON.parse(body);
+  21  		try {
+     -			return await confirm(store, booking);
+  22 +			return confirm(store, booking);
+  23  		} catch {
+  24  			return { status: 409, text: "This pitch has just been taken. Please choose another one" };
+  25  		}
+  26  	});
+  27  }
+  28
+  29  async function confirm(store: Store, booking: Booking): Promise<{ status: number; text: string }> {
+  30  	await store.save(booking);
+  31  	return { status: 200, text: `Booked: ${label(booking)}` };
+  32  }
+
+=== labels.ts
+   1  import { label } from "./desk.ts";
+   2  import type { Booking } from "./store.ts";
+   3
+   4  /** The small printer at the gate. It takes one label at a time and rejects a second one. */
+   5  export interface Printer {
+   6  	print(text: string): Promise<void>;
+   7  }
+   8
+   9  export async function printLabels(printer: Printer, bookings: Booking[]): Promise<number> {
+     -	var printed = 0;
+  10 +	let printed = 0;
+  11  	for (const booking of bookings) {
+  12 +		// eslint-disable-next-line no-await-in-loop -- the printer takes one label at a time
+  13  		await printer.print(label(booking));
+     -		printed = printed + 1;
+  14 +		printed += 1;
+  15  	}
+  16  	return printed;
+  17  }
