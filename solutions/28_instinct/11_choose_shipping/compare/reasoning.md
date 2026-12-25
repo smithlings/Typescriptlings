@@ -1,5 +1,3 @@
-# How each design coped
-
 {a} is one function that reads top to bottom. The change is about how two
 rules interact, and in {a} both rules sit three lines apart, so the edit
 names the interaction once ("free") and uses it twice. Nothing else moved.
@@ -13,5 +11,5 @@ express rule now repeats the free rule's condition, and the two can drift.
 {b} would win if the rules multiplied and stayed independent: a dozen
 surcharges and promotions switched on per market, listed in config, or
 shown to the customer one line per rule ("express fee: 10.00"). Then the
-named, ordered list earns its keep. For three rules that talk to each
+named, ordered list is worth it. For three rules that talk to each
 other, the plain function is cheaper to change.

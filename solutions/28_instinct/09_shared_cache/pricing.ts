@@ -1,6 +1,5 @@
-// A cache hands the same value to every caller. That is the point of it,
-// and it is also a channel: if one caller changes what it got, every later
-// caller sees the change. The plan cache, the pricing page and the billing
+// A cache hands the same value to every caller. So if one caller changes
+// what it got, every later caller sees the change. The plan cache, the pricing page and the billing
 // default each pass their own tests, because each test builds a fresh
 // list. page.test.ts joins them the way the app does, through one cache.
 //

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { found } from "./found.ts";
 import * as original from "./original.ts";
 import { decodeQuery, encodeQuery } from "./query.ts";
@@ -37,8 +37,8 @@ test("your found cases round-trip now", () => {
 	}
 });
 
-test("property: decodeQuery(encodeQuery(x)) equals x for any filters", () => {
-	fc.assert(
+test("property: decodeQuery(encodeQuery(x)) equals x for any filters", async () => {
+	await fc.assert(
 		fc.property(filters, (params) => {
 			assert.deepEqual(decodeQuery(encodeQuery(params)), params);
 		}),

@@ -12,5 +12,6 @@ code index a row with it.
 
 ## Let the compiler know the columns
 
-The parameter can be typed so only the fields of SlowQuery are accepted.
-To sort, narrow it further to the fields that hold numbers.
+`keyof SlowQuery` accepts only the names of its fields. To sort, you need
+only the fields that hold numbers. A union of those names, written by hand,
+is enough, and then the row can be indexed without a cast.

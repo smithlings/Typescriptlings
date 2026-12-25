@@ -12,5 +12,7 @@ in the text, and silently skips everything between them.
 
 ## Match the whole input
 
-Accept only text that is entirely hours, then minutes, then seconds, each
-optional, and throw for anything else, including nothing at all.
+Trim the text first. Then accept only text that is entirely hours, then
+minutes, then seconds, each optional, and throw for anything else, including
+nothing at all. In a regular expression `^` is the start of the text and `$` its end, and
+`(?:, floor (\d+))?` would take the floor in an address, or nothing.

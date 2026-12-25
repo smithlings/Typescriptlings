@@ -5,7 +5,7 @@
 // case it found, not a page of noise. Read the shrunk case before you
 // read the code: it usually names the bug.
 //
-//	fc.assert(fc.property(fc.integer(), (n) => Math.abs(n) >= 0));
+//	await fc.assert(fc.property(fc.integer(), (n) => Math.abs(n) >= 0));
 //
 // Done when: `found` in found.ts holds at least one query the shipped
 // code (frozen in original.ts) cannot round-trip, and `encodeQuery` and

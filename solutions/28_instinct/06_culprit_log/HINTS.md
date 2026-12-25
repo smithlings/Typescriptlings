@@ -14,4 +14,4 @@ November event, one redelivered copy.
 ## What counts as the same event
 
 The feed says a retry repeats a line with the same event id. Look at what
-the step that drops retries actually compares.
+the step that drops retries compares.
