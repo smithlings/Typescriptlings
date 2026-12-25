@@ -3,11 +3,14 @@
 // TypeScript's `private` keyword is checked only by the compiler and is gone
 // at runtime.
 //
-//	class Wallet { #pin = "0000"; }
+//	class Box { #size = 3; get size(): number { return this.#size; } }
+//
+// `get size()` is a getter: outside code reads `box.size` like a field, and
+// cannot assign to it.
 //
 // Private state is how a class keeps a rule such as "the balance only changes
-// through deposit and withdraw": if outside code can write it, the rule is a
-// suggestion.
+// through deposit and withdraw": if outside code can write it, nothing keeps
+// the rule.
 //
 // TODO:
 //  1. Keep the balance readable but out of reach of writes from outside.

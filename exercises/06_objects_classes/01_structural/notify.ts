@@ -1,8 +1,7 @@
 // I AM NOT DONE
 
 // TypeScript checks shapes, not names. Any value with the fields a type asks
-// for fits it; nothing has to say "implements". This is like Go's implicit
-// interfaces.
+// for fits it; nothing has to say "implements".
 //
 //	interface Named { name: string }
 //	const user = { name: "Ada", role: "admin" };

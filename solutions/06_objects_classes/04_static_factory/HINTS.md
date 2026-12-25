@@ -13,4 +13,5 @@ constructor makes an Email without the check.
 ## An access modifier on the constructor
 
 TypeScript lets you restrict who may call a constructor, the same way as a
-method. parse, inside the class, can still call it.
+method. Write `private` in front of `constructor`; `#` does not work there. parse,
+inside the class, can still call it.
