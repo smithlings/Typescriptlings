@@ -8,6 +8,7 @@
 // 18_http_server/06_graceful_shutdown and stage 2 of 33_on_your_own/02_ready_to_run stop a server that
 // others call. New here is a worker that fetches its work: what it cannot finish, it gives back. The
 // file main.ts is finished. On SIGTERM it aborts `stopping`, and the program ends when `work` is over.
+// Windows has no SIGTERM. There the tests in main.test.ts are skipped, and those of `work` run.
 //
 // Ask yourself: In which moments can the signal arrive, and who has the job then?
 //

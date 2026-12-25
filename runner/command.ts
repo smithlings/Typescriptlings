@@ -15,12 +15,15 @@ export interface CommandOptions {
 /** Runs a program in the folder of the repo and returns its output. The error has the last lines of that and of its messages. */
 export async function command(program: string, args: string[], { env, signal, input }: CommandOptions = {}): Promise<string> {
 	// Variables such as PGPORT and PGSERVICE point to a database of the learner.
-	const ours = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("PG")));
-	const child = spawn(program, args, {
+	const ours = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PG/i.test(name)));
+	// On Windows it is npm.cmd, which only a shell starts. Node warns when a shell gets a list of arguments,
+	// so it gets one line. Nothing in the arguments for npm needs quotes.
+	const inShell = process.platform === "win32" && program === "npm";
+	const child = spawn(inShell ? [program, ...args].join(" ") : program, inShell ? [] : args, {
 		cwd: REPO,
 		env: { ...ours, ...env },
 		stdio: ["pipe", "pipe", "pipe"],
-		shell: process.platform === "win32" && program === "npm", // there it is npm.cmd, which only a shell starts
+		shell: inShell,
 	});
 	child.stdin.on("error", () => {}); // it may end without reading
 	child.stdin.end(input);

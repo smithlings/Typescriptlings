@@ -429,7 +429,9 @@ esac
 
 // Docker is not here, so a script stands in for it. This checks which commands the
 // container way sends and in which order, not that they work.
-test("the container way pulls, runs and removes its own container only", { skip: process.platform === "win32" }, async (t) => {
+test("the container way pulls, runs and removes its own container only", {
+	skip: process.platform === "win32" && "the stand-in for docker is a script for sh",
+}, async (t) => {
 	const { root, module } = await repo("container", {});
 	const bin = join(root, "bin");
 	await mkdir(bin);
@@ -851,7 +853,7 @@ test("the driver is there when each package of the lock file has its version", a
 	assert.equal(hasDriver(), false, "an update of the repo wants another version");
 });
 
-test("a pack of packages installs them, tries them, and removes only them", onLinux, async (t) => {
+test("a pack of packages installs them, tries them, and removes only them", async (t) => {
 	const lock = JSON.stringify({ packages: { "": {}, "node_modules/zed": { version: "1.0.0" } } });
 	const { root, module } = await repo("library", {
 		"extras/tracing/package-lock.json": lock,
@@ -865,6 +867,14 @@ mkdir -p extras/tracing/node_modules/zed
 echo '{}' > extras/tracing/node_modules/zed/package.json
 cp extras/tracing/package-lock.json extras/tracing/node_modules/.package-lock.json
 `,
+		"bin/npm.cmd": [
+			"@echo off",
+			"echo %*>> npm.log",
+			"mkdir extras\\tracing\\node_modules\\zed",
+			"echo {}> extras\\tracing\\node_modules\\zed\\package.json",
+			"copy /y extras\\tracing\\package-lock.json extras\\tracing\\node_modules\\.package-lock.json >nul",
+			"",
+		].join("\r\n"),
 	});
 	await chmod(join(root, "bin/npm"), 0o755);
 	process.env.PATH = `${join(root, "bin")}${delimiter}${PATH}`;
@@ -880,7 +890,7 @@ cp extras/tracing/package-lock.json extras/tracing/node_modules/.package-lock.js
 
 	const first = walkWith(typed("yes"));
 	await tracing.setup(first.walk);
-	assert.equal(await readFile(join(root, "npm.log"), "utf8"), "ci --prefix extras/tracing --ignore-scripts --no-audit --no-fund\n");
+	assert.equal((await readFile(join(root, "npm.log"), "utf8")).trim(), "ci --prefix extras/tracing --ignore-scripts --no-audit --no-fund");
 	assert.match(first.said(), /Step 2 of 2: a real test[\s\S]* {2}Done: {4}two spans\n$/);
 	assert.equal(await tracing.missing(), undefined);
 
@@ -904,11 +914,12 @@ async function contents(dir: string): Promise<Record<string, string>> {
 	return Object.fromEntries(await Promise.all(files.sort().map(async (f) => [f, await readFile(f, "utf8")])));
 }
 
-test("setup and remove go through no link, wherever it is on the way", onLinux, async (t) => {
+test("setup and remove go through no link, wherever it is on the way", async (t) => {
 	const lock = JSON.stringify({ packages: { "": {}, "node_modules/zed": { version: "1.0.0" } } });
 	const names = ["postgres", "tracing", "deploy"];
 	const copy = await repo("links", {
 		"bin/npm": '#!/bin/sh\ntouch "$(dirname "$0")/npm-ran"\n',
+		"bin/npm.cmd": "@echo ran> bin\\npm-ran\r\n",
 		...Object.fromEntries(
 			names.flatMap((name) => [
 				[`extras/${name}/package-lock.json`, lock],
@@ -931,7 +942,10 @@ test("setup and remove go through no link, wherever it is on the way", onLinux, 
 	const { Walk: Own } = await copy.module<typeof import("./walk.ts")>("walk.ts");
 	for (const pack of three) {
 		const state = `.typescriptlings/extras/${pack.name}`;
-		const links = [".typescriptlings", ".typescriptlings/extras", state, `${state}/on`, "extras", `extras/${pack.name}`];
+		const links = [".typescriptlings", ".typescriptlings/extras", state, "extras", `extras/${pack.name}`];
+		// Windows makes links to files only for an administrator, and links to folders for everybody.
+		if (process.platform !== "win32") links.push(`${state}/on`);
+		else t.diagnostic(`no link at ${state}/on was tried, because Windows does not let everybody make one`);
 		links.push(`extras/${pack.name}/node_modules`);
 		if (pack.name === "postgres") links.push(`${state}/server`, `${state}/server/data`);
 		for (const link of links) {
@@ -940,7 +954,7 @@ test("setup and remove go through no link, wherever it is on the way", onLinux, 
 			for (const remove of removes) {
 				const [here, elsewhere] = [join(root, link), join(tmp, "elsewhere")];
 				await rename(here, elsewhere);
-				await symlink(elsewhere, here);
+				await symlink(elsewhere, here, "junction"); // only Windows looks at this word
 				const files = async (): Promise<object> => ({
 					...(await contents(root)),
 					...((await stat(elsewhere)).isFile() ? { elsewhere: await readFile(elsewhere, "utf8") } : await contents(elsewhere)),
@@ -994,6 +1008,25 @@ test("the pack deploy installs nothing, and its setup has no question", async ()
 	const again = walkWith(typed());
 	await deploy.remove(again.walk);
 	assert.match(again.said(), /There is nothing to remove/);
+});
+
+test("Postgres that is found under two names counts once", {
+	skip: process.platform === "win32" && "the stand-ins are scripts for sh",
+}, async (t) => {
+	const { root, write, module } = await repo("two-names", {});
+	await write(
+		Object.fromEntries(["initdb", "pg_ctl", "postgres"].map((name) => [`real/${name}`, '#!/bin/sh\necho "postgres (PostgreSQL) 14.9"\n'])),
+	);
+	for (const name of ["initdb", "pg_ctl", "postgres"]) await chmod(join(root, "real", name), 0o755);
+	await symlink(join(root, "real"), join(root, "other"));
+	process.env.PATH = `${join(root, "other")}${delimiter}/bin${delimiter}/usr/bin`;
+	t.after(() => {
+		process.env.PATH = PATH;
+	});
+	const { findPrograms } = await module<typeof import("./postgres.ts")>("postgres.ts");
+	const { unfit } = await findPrograms(undefined, [join(root, "real"), join(root, "other")]);
+	const ours = unfit.filter((text) => text.startsWith("Postgres 14.9"));
+	assert.deepEqual(ours, [`Postgres 14.9 is in ${await realpath(join(root, "real"))}, and the pack needs version 15 or later`]);
 });
 
 test("a command can be pasted into a shell", () => {

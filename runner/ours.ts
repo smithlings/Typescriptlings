@@ -191,7 +191,7 @@ export async function assertFolderFree(): Promise<void> {
 	}
 	throw new Advice(`a Postgres server may be running on ${inRepo(FOLDER)}, and nothing proves that it is the
 one of this pack. So nothing was stopped or deleted. Delete this file yourself:
-  ${process.platform === "win32" ? "del" : "rm"} ${line(inRepo(PID_FILE), [])}
+  ${process.platform === "win32" ? `del ${inRepo(PID_FILE).replaceAll("/", "\\")}` : line("rm", [inRepo(PID_FILE)])}
 No other program notices. Only a server on this very folder misses it, and ends by itself
 within two minutes. Then run this again`);
 }

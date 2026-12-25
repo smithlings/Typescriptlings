@@ -123,12 +123,14 @@ interface Programs {
 
 /** The newest Postgres programs, or those of one major version: a server cannot use the folder of another one. */
 export async function findPrograms(major?: number, places = PLACES): Promise<{ best?: Programs; unfit: string[] }> {
-	const onPath = (process.env.PATH ?? "").split(delimiter).filter((dir) => dir !== "" && existsSync(exe(dir, "initdb")));
-	// A link in /usr/bin leads to the folder that has pg_ctl and postgres too.
-	const dirs = await Promise.all(onPath.map(async (dir) => dirname(await realpath(exe(dir, "initdb")))));
+	const onPath = (process.env.PATH ?? "").split(delimiter).filter((dir) => dir !== "");
+	const all = [...onPath, ...globSync(places)].filter((dir) => existsSync(exe(dir, "initdb")));
+	// A link in /usr/bin leads to the folder that has pg_ctl and postgres too. One folder can have two
+	// names, as with /var and /private/var on a Mac, and it counts once.
+	const dirs = new Set(await Promise.all(all.map(async (dir) => dirname(await realpath(exe(dir, "initdb"))))));
 	let best: Programs | undefined;
 	const unfit: string[] = [];
-	for (const dir of [...dirs, ...globSync(places)]) {
+	for (const dir of dirs) {
 		if (!existsSync(exe(dir, "pg_ctl"))) continue;
 		const out = await command(exe(dir, "postgres"), ["--version"]).catch(() => ""); // postgres (PostgreSQL) 17.11 (Debian ...)
 		const m = /^\S+ \S+ ((\d+)\.[\d.]+)/.exec(out); // a beta such as 18beta1 does not match
@@ -140,7 +142,7 @@ export async function findPrograms(major?: number, places = PLACES): Promise<{ b
 		else if (!existsSync(exe(dir, "psql"))) unfit.push(`${what}, but psql is not, and the pack needs it`);
 		else if (best === undefined || found.major > best.major) best = found;
 	}
-	return { best, unfit: [...new Set(unfit)] };
+	return { best, unfit };
 }
 
 /** docker or podman when it works for this user, and otherwise why not. */
