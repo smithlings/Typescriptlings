@@ -1,8 +1,6 @@
 12_promises/02_promise_all
 
-The loop awaited each person's hours before sending the next request, so
-the summary took the sum of all the waits: 60 people, 60 seconds. Unlike
-the dashboard's three fixed calls, the work here was a list of any length
-inside a tidy-looking for...of, which hides the waiting. Mapping the list
-to promises and awaiting Promise.all sends them all at once and still
-keeps the staff-list order.
+In chapter 12 there were three calls, one below the other. In a loop there
+is only one await, so it is easier to miss that it runs 60 times.
+Promise.all sends the requests together and keeps the results in the order
+of the list. If the service has a limit, cap how many are open at once.

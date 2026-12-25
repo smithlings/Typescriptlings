@@ -12,6 +12,9 @@ test("settings the caller gives are kept, including 0", () => {
 	const options = resolveOptions({ baseUrl, timeoutMs: 250, retries: 0 });
 	assert.equal(options.timeoutMs, 250);
 	assert.equal(options.retries, 0, "retries: 0 means 'do not retry'; it is a choice, not a missing value");
+	const quiet = resolveOptions({ baseUrl, timeoutMs: 0, userAgent: "" });
+	assert.equal(quiet.timeoutMs, 0, "the caller gave timeoutMs: 0 and got something else");
+	assert.equal(quiet.userAgent, "", 'the caller gave userAgent: "" and got something else');
 });
 
 test("a setting forwarded as undefined gets its default", () => {

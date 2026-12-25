@@ -18,3 +18,7 @@ and `isCallExpression` to recognise them.
 An `export type {}` has `isTypeOnly`. For `import type`, the import
 clause's `phaseModifier` is `SyntaxKind.TypeKeyword`. A dynamic import's
 call has an `expression` of kind `SyntaxKind.ImportKeyword`.
+
+An import and an export keep the path in `moduleSpecifier`, and the call has
+it in `arguments[0]`. If `isStringLiteral` is true for that node, its `text`
+is the path without the quotes.

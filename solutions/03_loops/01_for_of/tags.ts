@@ -1,7 +1,7 @@
-// for...of walks the values of anything iterable: arrays, strings, Maps,
-// Sets. It has an older look-alike, for...in, built for plain objects.
-// Swapping one for the other compiles, runs, and quietly produces the wrong
-// thing, so know which loop you wrote.
+// for...of walks the values of an array, the characters of a string, and more.
+// It has an older look-alike, for...in, built for plain objects.
+// Swapping one for the other compiles and runs without an error, and gives the
+// wrong thing, so know which loop you wrote.
 //
 //	for (const ch of "abc") console.log(ch); // a, b, c
 //

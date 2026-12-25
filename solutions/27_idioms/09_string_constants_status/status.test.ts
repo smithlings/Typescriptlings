@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as kit from "../_kit/ast.ts";
-import { isClosed, label } from "./status.ts";
+import { type Invoice, isClosed, label } from "./status.ts";
 
 // A note on the source check in this file. It reads your code and looks for
 // one way of writing it, and code rarely has only one right answer. If your
@@ -22,6 +22,12 @@ test("closed invoices", () => {
 
 test("label", () => {
 	assert.equal(label({ id: "INV-3", status: "paid" }), "INV-3 (paid)");
+});
+
+test("a misspelled status does not compile", () => {
+	// @ts-expect-error: "payed" is not a status
+	const typo: Invoice = { id: "INV-5", status: "payed" };
+	void typo;
 });
 
 test("source: a status is not just any string", () => {

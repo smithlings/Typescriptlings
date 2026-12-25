@@ -13,4 +13,5 @@ Use the one that fires only for undefined and null.
 ## A string is not a URL
 
 databaseUrl is only checked to be a string. The URL class has a static
-method that says whether a string parses as a URL without throwing.
+method that says whether a string parses as a URL without throwing:
+`URL.canParse(text)`. Say in the error which field is wrong, and leave its value out.

@@ -34,5 +34,6 @@ export async function runJobs(
 		}
 	};
 	await Promise.all(Array.from({ length: workers }, worker));
+	signal.throwIfAborted();
 	return outcomes;
 }

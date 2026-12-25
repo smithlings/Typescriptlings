@@ -1,6 +1,6 @@
 # The latest chapter and its rotation
 
-The last chapter, `exercises/NN_latest`, holds one exercise per notable
+The chapter `exercises/NN_latest` holds one exercise per notable
 JavaScript or TypeScript feature that is new in the toolchain this repo
 targets, and nothing older. `.nvmrc` and `engines` in `package.json` name
 the Node release, `package.json` names the TypeScript release, and the

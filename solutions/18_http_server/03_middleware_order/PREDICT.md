@@ -6,16 +6,15 @@ your first answers, so you can compare them with what the tests show.
 
 ## POST /notes with a body of 1025 bytes: what status does the shipped app answer?
 
-201. Hono runs handlers and middleware in the order they were registered.
-     The route comes first, returns a response, and that ends the chain, so the
-     body limit registered after it never sees the request. app.use is not a
-     global setting that applies wherever it is written.
+It answers 201. Hono runs handlers and middleware in the order in which they
+were registered. The route comes first and returns a response, so nothing
+after it runs, and the body limit never sees the request.
 
 ## Does the response to a small POST /notes carry an X-Content-Type-Options header?
 
-No, for the same reason: secureHeaders was registered after the route, so
-it never runs for POST /notes. It would only reach routes registered after
-it.
+No. secureHeaders was registered after the route as well, so it does not run
+for POST /notes. It does run for requests that the route has not answered: a
+404 for another path has the header.
 
 ## Ready? Write yes below once your answers are final.
 

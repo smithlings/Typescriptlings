@@ -1,4 +1,4 @@
-// Calling an async function without await starts it and walks away. If it
+// Calling an async function without await starts it and does not wait. If it
 // then rejects, nobody is listening: Node reports an unhandled rejection and,
 // by default, exits the process. A failing audit call can take down the whole
 // server.

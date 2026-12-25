@@ -2,9 +2,9 @@ Hints for this exercise, from far to near. Take one at a time.
 
 ## Where do the values come from?
 
-link reads two process.env variables on every call. The test builds the
-service with nothing, and the first test fails because the URL is not
-there.
+link reads two process.env variables on every call. The test gives the
+service a config instead, and the compiler says that the constructor takes
+no arguments.
 
 ## The config is already parsed
 

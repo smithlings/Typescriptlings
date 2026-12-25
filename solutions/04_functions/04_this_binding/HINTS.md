@@ -12,4 +12,5 @@ field, that is the instance being constructed.
 
 ## Turn the method into a field
 
-Make increment a field holding an arrow function. Callers do not change.
+`name = () => { ... };` in a class is a field that holds an arrow function.
+Make increment one. Callers do not change.

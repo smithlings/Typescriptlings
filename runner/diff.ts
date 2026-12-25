@@ -33,6 +33,54 @@ export function diff(a: string, b: string): string[] {
 	return out;
 }
 
+interface Edit {
+	kind: " " | "+" | "-";
+	text: string;
+	/** Line number in the new file; undefined for a removed line. */
+	line: number | undefined;
+}
+
+/** Every line of a and b in order; where they differ, the removed lines come before the added ones. */
+function edits(a: string, b: string): Edit[] {
+	const x = lines(a);
+	const y = lines(b);
+	const lcs = table(x, y);
+	const out: Edit[] = [];
+	let added: Edit[] = [];
+	let i = 0;
+	let j = 0;
+	while (i < x.length || j < y.length) {
+		if (i < x.length && j < y.length && x[i] === y[j]) {
+			out.push(...added, { kind: " ", text: y[j]!, line: j + 1 });
+			added = [];
+			i++;
+			j++;
+		} else if (i < x.length && (j === y.length || lcs[i + 1]![j]! >= lcs[i]![j + 1]!)) {
+			out.push({ kind: "-", text: x[i++]!, line: undefined });
+		} else {
+			added.push({ kind: "+", text: y[j]!, line: j + 1 });
+			j++;
+		}
+	}
+	return [...out, ...added];
+}
+
+/**
+ * The change.diff of a review exercise: every file that differs, by path. A
+ * changed file is shown whole, because what a reviewer has to check is often
+ * promised in a comment far from the change.
+ */
+export function renderChange(before: Map<string, string>, after: Map<string, string>): string {
+	const files: string[] = [];
+	for (const name of [...new Set([...before.keys(), ...after.keys()])].sort()) {
+		const all = edits(before.get(name) ?? "", after.get(name) ?? "");
+		if (all.every((e) => e.kind === " ")) continue;
+		const body = all.map((e) => `${String(e.line ?? "").padStart(4)} ${e.kind}${e.text}`.trimEnd());
+		files.push([`=== ${name}`, ...body, ""].join("\n"));
+	}
+	return files.join("\n");
+}
+
 /** Drops blank lines and // comment lines, so only code counts. */
 export const codeOnly = (text: string): string =>
 	lines(text)
@@ -60,4 +108,5 @@ export function compareFiles(a: Map<string, string>, b: Map<string, string>): St
 	return s;
 }
 
-export const describe = (s: Stats): string => `+${s.added} -${s.removed} lines in ${s.files} file${s.files === 1 ? "" : "s"}`;
+export const describe = (s: Stats): string =>
+	s.files === 0 ? "nothing" : `+${s.added} -${s.removed} lines in ${s.files} file${s.files === 1 ? "" : "s"}`;

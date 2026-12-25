@@ -6,13 +6,18 @@
 //
 // Do not reorder data you did not create, such as props, state, or an array a
 // caller passed in. Sorting React state in place is a classic way to make a
-// component stop re-rendering.
+// component stop re-rendering. An array you made yourself a moment ago is
+// yours, and changing it hurts nobody.
 //
 // TODO:
-//  1. Return the newest orders without reordering the caller's array.
+//  1. For each of the three functions, find out whose array it changes.
+//  2. Fix the ones that change the caller's. One is right as it is.
 //
-// Done when: `newestFirst` returns the newest orders up to the limit, newest
-// first, and the caller's array keeps its order.
+// Done when: `newestFirst`, `without` and `idsBackwards` leave the caller's
+// array of each `Order` as it was, and:
+//  - `newestFirst` returns up to limit orders, the newest first.
+//  - `without` leaves out the order with that id. With an unknown id, all stay.
+//  - `idsBackwards` returns the ids from last to first.
 export interface Order {
 	id: string;
 	placedAt: number;
@@ -20,4 +25,12 @@ export interface Order {
 
 export function newestFirst(orders: readonly Order[], limit: number): Order[] {
 	return orders.toSorted((a, b) => b.placedAt - a.placedAt).slice(0, limit);
+}
+
+export function without(orders: readonly Order[], id: string): Order[] {
+	return orders.filter((o) => o.id !== id);
+}
+
+export function idsBackwards(orders: readonly Order[]): string[] {
+	return orders.map((o) => o.id).reverse();
 }

@@ -12,5 +12,7 @@ and the compiler tells you what is still unchecked.
 
 ## Check each part
 
-Check it is a non-null object, that id is in it and is a string, and that
-amountCents is in it and a whole number. Return undefined otherwise.
+Check it is a non-null object, that id is in it (`"id" in data`) and is a string,
+and that amountCents is in it and a whole number (`Number.isInteger`). Return
+undefined otherwise. If the compiler still calls amountCents unknown after that,
+`as number` is right: you have just checked it.

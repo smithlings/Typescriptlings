@@ -6,13 +6,15 @@ your first answers, so you can compare them with what the tests show.
 
 ## As shipped, what does parseQuery("?archived=false") return?
 
-{ page: 1, limit: 20, archived: true }. z.coerce.boolean() runs
-Boolean("false"), which is true, like every non-empty string.
+It returns { page: 1, limit: 20, archived: true }. z.coerce.boolean() calls
+Boolean("false"). Every string that is not empty is true in JavaScript,
+whatever it says.
 
 ## As shipped, what does parseQuery("?archived=maybe") return?
 
-{ page: 1, limit: 20, archived: true }, not undefined: "maybe" is a
-non-empty string too, so nothing is refused.
+It returns { page: 1, limit: 20, archived: true }, and not undefined.
+"maybe" is a string that is not empty, so Boolean makes it true as well.
+Boolean never fails, so there is nothing that zod could refuse.
 
 ## Ready? Write yes below once your answers are final.
 

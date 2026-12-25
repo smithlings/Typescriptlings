@@ -15,7 +15,8 @@
 //
 // Done when: `loadEnv` returns an `Env` with defaults for PORT (3000) and
 // LOG_LEVEL, and throws an Error naming the variable for a PORT that is not
-// a whole number from 1 to 65535, or a missing or malformed DATABASE_URL.
+// a whole number from 1 to 65535, or a missing or malformed DATABASE_URL. The
+// address can have a password in it, so the message does not show it.
 const LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LEVELS)[number];
 
@@ -32,7 +33,7 @@ export function loadEnv(env: Readonly<Record<string, string | undefined>>): Env 
 	}
 	const databaseUrl = env.DATABASE_URL;
 	if (databaseUrl === undefined || !URL.canParse(databaseUrl)) {
-		throw new Error(`DATABASE_URL must be a URL, got ${JSON.stringify(databaseUrl)}`);
+		throw new Error(databaseUrl === undefined ? "DATABASE_URL is missing" : "DATABASE_URL is not a URL");
 	}
 	const logLevel = env.LOG_LEVEL ?? "info";
 	if (!(LEVELS as readonly string[]).includes(logLevel)) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { type TestContext, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 
 async function serve(t: TestContext, handler: (req: IncomingMessage, res: ServerResponse) => void): Promise<string> {
 	const server = createServer(handler);
@@ -35,4 +36,15 @@ test("the caller's abort stops a request that is still waiting", async (t) => {
 		{ name: "AbortError" },
 		"the caller aborted, but the request kept waiting and resolved with the late answer",
 	);
+});
+
+test("a request nobody answers is given up after timeoutMs", async (t) => {
+	const base = await serve(t, () => {});
+	const request = getText(`${base}/stuck`, { signal: new AbortController().signal, timeoutMs: 20 }).then(
+		() => "answered",
+		() => "gave up",
+	);
+	// Only a request that ignores timeoutMs is still waiting when these two seconds are over.
+	const outcome = await Promise.race([request, sleep(2_000, "still waiting", { ref: false })]);
+	assert.equal(outcome, "gave up", `with timeoutMs 20, the request was "${outcome}" after two seconds`);
 });

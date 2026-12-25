@@ -9,4 +9,5 @@ second argument is one optional object.
 
 Take a FetchUserOptions as the second parameter, destructure its two
 fields with defaults of false, and give the whole parameter a default of {}
-so it can be left out.
+so it can be left out. For the connect of the header that would be
+`{ port = 5432 }: ConnectOptions = {}`.

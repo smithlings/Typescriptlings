@@ -13,6 +13,9 @@ inside createApp, look the ID up in /me, and delete it in /logout.
 
 ## Signed, with all four attributes
 
-hono/cookie has a signed pair of the cookie functions you already use. They
-take the secret, and setting returns a promise. Pass the four attributes in
-the options object.
+hono/cookie has a signed pair of the cookie functions you already use:
+`setSignedCookie(c, name, value, secret, options)` and
+`getSignedCookie(c, secret, name)`. Both return a promise. Reading gives
+undefined for a cookie that is missing or has no signature, and false when the
+signature does not fit. Pass the four attributes in the options object:
+`httpOnly`, `secure`, `sameSite` and `path`.

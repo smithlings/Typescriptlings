@@ -11,7 +11,7 @@
 // Done when: `breaking` in breaking.ts holds at least one row that the
 // shipped code (frozen in original.ts) gets wrong, and `parseDuration`
 // gets every row right, yours and the hidden ones. A `Row` whose `want` is
-// "error" means the input must throw.
+// "error" means the input must throw. Spaces around the text are allowed.
 const UNIT_MS: Record<string, number> = { h: 3_600_000, m: 60_000, s: 1000 };
 
 /** Parses a duration like "1h30m" or "45s" into milliseconds. */

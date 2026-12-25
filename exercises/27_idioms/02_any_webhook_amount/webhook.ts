@@ -8,9 +8,9 @@
 //	const v: unknown = JSON.parse(text);
 //	if (typeof v === "object" && v !== null && "id" in v) { ... }
 //
-// Done when: `chargeCents` returns amount plus fee for a well-formed
-// webhook body, throws a TypeError for any other body, and webhook.ts has no
-// way around the type checker.
+// Done when: `chargeCents` returns amount plus fee for a webhook body in
+// which both are whole numbers, throws a TypeError for any other JSON, and
+// webhook.ts has no way around the type checker.
 /** Parse a payment webhook and return what the customer was charged, in cents. */
 export function chargeCents(body: string): number {
 	const event: any = JSON.parse(body);

@@ -5,7 +5,8 @@
 // Done when: `loadConfig` returns a `Config` for valid text with retries
 // defaulting to 3 (and 0 kept), and throws an error naming config.port,
 // config.databaseUrl or config.retries for a bad value, a databaseUrl that is
-// not a URL included.
+// not a URL included. Such an address often has a password in it, and errors
+// end up in logs, so the message does not show the databaseUrl.
 export interface Config {
 	readonly port: number;
 	readonly databaseUrl: string;
@@ -25,7 +26,7 @@ export function loadConfig(text: string): Config {
 	}
 	const databaseUrl = field(data, "databaseUrl");
 	if (typeof databaseUrl !== "string" || !URL.canParse(databaseUrl)) {
-		throw new Error(`config.databaseUrl: expected a URL, got ${JSON.stringify(databaseUrl)}`);
+		throw new Error("config.databaseUrl: expected a URL");
 	}
 	const retries = field(data, "retries") ?? 3;
 	if (!Number.isInteger(retries) || (retries as number) < 0) {

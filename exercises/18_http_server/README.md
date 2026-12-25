@@ -13,55 +13,37 @@ HTTP and your services, the services hold the rules, and one error handler
 (`app.onError`) turns errors into status codes and logs the unexpected
 ones.
 
-## Why not Express to start
+A request can arrive twice, because a client that got no answer sends it
+again. For work that must not happen twice, `09_idempotency_keys` lets the
+client name the request. A real service keeps those keys in its database, in
+the same transaction as the work where it can, and deletes them after a day
+or so.
 
-Express is the framework most tutorials still teach, and most Node services
-written before 2020 use it. It is not the best place to start a new one:
+A server can also be the one that is called: payment providers and code hosts
+report what happened with a POST to your address. In `11_build_payment_webhook`
+you write such a receiver from the provider's page.
 
-- It sends `X-Powered-By: Express` on every response until you call
-  `app.disable("x-powered-by")`.
-- It sets no security headers. You add them with `helmet`.
-- It validates nothing. Validation is up to you, at every route.
-- Under `@types/express`, `req.body` is `any`, so an unchecked body
-  type-checks anywhere you pass it.
-- An error handler is recognised by having exactly four parameters,
-  `(err, req, res, next)`. Drop the unused `next` and it silently becomes
-  ordinary middleware.
-- Express 4 did not pass a rejected promise from an async handler to the
-  error handler: the request hung, or the process logged an unhandled
-  rejection. Express 5 does forward it, but Express 5.0.0 (September 2024)
-  arrived ten years after 4.0.0 (April 2014), and many apps and guides are still on 4.
-- Much of its middleware ecosystem was written before `async`/`await` and
-  TypeScript, and is callback-based and loosely typed.
-- Handlers are written against Node's `req` and `res` objects rather than
-  the web-standard `Request` and `Response`, so they do not move to other
-  runtimes and need a running server, or a library such as `supertest`, to
-  test.
+The log lines of requests that overlap come out mixed. `10_request_context`
+puts the id of the request on each line, without passing it through every
+function.
 
-None of this makes Express unusable. It means the safe setup is yours to
-build and remember, which is the wrong default for someone learning.
+`08_first_page_hangs` has no code to fix. Its `FIRST.md` describes a symptom
+and some checks with their cost. Say what you expect, choose a check, and
+read what it shows, until you can name the cause.
 
-## If you inherit an Express app
+A server also has to stop waiting: for a client that never finishes its request, and for
+work that hangs. In `16_server_limits` you give each wait an end, with `node:http` again. In
+`17_puzzle_shared_miss` many requests want the same slow result, and some of them leave
+before it is there.
 
-- Upgrade to Express 5, so rejected async handlers reach the error handler.
-- Add `helmet()` before the routes.
-- `app.disable("x-powered-by")`.
-- Keep body parsing limited. `express.json()` defaults to 100kb; look for
-  copied setups that raise it to `"50mb"` for every route.
-- Validate the body, query and params at every route, with a schema
-  (chapters 21 and 22).
-- Register one error middleware, last, with all four parameters. It maps
-  your error classes to status codes and logs the rest once.
-- Add rate limiting to anything that logs people in or sends email.
-- Set `trust proxy` to match your real proxy setup. Leaving it off behind a
-  load balancer makes `req.ip` the balancer's address, and setting it to
-  `true` without a proxy lets any client choose its own `req.ip` through
-  `X-Forwarded-For`.
+`12_choose_year_export` is a judging exercise. After its tests pass, the runner shows two
+designs, asks which you would rather change, and then shows the change made to both.
 
-## Alternatives
+## Other frameworks
 
-- [Hono](https://hono.dev): small, web-standard `Request`/`Response`, typed
-  routes and validators, runs on every major runtime. Used in this chapter.
-- [Fastify](https://fastify.dev): Node-only, schema-based validation and
-  serialisation built in, structured logging with pino, an encapsulated
-  plugin system.
+- Express is in most tutorials and in many older services. It does not check a body
+  for you, and its types do not warn you about that. If you take over a service that
+  uses it, move to version 5: in version 4, an error in an async handler does not
+  reach the error handler.
+- [Fastify](https://fastify.dev) runs on Node only. It checks bodies against a schema
+  and writes a log without extra packages.

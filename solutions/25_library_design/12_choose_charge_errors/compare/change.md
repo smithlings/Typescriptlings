@@ -1,6 +1,6 @@
 Next quarter the billing team moves to a second card gateway, with its own
 error class and its own codes. Callers must not depend on either gateway's
-errors, yet the dunning job has to decide whether to retry:
+errors, yet the nightly job has to decide whether to retry:
 
 - export `isRetryable(err: unknown): boolean`, true when the gateway was
   unavailable or timed out, false for declined cards and for errors that

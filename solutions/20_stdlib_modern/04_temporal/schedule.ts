@@ -1,6 +1,6 @@
 // Date is one instant counted in milliseconds. Calendar questions ("same
-// time tomorrow", "one month later") are not millisecond questions, and
-// turning them into milliseconds answers a different question.
+// time tomorrow", "one month later") cannot be answered by counting
+// milliseconds.
 //
 // Temporal, built into Node 26, keeps the calendar and the time zone with the
 // value and does calendar arithmetic:

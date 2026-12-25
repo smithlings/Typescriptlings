@@ -1,25 +1,28 @@
-// Semantic versioning promises callers that a minor or patch release will
-// not break them. For a TypeScript library, "break" includes the compile:
-// a change that makes a caller's code stop type-checking is a major release,
-// even if nothing changes at runtime. The direction decides it. What you
-// accept may get wider (callers' old arguments still fit). What you return
-// may get narrower (callers' old handling still covers it). The reverse of
-// either breaks someone.
+// Semantic versioning tells callers what a release does to their code. For a
+// TypeScript library that includes the compile, even if nothing changes at
+// runtime. The direction decides: what you accept may get wider, because old
+// arguments still fit. What you return may get narrower, because old handling
+// still covers it.
 //
 //	v1: function parse(s: string): Result
 //	v2: function parse(s: string | Buffer): Result   // minor: accepts more
 //
-// Each entry below is one change to the public types of an invoicing
-// library, between 2.3.0 and its next release.
+//  - Major: a caller's correct code can stop compiling or behave differently.
+//  - Minor: nobody breaks, and callers can do something new.
+//  - Patch: nobody breaks, and there is nothing new.
 //
-// Done when: every entry in `bumps` names the smallest release that does not
-// break a caller who wrote correct code against 2.3.0.
+// A caller calls the functions and uses the results; code that mocks our
+// functions or extends our types does not count. The answers are hashes, so
+// a failing test names the entry and not the reason.
+//
+// Done when: every entry in `bumps` has the right one of the three.
 export type Bump = "major" | "minor" | "patch";
 
 export const bumps = {
 	// function invoiceTotal(lines: InvoiceLine[]) -> (lines: Iterable<InvoiceLine>)
 	widenParameter: "minor",
 	// type InvoiceState = "draft" | "open" | "paid"  ->  ... | "refunded", returned by getInvoice()
+	// Our guide tells callers to switch over the state, with a `never` check for the rest.
 	addMemberToReturnedUnion: "major",
 	// interface Invoice (returned by getInvoice) gains `dueDate?: string`
 	addOptionalFieldToReturnedObject: "minor",
@@ -27,6 +30,11 @@ export const bumps = {
 	addRequiredFieldToInput: "major",
 	// function sendReminder(id: string, channel: "email" | "sms") -> channel is now "email" only
 	narrowParameter: "major",
+	// function onReminder(callback: (channel: "email") => void) -> callback: (channel: "email" | "post") => void
+	// Callers write the callback as a function of their own: (channel: "email") => { ... }
+	addMemberToCallbackParameter: "major",
+	// function findInvoice(id: string): Invoice | undefined -> Invoice; it throws when there is none
+	throwInsteadOfUndefined: "major",
 	// a doc comment on getInvoice is reworded; no type changes
 	docCommentOnly: "patch",
 } satisfies Record<string, Bump>;

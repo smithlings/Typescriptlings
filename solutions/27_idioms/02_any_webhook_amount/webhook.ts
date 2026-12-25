@@ -6,9 +6,9 @@
 //	const v: unknown = JSON.parse(text);
 //	if (typeof v === "object" && v !== null && "id" in v) { ... }
 //
-// Done when: `chargeCents` returns amount plus fee for a well-formed
-// webhook body, throws a TypeError for any other body, and webhook.ts has no
-// way around the type checker.
+// Done when: `chargeCents` returns amount plus fee for a webhook body in
+// which both are whole numbers, throws a TypeError for any other JSON, and
+// webhook.ts has no way around the type checker.
 function field(value: unknown, key: string): unknown {
 	if (typeof value !== "object" || value === null || !(key in value)) {
 		throw new TypeError(`webhook body has no ${key}`);
@@ -18,7 +18,7 @@ function field(value: unknown, key: string): unknown {
 
 function cents(value: unknown, key: string): number {
 	const n = field(value, key);
-	if (typeof n !== "number" || !Number.isInteger(n) || n < 0) {
+	if (typeof n !== "number" || !Number.isInteger(n)) {
 		throw new TypeError(`${key} must be a whole number of cents, got ${JSON.stringify(n)}`);
 	}
 	return n;

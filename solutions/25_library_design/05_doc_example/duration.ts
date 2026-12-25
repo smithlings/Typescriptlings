@@ -11,11 +11,13 @@
 //	 * ```
 //	 */
 //
-// The test in this folder pulls the ts block out of the doc comment below
-// and runs it, with `assert` and `parseDuration` already imported.
+// The test in this folder pulls the ts block out of the doc comment below and
+// runs it, with `assert` and `parseDuration` already imported. It then runs it
+// against three broken versions of parseDuration.
 //
-// Done when: the example in `parseDuration`'s doc comment runs and passes.
-
+// Done when: the example in `parseDuration`'s doc comment runs, and fails when
+// the function returns seconds, reads only the first unit of a duration, or
+// returns NaN for a text that is not a duration.
 const UNIT_MS = { h: 3_600_000, m: 60_000, s: 1000 } as const;
 
 /**

@@ -27,8 +27,7 @@ At the boundary, where data enters the program:
 | Your own storage, when its shape can lag the code | rows written by an older version                         |
 
 Not inside the service layer again. Once a handler has parsed the body into
-a typed value, the service takes that type and trusts it. A service that
-re-validates its own arguments is doubting the compiler.
+a typed value, the service takes that type and trusts it.
 
 Whether a failure throws depends on who can fix it, as in chapter 10:
 
@@ -66,7 +65,9 @@ The full reference ships with the package, in
 
 ## Predict and recall
 
-Exercise 03 has a `PREDICT.md`: write your answers under its questions
-before the runner will test it. The last exercise,
-`07_recall_invoice_cache`, brings back an idea from an earlier chapter
-without saying which; its `PREDICT.md` asks you to name it first.
+Exercise 03 has a `PREDICT.md`: write your answers under its questions before
+the runner will test it. Exercise 07 has no code to fix: its `FIRST.md`
+describes a symptom, and you choose which check to run. The last two
+exercises, `08_recall_invoice_cache` and `09_recall_receipt_emails`, each
+bring back an idea from an earlier chapter without saying which; their
+`PREDICT.md` asks you to name it first.

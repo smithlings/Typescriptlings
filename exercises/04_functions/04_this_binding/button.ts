@@ -4,15 +4,17 @@
 // call, not where the method was written. Methods get passed around all the
 // time: as callbacks, event handlers, arguments to map.
 //
-// Arrow functions have no `this` of their own; they use the one around them:
+// An arrow function has no `this` of its own; it uses the one around it. A field
+// can hold one, and its `this` is then always the object with that field:
 //
-//	class Basket { n = 0; addAll(xs: number[]) { xs.forEach((x) => { this.n += x; }); } }
+//	class Room { degrees = 20; isWarm = () => this.degrees > 25; }
 //
 // TODO:
 //  1. Make increment safe to hand to dispatch.
 //
 // Done when: `dispatch(button.increment, 3)` leaves a `LikeButton` with 3
 // likes.
+/** `new LikeButton()` makes an object with what stands between these braces. */
 export class LikeButton {
 	likes = 0;
 

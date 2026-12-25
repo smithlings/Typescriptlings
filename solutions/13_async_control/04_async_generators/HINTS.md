@@ -14,4 +14,5 @@ its first yield too late for that to help.
 ## Yield inside the loop
 
 Hand out each page's items in the loop, right after that page arrives,
-and drop the array that collects them all.
+and drop the array that collects them all. `yield* list` hands out the items of
+a list one by one.

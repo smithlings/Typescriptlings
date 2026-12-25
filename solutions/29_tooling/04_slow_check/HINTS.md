@@ -2,9 +2,10 @@ Hints for this exercise, from far to near. Take one at a time.
 
 ## Ask the checker for numbers
 
-`tsc` has a flag that prints, after the check, how many types and
-instantiations it made and how long each phase took. Run it on this
-folder's tsconfig.json and note the numbers.
+`tsc --extendedDiagnostics` prints, after the check, how many types and
+instantiations it made and how long each phase took. An instantiation is a
+generic type filled in once, such as `Set<string>`. Run it on this folder's
+tsconfig.json with `-p` and note the numbers.
 
 ## Remove one thing at a time
 
@@ -16,5 +17,6 @@ still checked, so removing its uses alone may change nothing.
 
 A type that calls itself once per member of a 200-member union, and does
 work proportional to the union at each step, costs far more than a mapped
-type that visits each member once. `tsc --generateTrace <dir>` shows the
+type, `{ [E in EventName]: ... }`, that visits each member once.
+`tsc --generateTrace <dir>` shows the
 same thing as a timeline you can open in a browser's trace viewer.

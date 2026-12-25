@@ -1,5 +1,5 @@
-// Type-checking this folder is the slowest step in CI, and it gets slower
-// as events are added. Nothing here looks big: one union of event names and
+// Type-checking this folder is the slowest step on the build server, and it
+// gets slower with each new event. Nothing here looks big: one union of names and
 // a few types built from it. The type checker can tell you how much work it
 // did (types, instantiations, check time), so measure before you guess.
 // This folder has its own tsconfig.json, so you can check it alone:

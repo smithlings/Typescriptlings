@@ -3,16 +3,19 @@
 // knows the narrower type. Without the check, the compiler stops you calling
 // a string method on what may be a number.
 //
-//	function len(x: string | string[]) {
-//		if (Array.isArray(x)) return x.length; // x: string[] here
-//		return 1;                              // x: string here
+// `typeof x` gives the kind of a value as text: "string", "number", "boolean".
+//
+//	function show(x: boolean | string[]): string {
+//		if (typeof x === "boolean") return x ? "yes" : "no"; // x: boolean here
+//		return x.join(", ");                                 // x: string[] here
 //	}
 //
 // TODO:
 //  1. Read the compile error on port.
 //  2. Handle each member of the union in its own branch.
 //
-// Done when: `portNumber` turns both 8080 and "8443" into a number.
+// Done when: `portNumber` turns both 8080 and "8443" into a number, with a
+// branch for each type.
 /** A port from a config file, which may be written as 8080 or "8080". */
 export function portNumber(port: number | string): number {
 	if (typeof port === "number") return port;

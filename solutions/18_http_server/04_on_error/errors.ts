@@ -9,9 +9,9 @@
 // file paths, or a connection string with a password in it. Log it, once,
 // and send a generic body.
 //
-// Done when: `withErrors` answers `NotFoundError` with 404 and its message,
-// `ConflictError` with 409, neither logged, and any other error with a 500
-// whose body leaks nothing, logged once.
+// Done when: `withErrors` answers `NotFoundError` with 404 and `ConflictError`
+// with 409, each with its message and neither logged, and any other error with
+// a 500 whose body leaks nothing, after logging that error once.
 import type { Hono } from "hono";
 
 export class NotFoundError extends Error {

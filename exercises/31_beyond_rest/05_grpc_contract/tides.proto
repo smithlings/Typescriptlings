@@ -1,0 +1,30 @@
+// The contract between the harbour office and everybody who asks it for the tide.
+syntax = "proto3";
+
+package harbour.v1;
+
+service TideService {
+  rpc GetTide(GetTideRequest) returns (Tide);
+}
+
+message GetTideRequest {
+  string harbour = 1;
+}
+
+message Tide {
+  // Compared with the mean sea level, so it can be 0 or less. A sint32 is a whole number
+  // like an int32, and takes less room when it is below 0.
+  sint32 centimetres = 1;
+  // Missing when nobody has made a forecast.
+  optional sint32 next_high_centimetres = 2;
+  Trend trend = 3;
+  // Milliseconds since 1970. An int64 is a bigint in TypeScript.
+  int64 measured_at = 4;
+}
+
+enum Trend {
+  // The first value has to be 0. It is also what a client reads when nobody set the field.
+  TREND_UNSPECIFIED = 0;
+  TREND_RISING = 1;
+  TREND_FALLING = 2;
+}

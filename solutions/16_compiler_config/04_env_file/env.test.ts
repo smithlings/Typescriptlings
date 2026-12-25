@@ -26,10 +26,23 @@ test("each bad variable is named in the error", () => {
 		[{ ...ok, PORT: "eighty" }, /PORT/],
 		[{ ...ok, PORT: "" }, /PORT/],
 		[{ ...ok, PORT: "70000" }, /PORT/],
+		[{ ...ok, PORT: "0" }, /PORT/],
+		[{ ...ok, PORT: "80.5" }, /PORT/],
 		[{}, /DATABASE_URL/],
 		[{ DATABASE_URL: "localhost" }, /DATABASE_URL/],
 		[{ ...ok, LOG_LEVEL: "verbose" }, /LOG_LEVEL/],
 	] as const) {
 		assert.throws(() => loadEnv(env), name, `loadEnv(${JSON.stringify(env)}) should throw an error matching ${name}`);
 	}
+});
+
+test("the message about a bad DATABASE_URL does not show the password in it", () => {
+	const DATABASE_URL = "postgres://app:hunter2@db example.com/app";
+	assert.throws(
+		() => loadEnv({ DATABASE_URL }),
+		(err) => {
+			assert.ok(!String(err).includes("hunter2"), `this message goes into the log: ${String(err)}`);
+			return true;
+		},
+	);
 });

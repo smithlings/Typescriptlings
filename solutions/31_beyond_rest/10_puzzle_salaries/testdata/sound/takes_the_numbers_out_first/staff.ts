@@ -1,0 +1,88 @@
+// Sound: takes the hidden salaries out of the rows, so nothing after that can tell them
+import { buildSchema, graphql } from "graphql";
+import type { Hono } from "hono";
+import { graphqlApp } from "../_kit/graphql.ts";
+
+export interface Row {
+	id: string;
+	name: string;
+	managerId: string | null;
+	/** The salary of each year. The last one is the salary of today. */
+	salaries: { year: number; salary: number }[];
+}
+
+export interface Store {
+	/** All employees, in the order of their names. */
+	staff(): Promise<Row[]>;
+}
+
+const schema = buildSchema(`
+	type Query {
+		me: Employee
+		employee(id: ID!): Employee
+		staff(minSalary: Int, highestFirst: Boolean): [Employee!]!
+	}
+
+	type Employee {
+		id: ID!
+		name: String!
+		salary: Int
+		raises: [Raise!]
+		manager: Employee
+		reports: [Employee!]!
+	}
+
+	type Raise {
+		year: Int!
+		salary: Int!
+	}
+`);
+
+const today = (row: Row): number => row.salaries.at(-1)?.salary ?? 0;
+
+/** All that one viewer can see of the company. */
+function companyFor(viewer: string, all: readonly Row[]) {
+	const byId = new Map(all.map((row) => [row.id, row]));
+
+	const maySee = (row: Row): boolean => {
+		for (let at: Row | undefined = row; at !== undefined; at = byId.get(at.managerId ?? "")) {
+			if (at.id === viewer) return true;
+		}
+		return false;
+	};
+
+	const rows = all.map((row) => (maySee(row) ? row : { ...row, salaries: [] }));
+	const visible = new Map(rows.map((row) => [row.id, row]));
+
+	const show = (row: Row) => ({
+		id: row.id,
+		name: row.name,
+		salary: row.salaries.at(-1)?.salary ?? null,
+		raises: row.salaries.length > 0 ? row.salaries : null,
+		manager: () => find(row.managerId ?? ""),
+		reports: () => rows.filter((other) => other.managerId === row.id).map(show),
+	});
+
+	const find = (id: string): ReturnType<typeof show> | null => {
+		const row = visible.get(id);
+		return row === undefined ? null : show(row);
+	};
+
+	return {
+		me: () => find(viewer),
+		employee: ({ id }: { id: string }) => find(id),
+		staff({ minSalary, highestFirst }: { minSalary?: number | null; highestFirst?: boolean | null }) {
+			let found = [...rows];
+			if (typeof minSalary === "number") found = found.filter((row) => row.salaries.length > 0 && today(row) >= minSalary);
+			if (highestFirst) found.sort((a, b) => today(b) - today(a));
+			return found.map(show);
+		},
+	};
+}
+
+export function createApp(store: Store): Hono {
+	return graphqlApp(async ({ query, variables, headers }) => {
+		const rootValue = companyFor(headers.get("x-employee") ?? "", await store.staff());
+		return graphql({ schema, rootValue, source: query, variableValues: variables });
+	});
+}

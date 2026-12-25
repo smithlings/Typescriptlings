@@ -14,5 +14,6 @@ well as a level: `{ "level": "error", "options": { ... } }`.
 
 ## The console rule
 
-Biome has a rule for console calls that is not in the defaults. Its options
-let you name console methods that are allowed.
+Biome has a rule for console calls that is not in the defaults: `noConsole`,
+in the group `suspicious`. Its option `allow` is a list with the names of the
+console methods that are allowed.

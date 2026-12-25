@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inspect } from "node:util";
 import { NoteService, notesApp } from "./notes.ts";
 
 function setup(): { app: ReturnType<typeof notesApp>; logged: unknown[] } {
@@ -34,6 +35,23 @@ test("bad note bodies are refused with 400", async () => {
 		assert.equal((await postNote(app, body)).status, 400, `${JSON.stringify(body).slice(0, 40)} was accepted`);
 	}
 	assert.equal((await postNote(app, { text: "🦊".repeat(499) })).status, 201, "499 emoji are 499 characters");
+	const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+	assert.equal((await postNote(app, { text: family.repeat(499) })).status, 201, `499 times ${family} is 499 characters to a person`);
+	assert.equal((await postNote(app, { text: family.repeat(500) })).status, 400, `500 times ${family} is one character too many`);
+});
+
+test("an unexpected error is a 500 that leaks nothing, logged once", async () => {
+	class BrokenService extends NoteService {
+		override list(): never {
+			throw new Error("connect postgres://admin:hunter2@db.example.com failed");
+		}
+	}
+	const logged: unknown[] = [];
+	const res = await notesApp(new BrokenService(), (err) => logged.push(err)).request("/notes");
+	assert.equal(res.status, 500, `the database was down and GET /notes answered ${res.status}, want 500`);
+	assert.equal((await res.text()).includes("hunter2"), false, "the error message went to the client, password and all");
+	assert.equal(logged.length, 1, `the error was logged ${logged.length} times, want once`);
+	assert.match(inspect(logged[0]), /connect postgres/, "the log does not say what went wrong");
 });
 
 test("responses carry security headers", async () => {

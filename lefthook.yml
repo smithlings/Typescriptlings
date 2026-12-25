@@ -1,23 +1,51 @@
 # YAML cannot be indented with tabs, so this file uses spaces.
+
+# These hooks are for people who change the course. Without the setting that
+# `npm run hooks` makes in a clone, they do nothing: a solved exercise is what
+# `verify shipped` refuses.
+no_auto_install: true
+output:
+  - execution_out
+  - success
+  - failure
+
 pre-commit:
+  only: &authors
+    - run: git config --get typescriptlings.author true
   commands:
     biome:
       glob: "*.{ts,json,jsonc}"
       run: npx biome check --no-errors-on-unmatched {staged_files}
     typecheck:
       glob: "{runner,solutions}/**/*.ts"
-      run: npm run typecheck && node --test "runner/*.test.ts" && node runner/main.ts verify solutions
+      run: npm run typecheck
     content:
-      glob: "{runner,exercises,solutions}/**/*"
+      glob: "{runner,exercises,solutions,drills,guides}/**/*"
       run: >-
-        node runner/main.ts verify shipped &&
         node runner/main.ts verify hints &&
         node runner/main.ts verify done &&
         node runner/main.ts verify headers &&
-        node runner/main.ts verify compare
+        node runner/main.ts verify paths
 
 commit-msg:
+  only: *authors
   commands:
     conventional:
       run: |
-        head -n1 {1} | grep -qE '^(feat|fix|docs|chore|refactor|test|ci)(\([a-z0-9_-]+\))?!?: [a-z]'
+        types='feat|fix|docs|chore|refactor|test|ci'
+        head -n1 {1} | grep -qE "^(Merge |Revert \"|($types)(\([a-z0-9_-]+\))?!?: [a-z])" && exit 0
+        echo "This commit message was refused:"
+        echo "  $(head -n1 {1})"
+        echo "The first line has to look like one of these:"
+        echo "  fix: name the failing test in the hint"
+        echo "  feat(19_databases): add an exercise about indexes"
+        echo "Types: $types. A small letter follows the colon."
+        exit 1
+
+pre-push:
+  only: *authors
+  commands:
+    runner:
+      run: npm run test:runner
+    exercises:
+      run: node runner/main.ts verify shipped && node runner/main.ts verify solutions

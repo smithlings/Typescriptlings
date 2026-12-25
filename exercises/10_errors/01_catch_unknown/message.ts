@@ -12,7 +12,7 @@
 // realm such as a worker or an iframe, where instanceof Error is false.
 //
 // Done when: `describeFailure` returns "ok" on success, and "failed: <text>"
-// both for a thrown Error and for a thrown string.
+// for a thrown Error, a thrown string and anything else that is thrown.
 export function describeFailure(run: () => void): string {
 	try {
 		run();

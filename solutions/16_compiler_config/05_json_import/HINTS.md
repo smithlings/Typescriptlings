@@ -1,15 +1,18 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Read the error
+## Two problems, one after the other
 
-Node and the compiler refuse the import of package.json for the same
-reason. The message says what the import is missing.
+Node and the compiler refuse both imports for the same reason; the message
+says what they are missing. Once that is fixed, the tests replace build.json.
 
-## Say what you expect
+## Where does the type come from?
 
-An import of a non-JavaScript file has to declare its type, with the
-with { type: ... } syntax the header shows for CSS.
+The compiler read the sample build.json and wrote a type from it. On the
+server another file is loaded under that type, and nobody looks. To the
+running program the imported value is as unknown as a parsed request body.
 
-## The type is json
+## Check it like any outside data
 
-Add the import attribute for JSON to the package.json import.
+Hand the imported value to a function that takes unknown, checks each field
+with typeof (and Number.isInteger for the number), and throws an error with
+the file and field in it. Use only what that function returns.

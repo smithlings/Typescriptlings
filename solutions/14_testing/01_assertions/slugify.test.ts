@@ -5,8 +5,8 @@
 //		assert.equal(initials("Ada Lovelace"), "AL");
 //	});
 //
-// A test that cannot fail checks nothing. The test below passes, and it
-// would still pass if slugify broke most of what its doc comment promises.
+// The test below passes, and it would still pass if slugify broke most of
+// what its doc comment promises.
 // The grader plants one bug at a time in a copy of slugify.ts and reruns your
 // tests against each copy; every run has to fail.
 //

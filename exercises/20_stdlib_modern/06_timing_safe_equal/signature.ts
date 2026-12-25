@@ -13,7 +13,8 @@
 //
 // Done when: `verifySignature` accepts the hex HMAC-SHA256 of the body and
 // returns false, without throwing, for any other signature: another body's,
-// a short one, an empty one, or one that is not hex.
+// a short one, an empty one, one that is not hex, or the right one with
+// anything after it. The comparison takes constant time.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Checks a webhook's signature: the hex HMAC-SHA256 of the raw body. */

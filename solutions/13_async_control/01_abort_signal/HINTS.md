@@ -14,5 +14,5 @@ abort is before fetching the next row.
 ## Stop with the reason
 
 AbortSignal has a method that throws the signal's reason if it has
-aborted and does nothing otherwise. Call it at the top of each pass of
+aborted and does nothing otherwise: `signal.throwIfAborted()`. Call it at the top of each pass of
 the loop.

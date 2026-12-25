@@ -11,6 +11,7 @@
 //  1. Sort the latencies by their value.
 //
 // Done when: `p50` returns the median latency, or undefined for no samples.
+// With an even number of samples that is the lower of the two in the middle.
 /** The 50th percentile (median) of request latencies in milliseconds. */
 export function p50(latenciesMs: readonly number[]): number | undefined {
 	const sorted = latenciesMs.toSorted((a, b) => a - b);

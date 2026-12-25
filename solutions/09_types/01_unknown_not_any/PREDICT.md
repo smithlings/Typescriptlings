@@ -6,13 +6,15 @@ your first answers, so you can compare them with what the tests show.
 
 ## gauge is declared to return number. What does `gauge("42")` return, and does the file compile?
 
-It compiles, and it returns the string "42". reported is any, and any is
-assignable to number, so the compiler accepts `reported ?? 0` as a number
-without checking anything. ?? only replaces null and undefined.
+The file compiles, and the call returns the string "42". `reported` is any,
+and any fits where a number is wanted, so nobody checks `reported ?? 0`.
+`??` replaces only null and undefined, and "42" is neither.
 
 ## And `gauge(NaN)`?
 
-NaN. NaN is a number and is not nullish, so it passes straight through.
+It returns NaN. NaN has the type number, so even a check with typeof would
+let it through, and it is not null or undefined, so `??` keeps it.
+Number.isFinite is the check that refuses it.
 
 ## Ready? Write yes below once your answers are final.
 

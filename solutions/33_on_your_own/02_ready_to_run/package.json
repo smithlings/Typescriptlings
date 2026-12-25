@@ -1,0 +1,7 @@
+{
+	"name": "bakery",
+	"version": "1.4.2",
+	"private": true,
+	"type": "module",
+	"main": "main.ts"
+}

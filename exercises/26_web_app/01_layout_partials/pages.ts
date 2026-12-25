@@ -1,10 +1,11 @@
 // I AM NOT DONE
 
 // Every page of a site shares a layout (head, nav, footer) and each page
-// fills in the middle. With hono/html the pieces are functions that return
-// HTML, and the html`...` tag escapes every value placed in it, so a user
-// name with "<" in it shows as text instead of becoming markup. The tag
-// knows which values are already HTML because they carry a mark:
+// fills in the middle. With hono/html the pieces, or partials,
+// are functions that return HTML, and the html`...` tag escapes every value
+// placed in it, so a user name with "<" in it shows as text instead of
+// becoming markup. The tag knows which values are already HTML because they
+// carry a mark:
 //
 //	const footer = html`<footer>${year}</footer>`;
 //	html`<body>${footer}</body>`; // footer is inserted as markup

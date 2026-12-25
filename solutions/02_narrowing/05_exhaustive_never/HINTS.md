@@ -6,5 +6,6 @@ It is on the never assignment: a member of OrderStatus reaches default.
 
 ## Add the missing case
 
-Add a case for that member above default, returning the label the test
-expects. The error goes away once every member is handled.
+Add a case for that member above default, returning the label from
+the header. The error goes away once every member is handled. Another type
+than never on that line makes it go away too, and with it the check.

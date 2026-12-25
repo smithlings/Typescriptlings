@@ -17,6 +17,7 @@ import { Hono } from "hono";
 import { html } from "hono/html";
 
 type Values = { email: string; name: string };
+/** A message for each field that is wrong. Partial means that any of the keys may be missing. */
 type Errors = Partial<Record<keyof Values, string>>;
 
 function signupForm(values: Values, errors: Errors): ReturnType<typeof html> {
@@ -39,6 +40,7 @@ export function createApp(): Hono {
 	const app = new Hono();
 	app.get("/signup", (c) => c.html(signupForm({ email: "", name: "" }, {})));
 	app.post("/signup", async (c) => {
+		// The fields of the form by name. A field can be missing or be a file, hence the String(...).
 		const body = await c.req.parseBody();
 		const values = { email: String(body.email ?? ""), name: String(body.name ?? "") };
 		const errors = validate(values);

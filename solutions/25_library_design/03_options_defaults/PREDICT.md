@@ -6,15 +6,16 @@ your first answers, so you can compare them with what the tests show.
 
 ## What is `resolveOptions({ baseUrl, timeoutMs: undefined }).timeoutMs`?
 
-undefined. Object spread copies every own key of `options`, and
-`timeoutMs` is an own key whose value is undefined, so it overwrites the
-5000 from the defaults.
+It is undefined. The spread copies every key that `options` has, also one
+whose value is undefined. `timeoutMs` is such a key, and it comes after the
+defaults, so it overwrites the 5000.
 
 ## Does the type checker catch it? Why or why not?
 
-No. Without `exactOptionalPropertyTypes`, `timeoutMs?: number` allows an
-explicit undefined, and TypeScript types the spread result as `number`, as
-if an optional key were always either missing or a number.
+No. `timeoutMs?: number` allows a missing key, and without the compiler
+option `exactOptionalPropertyTypes` it also allows an undefined that is
+written out. For the result of the spread, TypeScript only thinks of the
+missing key, so it gives the type number. Here that is wrong.
 
 ## Ready? Write yes below once your answers are final.
 

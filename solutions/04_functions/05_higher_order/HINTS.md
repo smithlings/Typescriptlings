@@ -12,4 +12,6 @@ the steps from the last one to the first.
 
 ## Fold from the left
 
-Arrays have a reduce that starts at the first element. Swap it in.
+`reduceRight` hands each step the value so far, from the last element to the
+first. Arrays also have a `reduce`, which starts at the first. Swap it in. Or write a loop: begin with
+the input, and in each round replace the value by what the next step returns.

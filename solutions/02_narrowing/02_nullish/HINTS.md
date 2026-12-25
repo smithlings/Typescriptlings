@@ -12,5 +12,5 @@ You want a fallback only for undefined and null.
 
 ## A nullish operator
 
-There is an operator like || that falls back only on undefined and null.
-Swap it in for both options.
+`a ?? b` is like `a || b`, but it falls back to b only if a is undefined or
+null. Use it for both options.

@@ -3,13 +3,13 @@ Hints for this exercise, from far to near. Take one at a time.
 ## Where the hash comes from
 
 JSON.stringify writes every own enumerable field of the User, and the
-hash is one.
+hash is one. But if an object has a method `toJSON()`, JSON.stringify writes
+what that returns.
 
 ## Let the class decide
 
-JSON.stringify looks for a method named toJSON on each object and writes
-what it returns instead. It is called wherever the user sits
-inside the value being serialised.
+With `toJSON` in the class, no caller has to remember anything: it is
+called wherever the user sits inside the value being serialised.
 
 ## An allowlist
 

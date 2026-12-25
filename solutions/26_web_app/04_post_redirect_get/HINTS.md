@@ -1,9 +1,9 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Find the answer to a good POST
+## Reload each page in your head
 
-The 422 branch is right. Look at what the handler sends after it saved the
-entry.
+Send each form, look at the page that comes back, and press reload. Which
+handlers run a second time, and what do they change? The 422 branch is right.
 
 ## What the browser remembers
 

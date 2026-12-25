@@ -9,7 +9,8 @@
 //
 // Done when: `priceCart` has both `Catalog` lookups in flight at once, returns
 // the total or the SKUs short on stock, and turns a failed lookup into an
-// Error with message "price cart" whose cause is the lookup's error.
+// Error with message "price cart" whose cause is the lookup's error, even
+// when both fail.
 export interface Catalog {
 	prices(skus: readonly string[]): Promise<Map<string, number>>;
 	stock(skus: readonly string[]): Promise<Map<string, number>>;

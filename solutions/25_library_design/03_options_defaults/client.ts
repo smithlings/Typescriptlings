@@ -12,7 +12,7 @@
 //
 // Done when: `resolveOptions` gives every setting the caller left out, or
 // set to undefined, its default from `DEFAULTS`, and keeps every value the
-// caller gave, 0 included.
+// caller gave, 0 and "" included.
 export interface ClientOptions {
 	baseUrl: string;
 	/** Per-request timeout in milliseconds. */

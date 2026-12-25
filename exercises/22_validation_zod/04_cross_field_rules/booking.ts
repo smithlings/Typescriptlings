@@ -1,21 +1,24 @@
 // I AM NOT DONE
 
-// Some rules involve two fields: the end comes after the start, the password
-// matches its confirmation. Each field is valid on its own, so the check goes
-// on the object, with .refine:
+// Some rules involve more than one field, or more than one item in a list.
+// Each value is fine on its own, so the check goes on the object. .refine
+// reports one error per rule; .superRefine can report as many as it finds:
 //
 //	.refine((v) => v.min <= v.max, { message: "Min must not exceed max" })
+//	.superRefine((v, ctx) => {
+//		for (const m of missing(v)) ctx.addIssue({ code: "custom", message: m });
+//	})
 //
 // A form shows each error next to an input. An error that belongs to no
-// field has nowhere to go, and the user sees a red banner and no idea which
-// input to change.
+// field has nowhere to go, and the user sees a red banner.
 //
-// A refine on an object runs only once every field passed, so it can trust
-// the field types.
+// These checks are skipped when a field has the wrong type. They still run
+// when a field fails a rule such as .min(1) or a date format.
 //
-// Done when: `fieldErrors` returns {} for a valid booking, and for an end
-// before the start returns the message "End must be after start" under
-// endsAt.
+// Done when: `fieldErrors` reports all problems together, {} for none:
+//  - "End must be after start" under endsAt, for an end at or before the start,
+//    and nothing about the order when either is not a date.
+//  - "ada is listed twice" under guests, once for each guest who is.
 import { z } from "zod";
 
 export const Booking = z
@@ -23,9 +26,13 @@ export const Booking = z
 		room: z.string().min(1),
 		startsAt: z.iso.datetime(),
 		endsAt: z.iso.datetime(),
+		guests: z.array(z.string().min(1)),
 	})
 	.refine((b) => Date.parse(b.endsAt) > Date.parse(b.startsAt), {
 		message: "End must be after start",
+	})
+	.refine((b) => new Set(b.guests).size === b.guests.length, {
+		message: "A guest is listed twice",
 	});
 
 /** Error messages by field, ready to show next to each input. */

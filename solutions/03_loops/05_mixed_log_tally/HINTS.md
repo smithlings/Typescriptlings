@@ -1,11 +1,24 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Which test fails?
+## Which tests fail?
 
-Counting and blank lines already work. The failure is about what happens
-after a FATAL line.
+Counting and blank lines already work. One failure is about a place, the
+other about what comes after a crash. They have nothing to do with each
+other, so take them one at a time.
 
-## Count, then stop
+## The place
 
-After adding the line to the counts, check whether its level is FATAL and
-leave the loop if so. Order matters: FATAL itself must be counted.
+indexOf looks for a text and returns where it comes first. A log repeats
+itself. lastIndexOf looks from the other end, and there it can find a line
+that comes after the crash. The outer loop already knows a better way to get the position
+together with the value.
+
+## The crash
+
+break leaves one loop, and this function has two. After FATAL the scan goes
+on with the next file.
+
+## Leaving both loops
+
+Exercise 03 gave the outer loop a name and left it from the inside. FATAL
+itself still has to be counted first.

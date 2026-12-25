@@ -1,0 +1,19 @@
+// Wrong: reads the price for every visitor
+// Caught by: a price that does not change is read once
+/** Remembers values, so that each is loaded once. One server uses it, and nothing else does. */
+export class Cache<Value> {
+	readonly #values = new Map<string, Value>();
+
+	/** The value for key. If it is not known yet, load fetches it. */
+	async get(key: string, load: () => Promise<Value>): Promise<Value> {
+		const known = this.#values.get(key);
+		if (known !== undefined) return known;
+		const value = await load();
+		return value;
+	}
+
+	/** Call this when the value has changed, so that the next get loads it again. */
+	forget(key: string): void {
+		this.#values.delete(key);
+	}
+}

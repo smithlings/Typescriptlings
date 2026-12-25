@@ -13,8 +13,9 @@
 // what it is doing when a response looks wrong.
 //
 // Done when: `handler` answers GET /health with 200 and a JSON body labelled
-// as JSON, and every other path with 404 and a JSON error naming the method
-// and path.
+// as JSON, and everything else, such as POST /health, with 404 and
+// `{ "error": "no route for GET /admin" }`, with the method and the path of
+// the request.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 function sendJSON(res: ServerResponse, status: number, body: unknown): void {

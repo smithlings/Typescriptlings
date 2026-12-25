@@ -13,6 +13,6 @@ the result. A whole number has one, and so does a boolean.
 ## A morph with a default
 
 PORT becomes a type built from the integer parse keyword, piped to a
-range from 1 to 65535, with a default written as the string the
-environment would hold. DEBUG's optional value uses the boolean parse
-keyword.
+range from 1 to 65535. The method .default() at the end gives it a default,
+written as the string the environment would hold. DEBUG's optional value
+uses `string.boolean.parse`.

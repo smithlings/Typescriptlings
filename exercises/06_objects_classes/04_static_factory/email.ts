@@ -8,9 +8,6 @@
 //		static parse(s: string): Slug | undefined { ... }
 //	}
 //
-// This repo runs TypeScript by stripping types, so constructor parameter
-// properties are off. Declare the field, then assign it.
-//
 // If every Email in the program came through the check, functions that take
 // an Email never check again.
 //
@@ -26,6 +23,7 @@ export class Email {
 		this.address = address;
 	}
 
+	/** `/^[a-z]+$/.test(s)` says whether s is only small letters. This pattern wants x@y.z. */
 	static parse(input: string): Email | undefined {
 		const address = input.trim().toLowerCase();
 		return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) ? new Email(address) : undefined;

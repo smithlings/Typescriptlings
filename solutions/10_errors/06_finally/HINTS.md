@@ -13,5 +13,5 @@ never given back and the next caller finds it held.
 ## A block that runs on every exit
 
 Run the work inside a try, and put the release in the block that runs
-whether the try returned or threw. Do not catch the error: the caller
+whether the try returned or threw: `try { ... } finally { ... }`. Do not catch the error: the caller
 must still see it.

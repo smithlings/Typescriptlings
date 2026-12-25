@@ -18,6 +18,14 @@ test("thrown values that are not errors are described too", () => {
 		}),
 		"failed: timeout",
 	);
+	for (const value of [undefined, null, 404]) {
+		const describe = (): string =>
+			describeFailure(() => {
+				throw value;
+			});
+		assert.doesNotThrow(describe, `describing a thrown ${value} threw an error of its own`);
+		assert.equal(describe(), `failed: ${value}`);
+	}
 });
 
 test("success is ok", () => {

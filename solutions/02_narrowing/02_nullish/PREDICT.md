@@ -6,7 +6,10 @@ your first answers, so you can compare them with what the tests show.
 
 ## What does withDefaults({ timeoutMs: 0, userAgent: "" }) return as shipped?
 
-{ timeoutMs: 5000, userAgent: "typescriptlings/1.0" }. || falls back on any falsy value, and 0 and "" are falsy.
+It returns { timeoutMs: 5000, userAgent: "typescriptlings/1.0" }, so both
+choices of the caller are lost. `||` takes the value on its right whenever
+the one on its left is falsy, and 0 and "" are falsy. `??` does that only
+for undefined and null.
 
 ## Ready? Write yes below once your answers are final.
 

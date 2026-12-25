@@ -1,4 +1,4 @@
-// Chapter 08 ended with a config loader written by hand: a guard per field,
+// Chapter 08 had a config loader written by hand: a guard per field,
 // casts, and an error message per field. Here is the same loader as one
 // arktype definition. string.json.parse turns the text into a value, so
 // malformed JSON is reported like any other problem, and a bad config stops

@@ -9,8 +9,9 @@
 //	html`<p>${comment}</p>`;          // escaped, safe
 //	html`${raw("<hr>")}`;             // a constant, safe
 //
-// Done when: `profilePage` shows each line of the bio on its own line, and
-// any markup a user puts in the name or bio is shown as text.
+// Done when: `profilePage` shows each line of the bio on its own line, with a
+// `<br>` between two lines, and any markup a user puts in the name or bio is
+// shown as text.
 import { html } from "hono/html";
 
 export type Profile = { name: string; bio: string };

@@ -6,11 +6,12 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-for...in on an array gives the indexes as strings, not the values or numbers.
+for...in used on an array.
 
 ## Where in the code?
 
-The loop that numbers the notes: i is "0", so i + 1 is "01".
+The loop that numbers the notes. i is the string "0", so `i + 1` is "01",
+and the next number is "11".
 
 ## Ready? Write yes below once your answers are final.
 

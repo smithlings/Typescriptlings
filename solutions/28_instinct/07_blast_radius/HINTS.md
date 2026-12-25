@@ -7,9 +7,10 @@ search for every way money.ts is imported, and follow each import.
 
 ## Other names
 
-A re-export can rename the function, a namespace import reaches it as a
-property, and a dynamic import does the same at run time. A file with its
-own function of the same name is not affected.
+A re-export (`export { a as b } from`) can rename the function. A namespace
+import (`import * as x from`) reaches it as a property, `x.a`, and a dynamic
+import (`await import(...)`) does the same at run time. A file with its own
+function of the same name is not affected.
 
 ## Passed, not called
 

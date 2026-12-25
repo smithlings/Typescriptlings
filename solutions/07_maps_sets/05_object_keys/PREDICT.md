@@ -6,14 +6,16 @@ your first answers, so you can compare them with what the tests show.
 
 ## The test stores tok_1 under { userId: "u1", device: "phone" }, then asks for a new object with the same fields. What does `get` return?
 
-undefined. A Map compares keys by identity, like ===, and the second
-object is a different object even though its fields are equal.
+It returns undefined. A Map compares objects by identity, as === does. The
+second key has equal fields, but it is another object, so to the Map it is
+another key.
 
 ## If #tokens were a plain object indexed with the key object, what would two different users' sessions do?
 
-Collide. An object turns its keys into strings, and every plain object
-becomes "[object Object]", so the second user would overwrite and read the
-first user's token.
+They would share one entry. A plain object turns every key into a string,
+and each of these key objects becomes the same string, "[object Object]".
+The second user would overwrite the token of the first one, and the first
+would then get the token of the second.
 
 ## Ready? Write yes below once your answers are final.
 

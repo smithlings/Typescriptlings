@@ -3,7 +3,7 @@
 // inputs looking for one that breaks it. When it finds one, it shrinks it to
 // the smallest input that still fails and prints it as the counterexample.
 //
-//	fc.assert(fc.property(fc.string(), (s) => decode(encode(s)) === s));
+//	await fc.assert(fc.property(fc.string(), (s) => decode(encode(s)) === s));
 //
 // Round trips are the classic property: whatever format writes, parse must
 // read back unchanged. Use them for every parser and serialiser you write.

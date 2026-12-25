@@ -1,6 +1,6 @@
 // Billing says some customers were undercharged for December, and not by
 // a round number. buildStatements runs a long pipeline, and in a file this
-// long, editing at random burns an hour. Keep a log instead: before each
+// long, editing at random costs an hour. Keep a log instead: before each
 // change, write what you think is wrong, how you will test it, and what
 // happened. It shows which ideas you have already ruled out, and it makes a
 // handover readable. Then name the function where the bug lives.
@@ -128,7 +128,7 @@ export function dedupeRetries(events: UsageEvent[]): UsageEvent[] {
 	return out;
 }
 
-/** Storage is reported as a reading, not a delta: keep the peak per customer. */
+/** A storage event says how much is in use, not how much was added: keep the peak per customer. */
 export function peakStorage(events: UsageEvent[]): UsageEvent[] {
 	const peaks = new Map<string, UsageEvent>();
 	const rest: UsageEvent[] = [];

@@ -1,5 +1,3 @@
-# How each design coped
-
 {b} keeps everything about one channel in one object. Adding push was one
 new entry, and the compiler pointed at it: Record<Channel, ...> refused to
 compile until push had a limit and a format. The ASCII rule became one

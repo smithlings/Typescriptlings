@@ -17,7 +17,8 @@
 //
 // Done when: `loadEnv` returns an `Env` with defaults for PORT (3000) and
 // LOG_LEVEL, and throws an Error naming the variable for a PORT that is not
-// a whole number from 1 to 65535, or a missing or malformed DATABASE_URL.
+// a whole number from 1 to 65535, or a missing or malformed DATABASE_URL. The
+// address can have a password in it, so the message does not show it.
 const LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LEVELS)[number];
 

@@ -8,18 +8,24 @@
 //	let attempts = 0;
 //	attempts += 1;
 //
+// Neither needs a type written next to it. TypeScript sees the 0 and knows that
+// attempts is a number.
+//
 // TODO:
-//  1. Read the compile error and fix the one declaration it names.
+//  1. Read the compile error. It points at the line that changes a name. Fix
+//     the line that declares that name.
 //  2. Leave every other name as it is.
 //
 // Done when: `subtotal` adds price times quantity for every line, and an
 // empty cart costs 0.
+/** The fields of an object. A `readonly` field cannot be given a new value. */
 export interface Line {
 	readonly sku: string;
 	readonly cents: number;
 	readonly quantity: number;
 }
 
+/** `Line[]` is an array of lines, and with `readonly` this function may not change it. */
 export function subtotal(lines: readonly Line[]): number {
 	let total = 0;
 	for (const line of lines) {

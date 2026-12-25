@@ -10,9 +10,9 @@
 //
 // Done when: `postSignup`, with a `SignupService` over an
 // `AccountRepository`, answers 201 with the lowercased email and the time
-// from the injected clock; 400 for a bad body; 409 for a taken email without
-// logging; and 500, logged once, when the `Driver` throws a `DriverError`
-// for a lost connection.
+// from the injected clock; 400 for a bad body; 409 with the message of the
+// `ConflictError` for a taken email, without logging; and 500, logged once,
+// when the `Driver` throws a `DriverError` for a lost connection.
 import { type AccountRow, type Driver, DriverError } from "./store.ts";
 
 export class ConflictError extends Error {

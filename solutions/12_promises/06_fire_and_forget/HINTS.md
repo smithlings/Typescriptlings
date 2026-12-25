@@ -14,4 +14,4 @@ to go.
 ## Give the rejection a handler
 
 Without awaiting, attach a handler for the rejection to the audit
-promise, and pass the error to deps.logError there.
+promise with `.catch((err) => ...)`, and pass the error to deps.logError there.

@@ -55,3 +55,44 @@ jobs:
       - name: both designs of every judging exercise pass
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node runner/main.ts verify compare
+      - name: triage, review and first-move exercises are proven
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify judgement
+      - name: every exercise named in a text exists
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify paths
+      - name: every stage says what it wants and has a reference
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify stages
+      - name: the tests reject known wrong solutions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify wrong
+      - name: the tests accept every stored sound design
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify sound
+      - name: typecheck the extra pack postgres
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm ci --prefix extras/postgres --ignore-scripts
+          npx tsc -p extras/postgres
+      # These modes only read files. The tests of the pack need its server, and
+      # setup asks questions, so they run on a computer with a person.
+      - name: the texts of the extra pack postgres
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          for mode in done hints headers paths; do
+            node runner/main.ts verify "$mode" postgres
+          done
+      # These two packs need no service, so all of them is checked here.
+      - name: the extra packs tracing and deploy
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          npm ci --prefix extras/tracing --ignore-scripts
+          for pack in tracing deploy; do
+            npx tsc -p "extras/$pack"
+            for mode in solutions shipped wrong sound done hints headers paths; do
+              node runner/main.ts verify "$mode" "$pack"
+            done
+          done

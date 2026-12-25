@@ -1,8 +1,8 @@
 // I AM NOT DONE
 
 // Failures are behaviour too, and callers depend on them: a 404 page relies
-// on NotFoundError, a log relies on the cause. Test them as carefully as the
-// happy path, and say which error you expect, because assert.rejects with no
+// on NotFoundError, a log relies on the cause. Test them as carefully as
+// success, and say which error you expect, because assert.rejects with no
 // second argument passes for any error at all, a TypeError from a typo in
 // your fake included:
 //

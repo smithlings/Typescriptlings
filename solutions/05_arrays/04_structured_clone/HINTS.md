@@ -7,5 +7,5 @@ object as in saved.
 
 ## Copy all the way down
 
-The platform has a global that copies a value and everything inside it.
-Its name says it clones structured data.
+`structuredClone(value)` copies a value and everything inside it. It is always
+there, without an import.

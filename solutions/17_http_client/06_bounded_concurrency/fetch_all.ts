@@ -4,12 +4,16 @@
 //
 //	// limit 3: 1, 2 and 3 start; 2 finishes, 4 starts; 1 finishes, 5 starts
 //
+// It is the pool from 13_async_control/03, on purpose: here you write it again for
+// real requests, which can also answer with an error status. Try it without looking.
+//
 // Results still go back in input order, whatever order the requests finish
 // in. fetchAll takes fetch as a parameter, so a test can hold each request
 // open and count how many run at once.
 //
 // Done when: `fetchAll` never has more than `limit` requests open, returns
-// the bodies in input order, and refuses a limit below 1 with a RangeError.
+// the bodies in input order, rejects when a response is not OK, and refuses a
+// limit below 1 with a RangeError.
 export type Fetch = (url: string) => Promise<Response>;
 
 export async function fetchAll(urls: readonly string[], limit: number, fetchFn: Fetch = fetch): Promise<string[]> {

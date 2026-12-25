@@ -10,7 +10,7 @@ the invoices.
 
 key is typed keyof T, so inside the signature it stands for any of the
 keys, and T[keyof T] is the type of any field: string | number here. The
-signature forgets which key the caller actually passed.
+signature forgets which key the caller passed.
 
 ## Let the key have its own type parameter
 

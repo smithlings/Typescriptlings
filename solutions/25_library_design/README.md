@@ -3,7 +3,10 @@
 An application has one set of callers, and you can change all of them in
 one commit. A library has callers you never see, compiled against a version
 you have already forgotten. Every exported name, parameter type, return
-type and error class is a promise to them. The exercises drill these rules:
+type and error class is a promise to them. The version number says what a
+release does to them: from 2.3.1, the next major version is 3.0.0 and may
+break their code, the next minor is 2.4.0 and only adds something, and the
+next patch is 2.3.2 and only repairs. The exercises drill these rules:
 
 1. Export as little as possible. The `exports` map in package.json lists
    the paths callers may import; the entry module lists the names. Both are
@@ -49,8 +52,20 @@ Write your answer first; then the runner shows the change made to both,
 how many lines each needed, and the reasoning. Sometimes the simpler design
 copes better (11: a plain options object against a config class), and
 sometimes the structured one does (12: a plain `Error` with a cause against
-an error class with its own failure kinds). Neither answer is scored; the
-point is to notice which change you expected.
+an error class with its own failure kinds). Neither answer is scored.
+Notice which change you expected.
+
+## Predict, review and recall
+
+Exercises 03, 14 and 15 have a `PREDICT.md`: write your answers under its
+questions before the runner will test them. Exercise 13 is a review: you
+comment on a pull request in `change.diff`. Exercise 14 is a puzzle: one
+sentence says what must hold, and the design is yours. Exercise 15 grows in
+stages: the next tests appear once the first ones pass. Exercise 16 has no
+code to fix: its `FIRST.md` describes a symptom, and you choose which check to
+run. The last two exercises, `17_recall_request_defaults` and
+`18_recall_signal_client`, each bring back an idea from an earlier chapter
+without saying which; their `PREDICT.md` asks you to name it first.
 
 ## Read it in real code
 
@@ -78,4 +93,4 @@ defaults.
 - [API Extractor](https://api-extractor.com/) and
   [Are the Types Wrong?](https://arethetypeswrong.github.io/), tools that
   report a library's public surface and changes to it.
-- The model for this chapter: golings' 22_library_design.
+- The model for this chapter: golings' chapter on library design.

@@ -7,15 +7,16 @@
 //	function connect({ host, port = 5432 }: ConnectOptions) {}
 //	connect({ host: "db.example.com" });
 //
-// The call now names every choice, and adding an option later does not break
-// existing callers.
+// The braces take the fields out of the object, and 5432 is for a port that was
+// left out. The call now names every choice, and adding an option later does
+// not break existing callers.
 //
 // TODO:
 //  1. Read the call shape in the test.
 //  2. Change the parameters to match it; both options default to off.
 //
 // Done when: `describeFetch` can be called with just an id, or with an id and
-// any of the options.
+// any of the options, both at once included.
 export interface FetchUserOptions {
 	includeOrders?: boolean;
 	bypassCache?: boolean;

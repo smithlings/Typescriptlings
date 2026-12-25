@@ -42,3 +42,15 @@ test("an abort stops workers taking new jobs", async () => {
 	await assert.rejects(runJobs(jobs, send, { workers: 1, signal: controller.signal }), /shutting down/);
 	assert.equal(sent, 2, "jobs kept being taken after the abort");
 });
+
+test("an abort while the last job is being sent still rejects", async () => {
+	const controller = new AbortController();
+	const send = async (job: Job): Promise<void> => {
+		if (job.id === "job1") controller.abort(new Error("shutting down"));
+	};
+	await assert.rejects(
+		runJobs(jobs.slice(0, 2), send, { workers: 1, signal: controller.signal }),
+		/shutting down/,
+		"the signal aborted during job1, the last of 2 jobs, and the run still resolved as if nothing had happened",
+	);
+});

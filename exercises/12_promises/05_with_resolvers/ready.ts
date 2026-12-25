@@ -15,7 +15,10 @@
 // listeners behind on the server.
 import type { EventEmitter } from "node:events";
 
-/** Resolves when the server emits "listening", rejects when it emits "error". */
+/**
+ * Resolves when the server emits "listening", rejects when it emits "error".
+ * `once(name, f)` calls f the next time name is emitted, and `off(name, f)` takes f away again.
+ */
 export function listening(server: EventEmitter): Promise<void> {
 	const { promise, resolve } = Promise.withResolvers<void>();
 	server.once("listening", () => resolve());

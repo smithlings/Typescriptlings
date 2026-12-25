@@ -15,7 +15,8 @@ which job tells you where to look when something breaks.
 Since Node 23.6, `node app.ts` works. Node does not type-check: it replaces
 the type annotations with spaces and runs the JavaScript underneath. A type
 error does not stop the program, so `tsc` runs separately, in your editor, in
-the runner and in CI.
+the runner and in CI (continuous integration), where a server repeats the
+checks after every push.
 
 Deleting types only works for syntax that is nothing but types. A few
 TypeScript features generate code instead: `enum`, `namespace` with values,
@@ -31,11 +32,14 @@ consumers may not run Node 26. That is `tsc` with emit turned on and
 ## TypeScript 7
 
 TypeScript 7 is the compiler ported from JavaScript to Go: same language,
-about ten times faster on large projects. 7.0 ships no programmatic API, so
-tools that drive the compiler from JavaScript (typescript-eslint's
-type-aware rules, ts-jest) do not support it yet. That is why this repo lints
-with Biome, which has its own parser, and tests with `node:test`, which needs
-no compiler at all.
+about ten times faster on large projects. 7.0 shipped no programmatic API,
+so tools that drive the compiler from JavaScript (typescript-eslint's
+type-aware rules, ts-jest) had nothing to build on. 7.1 ships one
+(`typescript/sync`, `typescript/async` and `typescript/ast`), which chapters
+27 and 29 use. It is not the API of TypeScript 6, so a tool has to be ported
+before it works with 7. This repo needs none of them: it lints with Biome,
+which has its own parser, and tests with `node:test`, which needs no compiler
+at all.
 
 ## es2026, and why this repo still says esnext
 
@@ -62,6 +66,18 @@ edition instead.
 | `allowImportingTsExtensions`                      | Imports name the real `.ts` file, as Node needs.                                 |
 | `noUnusedLocals`, `noUnusedParameters`            | Dead code, and parameters a refactor left behind.                                |
 | `noImplicitReturns`, `noFallthroughCasesInSwitch` | A branch that forgets to return; a `case` that runs into the next.               |
+| `noImplicitOverride`                              | A method that replaces a base class's must say `override`, so a rename shows up. |
+
+The other lines describe the surroundings, and a new project for Node needs most
+of them too:
+
+| Line                                     | What it says                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| `module`, `moduleResolution`: `nodenext` | Imports are looked up the way Node does it, so what compiles is also found.          |
+| `types: ["node"]`                        | Load the types of `@types/node`. Without it, `node:test` and `process` are unknown.  |
+| `noEmit`                                 | Only check. Node runs the `.ts` files, so no `.js` is written.                       |
+| `isolatedModules`                        | Refuse code that cannot be translated one file at a time, which is how Node does it. |
+| `skipLibCheck`                           | Do not check the `.d.ts` files of packages. You could not repair them anyway.        |
 
 `exactOptionalPropertyTypes` is off here. With it on, `{ name?: string }`
 does not accept `{ name: undefined }`, only a missing key. It catches real
@@ -71,7 +87,8 @@ new project if you can.
 
 ## Around the code
 
-- **lefthook** runs Biome and the type check on the files you are committing.
+- **lefthook** runs the checks of this repo before a commit and before a push,
+  for people who change the exercises.
 - **Conventional commits** (`feat(runner): ...`, `fix(08_json): ...`) let
   git-cliff write the changelog from the history.
 - **`.nvmrc`** and `engines` in `package.json` say which Node the project

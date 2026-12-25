@@ -21,6 +21,23 @@ test("the crash still happens", () => {
 	);
 });
 
+test("the crash comes from reading a field, not from an error the code makes itself", () => {
+	const lines = readFileSync(new URL("./invoice.ts", import.meta.url), "utf8").split("\n");
+	let stack = "";
+	try {
+		buildInvoices(orders);
+	} catch (err) {
+		stack = err instanceof Error ? (err.stack ?? "") : "";
+	}
+	const [, line, column] = /invoice\.ts:(\d+):(\d+)/.exec(stack) ?? [];
+	const crash = (lines[Number(line) - 1] ?? "").slice(Number(column) - 1);
+	assert.doesNotMatch(
+		crash,
+		/^(new\s+)?TypeError\b/,
+		`invoice.ts:${line} makes the TypeError by hand, so the file no longer shows why the real code crashed`,
+	);
+});
+
 test("invoice.ts is short enough to read at a glance", () => {
 	const source = readFileSync(new URL("./invoice.ts", import.meta.url), "utf8");
 	const code = source

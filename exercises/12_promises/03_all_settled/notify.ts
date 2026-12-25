@@ -9,8 +9,9 @@
 //
 // Then decide, per part, what a failure means. Here it means "report it".
 //
-// Done when: `broadcast` sends on every channel even when one fails, and
-// reports which channel names were sent and which failed.
+// Done when: `broadcast` sends on every channel even when one fails, without
+// waiting for one before it starts the next, and reports which channel names
+// were sent and which failed, both in the order of the channels.
 export type Channel = (message: string) => Promise<void>;
 
 export async function broadcast(

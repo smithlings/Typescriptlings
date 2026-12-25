@@ -3,14 +3,19 @@ Hints for this exercise, from far to near. Take one at a time.
 ## Read the compiler error
 
 The error says the condition will always be true. Look at what isBanned
-returns: not a boolean.
+returns: not a boolean. The if tests the promise itself, and every object is
+truthy, so every user looks banned.
 
-## A Promise is an object
+## The one the compiler does not see
 
-The if tests the promise itself, and every object is truthy, so every
-user looks banned. The boolean only exists once the promise has settled.
+The second function has the same fault. filter keeps an element when its
+callback returns something truthy, and accepts anything as the answer.
 
-## Wait for the answer
+## An async callback does not help
 
-canPost is already async. Wait for the promise inside the condition, so
-the if tests the boolean it resolves to.
+filter does not wait. An async callback gives it a promise again. Go through
+the ids in a loop, wait for each answer, and collect the banned ones.
+
+## The third
+
+isKnownSpammer makes no decision. Its caller gets the promise and waits.

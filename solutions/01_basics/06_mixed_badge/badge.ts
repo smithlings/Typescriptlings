@@ -10,7 +10,7 @@
 //
 // TODO:
 //  1. Read the count strictly (03).
-//  2. Shorten the name by visible characters (04).
+//  2. Shorten the name by visible characters (05).
 //
 // Done when: `badge` shows counts from 1 to 99, caps larger ones at 99+, shows
 // no count for junk, and never splits an emoji in a long name.
@@ -24,7 +24,8 @@ function shorten(name: string, max: number): string {
 export function badge(name: string, unreadHeader: string): string {
 	const label = shorten(name, 12);
 	const text = unreadHeader.trim();
-	const unread = text === "" ? NaN : Number(text);
-	if (!Number.isInteger(unread) || unread < 1) return label;
+	const unread = Number(text);
+	// As in 03: "0x10" is 16 for Number, and 16 is written "16".
+	if (!Number.isInteger(unread) || unread < 1 || String(unread) !== text) return label;
 	return `${label} (${unread > 99 ? "99+" : unread})`;
 }

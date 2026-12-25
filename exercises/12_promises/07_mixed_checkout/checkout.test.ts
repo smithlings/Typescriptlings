@@ -64,3 +64,28 @@ test("a failed lookup fails the checkout with context and its cause", async () =
 		(err: unknown) => Error.isError(err) && err.message === "price cart" && err.cause === down,
 	);
 });
+
+test("when both lookups fail, the checkout rejects once and no failure is left unhandled", async (t) => {
+	const unhandled: unknown[] = [];
+	const onUnhandled = (reason: unknown): void => void unhandled.push(reason);
+	process.on("unhandledRejection", onUnhandled);
+	t.after(() => process.off("unhandledRejection", onUnhandled));
+	const lookup = Promise.withResolvers<Map<string, number>>();
+	const result = priceCart(
+		{
+			prices: () => lookup.promise,
+			stock: async () => {
+				throw new Error("inventory service timeout");
+			},
+		},
+		new Map([["MUG-1", 1]]),
+	).then(
+		() => "a price",
+		(err: unknown) => (Error.isError(err) ? err.message : err),
+	);
+	await setImmediate();
+	lookup.reject(new Error("price service timeout"));
+	assert.equal(await result, "price cart");
+	await setImmediate();
+	assert.deepEqual(unhandled.map(String), [], "the stock lookup failed while the checkout was waiting for prices, and nobody handled it");
+});
