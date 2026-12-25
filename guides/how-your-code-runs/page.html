@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>One thread, three ways to compute</title>
+<style>
+	body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+	#track { background: #ddd; height: 1.5rem; }
+	#box { background: #06c; height: 1.5rem; width: 1.5rem; }
+	button { font: inherit; margin: 0 0.5rem 0.5rem 0; }
+	label { display: block; margin: 1rem 0; }
+	input { font: inherit; width: 100%; box-sizing: border-box; }
+</style>
+
+<h1>One thread, three ways to compute</h1>
+<p>Each button counts the prime numbers below 5,000,000. The blue box is moved by JavaScript, once for each picture
+that the browser draws. Before you press a button, say what the box will do. Then press it and type into the field.</p>
+
+<div id="track"><div id="box"></div></div>
+<label>Type here while it computes: <input id="field"></label>
+
+<button type="button" id="one-go">In one go</button>
+<button type="button" id="pieces">In pieces</button>
+<button type="button" id="worker">In a worker</button>
+<pre id="results"></pre>
+
+<p>Now read the script of this page. It has no other files.</p>
+
+<script>
+	const LIMIT = 5_000_000;
+
+	/** The prime numbers from `from` up to but not including `to`. Slow, and that is what this page needs. */
+	function countPrimes(from, to) {
+		let primes = 0;
+		for (let n = Math.max(2, from); n < to; n++) {
+			let prime = true;
+			for (let d = 2; d * d <= n && prime; d++) prime = n % d !== 0;
+			if (prime) primes++;
+		}
+		return primes;
+	}
+
+	const ways = {
+		// The function is async, and it still keeps the only thread of the page.
+		"one-go": async () => countPrimes(0, LIMIT),
+
+		// After about 10 ms of work, a timer: a click, a key or a new picture can come before it.
+		pieces: async () => {
+			let primes = 0;
+			let from = 0;
+			while (from < LIMIT) {
+				const end = performance.now() + 10;
+				while (from < LIMIT && performance.now() < end) {
+					primes += countPrimes(from, Math.min(from + 1000, LIMIT));
+					from += 1000;
+				}
+				await new Promise((resolve) => setTimeout(resolve, 0));
+			}
+			return primes;
+		},
+
+		// Another thread. A page that was opened from the disk may not load a second file as a
+		// worker, so the program of the worker is a text here. In a real project it is a file.
+		worker: () => {
+			const program = `${countPrimes}; postMessage(countPrimes(0, ${LIMIT}));`;
+			const url = URL.createObjectURL(new Blob([program], { type: "text/javascript" }));
+			const worker = new Worker(url);
+			return new Promise((resolve, reject) => {
+				worker.onmessage = (event) => resolve(event.data);
+				worker.onerror = () => reject(new Error("the worker could not run"));
+			}).finally(() => {
+				worker.terminate();
+				URL.revokeObjectURL(url);
+			});
+		},
+	};
+
+	let last = performance.now();
+	let longest = 0;
+	function draw() {
+		const now = performance.now();
+		longest = Math.max(longest, now - last);
+		last = now;
+		const track = document.querySelector("#track").clientWidth - 24;
+		const box = document.querySelector("#box");
+		box.style.marginLeft = `${((Math.sin(now / 500) + 1) / 2) * track}px`;
+		requestAnimationFrame(draw);
+	}
+	requestAnimationFrame(draw);
+
+	const buttons = document.querySelectorAll("button");
+	const results = document.querySelector("#results");
+	for (const button of buttons) {
+		button.onclick = async () => {
+			for (const b of buttons) b.disabled = true;
+			longest = 0;
+			const start = performance.now();
+			let line;
+			try {
+				const primes = await ways[button.id]();
+				const ms = Math.round(performance.now() - start);
+				await new Promise(requestAnimationFrame); // so that the picture after the work counts as well
+				line = `${primes} primes after ${ms} ms, longest time without a new picture: ${Math.round(longest)} ms`;
+			} catch (error) {
+				line = String(error);
+			}
+			results.textContent += `${button.textContent}: ${line}\n`;
+			for (const b of buttons) b.disabled = false;
+		};
+	}
+</script>
+</html>
