@@ -31,7 +31,7 @@ test("amounts that are not numbers", () => {
 			assert.ok(err instanceof TypeError, `${JSON.stringify(data)} threw ${String(err)}, want a TypeError`);
 			continue;
 		}
-		assert.fail(`${JSON.stringify(data)} returned ${JSON.stringify(got)}, want a TypeError: the amount was never checked`);
+		assert.fail(`${JSON.stringify(data)} returned ${JSON.stringify(got)}, want a TypeError: amount and fee both have to be whole numbers`);
 	}
 });
 
@@ -39,5 +39,26 @@ test("source: no any", () => {
 	const src = kit.parse(import.meta.dirname, "webhook.ts");
 	for (const node of src.all(kit.SyntaxKind.AnyKeyword)) {
 		assert.fail(`webhook.ts:${src.line(node)} uses any, which turns off type checking for everything read through it`);
+	}
+});
+
+test("source: the parsed body is not given a type before it is checked", () => {
+	const src = kit.parse(import.meta.dirname, "webhook.ts");
+	const { SyntaxKind } = kit;
+	for (const call of src.all(SyntaxKind.CallExpression).filter((n) => /^JSON\s*\.\s*parse\b/.test(src.text(n)))) {
+		// Climb through parentheses and casts to whatever uses the value.
+		let node = call.parent as kit.Node & { type?: kit.Node };
+		while (
+			node.kind === SyntaxKind.ParenthesizedExpression ||
+			(node.type?.kind === SyntaxKind.UnknownKeyword && node.kind === SyntaxKind.AsExpression)
+		) {
+			node = node.parent;
+		}
+		const cast = node.kind === SyntaxKind.AsExpression || node.kind === SyntaxKind.TypeAssertionExpression;
+		const stored = node.kind === SyntaxKind.VariableDeclaration && node.type?.kind !== SyntaxKind.UnknownKeyword;
+		assert.ok(
+			!cast && !stored,
+			`webhook.ts:${src.line(call)} takes the shape of the parsed body on trust (${src.text(node)}); the compiler believes it, whatever the sender sent`,
+		);
 	}
 });

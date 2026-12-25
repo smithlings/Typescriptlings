@@ -26,10 +26,13 @@ test("the total", () => {
 test("source: no boolean flag parameters", () => {
 	const src = kit.parse(import.meta.dirname, "receipt.ts");
 	for (const param of src.all(kit.SyntaxKind.Parameter)) {
-		const flag = param.getChildren(src.file).some((c) => c.kind === kit.SyntaxKind.BooleanKeyword);
+		const { type, initializer } = param as kit.Node & { type?: kit.Node; initializer?: kit.Node };
+		const named = (type === undefined ? initializer && src.text(initializer) : src.text(type)) ?? "";
+		// boolean, or the same two choices spelled true | false or 0 | 1.
+		const flag = named !== "" && named.split("|").every((part) => /^(boolean|true|false|0|1|undefined|)$/.test(part.trim()));
 		assert.ok(
 			!flag,
-			`receipt.ts:${src.line(param)} takes a boolean flag (${src.text(param)}); at the call site a bare true or false does not say what it switches`,
+			`receipt.ts:${src.line(param)} takes a flag (${src.text(param)}); at the call site a bare true, false, 0 or 1 does not say what it switches`,
 		);
 	}
 });

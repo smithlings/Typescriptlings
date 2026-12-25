@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as kit from "../_kit/ast.ts";
-import { seatPriceCents } from "./plans.ts";
+import { type Plan, seatPriceCents } from "./plans.ts";
 
 // A note on the source check in this file. It reads your code and looks for
 // one way of writing it, and code rarely has only one right answer. If your
@@ -15,6 +15,16 @@ test("every plan has its price", () => {
 	assert.equal(seatPriceCents("starter"), 800);
 	assert.equal(seatPriceCents("team"), 1500);
 	assert.equal(seatPriceCents("enterprise"), 4900, "enterprise seats were priced by the default branch");
+});
+
+test("a plan added later has no made-up price", () => {
+	let got: unknown;
+	try {
+		got = seatPriceCents("trial" as Plan);
+	} catch {
+		got = undefined;
+	}
+	assert.notEqual(typeof got, "number", `a "trial" plan nobody has priced costs ${got} cents per seat`);
 });
 
 test("source: no default that hides a missing plan", () => {

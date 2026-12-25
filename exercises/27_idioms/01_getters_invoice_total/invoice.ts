@@ -3,8 +3,8 @@
 // Java habits: every job gets a class, every field gets a getX and a setX,
 // and callers build an object, feed it, then ask it for the answer. In
 // TypeScript a job that keeps nothing between calls is a function, and data
-// is a plain object with readonly fields. A class earns its place when it
-// owns state that must outlive one call, such as a connection pool.
+// is a plain object with readonly fields. Use a class for state that must
+// outlive one call, such as a connection pool.
 //
 //	export const area = (r: Rect): number => r.width * r.height;
 //

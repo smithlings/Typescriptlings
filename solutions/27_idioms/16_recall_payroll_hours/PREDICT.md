@@ -6,13 +6,13 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-Waiting for independent promises one after another instead of together
-with Promise.all.
+Independent requests that wait for each other.
 
 ## Where in the code?
 
-The for loop in weeklyHours awaits each person's hours before asking for
-the next person's.
+The for loop in weeklyHours. Its await asks for the hours of one person and
+waits for the answer before it asks for the next. With 60 people and about a
+second for each, that is a minute.
 
 ## Ready? Write yes below once your answers are final.
 

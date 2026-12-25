@@ -1,14 +1,15 @@
-// A switch over a union with a default branch compiles forever. When
-// someone adds a member to the union, the new member quietly takes the
-// default, and nothing points at the switch that needed a new case.
+// A switch with a default branch still compiles when someone adds a member
+// to the union. The new member takes the default, and nothing points at the
+// switch that needed a new case.
 // TypeScript code lets the compiler list the cases: with every member
 // handled, the value left over in default has type never, and a missing
 // member becomes a type error at that line.
 //
 //	let nothing: never; // no value of any type can be assigned to it
 //
-// Done when: `seatPriceCents` prices every `Plan`, and a member added to
-// `Plan` later cannot fall through to a made-up price.
+// Done when: `seatPriceCents` prices every `Plan`, with 4900 for
+// `enterprise`, and a member added to `Plan` later cannot fall through to a
+// made-up price.
 export type Plan = "free" | "starter" | "team" | "enterprise";
 
 export function seatPriceCents(plan: Plan): number {
