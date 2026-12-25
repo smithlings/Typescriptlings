@@ -18,5 +18,5 @@ next change is to the request itself, say an optional coupon code in the
 body: one function changes, where {b} would touch the parser, the Line
 type and quote.
 
-Neither is wrong. Ask how many places need the rules: one caller makes a
-separate core an extra hop, two make it the thing that keeps them equal.
+Ask how many places need the rules: one caller makes a separate core an
+extra hop, two make it the thing that keeps them equal.

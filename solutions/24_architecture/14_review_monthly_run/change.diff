@@ -1,0 +1,148 @@
+=== db.ts
+   1  import { DatabaseSync } from "node:sqlite";
+   2  import type { Child, Invoice } from "./invoices.ts";
+   3
+   4  /** The database of the nursery. Without a setting, as in the tests, it is an empty one in memory. */
+   5  export const db = new DatabaseSync(process.env.NURSERY_DB ?? ":memory:");
+   6
+   7  export interface Store {
+   8  	children(month: string): Child[];
+   9  	save(invoice: Invoice): void;
+  10  }
+  11 +
+  12 +db.exec("CREATE TABLE IF NOT EXISTS numbers (last INTEGER NOT NULL) STRICT");
+  13 +db.exec("INSERT INTO numbers (last) SELECT 0 WHERE NOT EXISTS (SELECT * FROM numbers)");
+  14 +
+  15 +/** The next number for an invoice. The tax office wants them without a gap. */
+  16 +export function nextNumber(): number {
+  17 +	return Number(db.prepare("UPDATE numbers SET last = last + 1 RETURNING last").get()?.last);
+  18 +}
+
+=== invoices.ts
+   1  /** A child of the nursery, with what one month needs. */
+   2  export interface Child {
+   3  	id: number;
+   4  	email: string;
+   5  	/** The birthday, such as "2023-05-20". */
+   6  	born: string;
+   7  	/** The days that the child was booked for in this month. */
+   8  	days: number;
+   9  }
+  10
+  11  export interface Invoice {
+  12  	childId: number;
+  13  	email: string;
+  14  	/** Such as "2026-05". */
+  15  	month: string;
+  16  	cents: number;
+  17 +	number: number;
+  18  }
+  19
+  20  const DAY_CENTS = 4_200;
+  21 +/** Small children need more hands. */
+  22 +const SMALL_DAY_CENTS = 5_600;
+  23
+  24 +/** Whether the child has not turned three yet. */
+  25 +function isSmall(child: Child): boolean {
+  26 +	const third = Temporal.PlainDate.from(child.born).add({ years: 3 });
+  27 +	return Temporal.PlainDate.compare(Temporal.Now.plainDateISO(), third) < 0;
+  28 +}
+  29 +
+  30  /** What a family pays for one month. The office may ask for any month again, also years later. */
+     -export function invoiceFor(child: Child, month: string): Invoice {
+     -	return { childId: child.id, email: child.email, month, cents: child.days * DAY_CENTS };
+  31 +export function invoiceFor(child: Child, month: string, number: number): Invoice {
+  32 +	const cents = child.days * (isSmall(child) ? SMALL_DAY_CENTS : DAY_CENTS);
+  33 +	return { childId: child.id, email: child.email, month, cents, number };
+  34  }
+
+=== run.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+   3  import type { Child, Invoice } from "./invoices.ts";
+   4  import { monthlyRun } from "./run.ts";
+   5
+   6  const mia: Child = { id: 1, email: "mia@example.com", born: "2021-02-11", days: 20 };
+   7  const ali: Child = { id: 2, email: "ali@example.com", born: "2020-09-30", days: 12 };
+   8 +const baby: Child = { id: 3, email: "zoe@example.com", born: "2025-11-02", days: 10 };
+   9
+  10  function nursery(...children: Child[]) {
+  11  	const saved: Invoice[] = [];
+  12  	const sent: Invoice[] = [];
+  13  	const deps = {
+  14  		store: { children: () => children, save: (invoice: Invoice) => void saved.push(invoice) },
+  15  		send: async (invoice: Invoice) => void sent.push(invoice),
+  16  		log: () => {},
+  17 +		pause: async () => {},
+  18  	};
+  19  	return { saved, sent, deps };
+  20  }
+  21
+  22  test("each family gets its invoice, and it is saved", async () => {
+  23  	const { deps, sent, saved } = nursery(mia, ali);
+  24  	await monthlyRun(deps, "2026-05");
+  25  	assert.deepEqual(sent.map((invoice) => invoice.cents), [84_000, 50_400]);
+  26  	assert.deepEqual(saved, sent);
+  27 +	assert.equal(sent[1]?.number, (sent[0]?.number ?? 0) + 1);
+  28  });
+  29 +
+  30 +test("a small child costs more", async () => {
+  31 +	const { deps, sent } = nursery(baby);
+  32 +	await monthlyRun(deps, "2026-05");
+  33 +	assert.equal(sent[0]?.cents, 56_000);
+  34 +});
+  35 +
+  36 +test("when the mail server is down for a moment, the run starts again", async () => {
+  37 +	const { deps, sent } = nursery(mia, ali);
+  38 +	let down = true;
+  39 +	const send = async (invoice: Invoice): Promise<void> => {
+  40 +		if (down) {
+  41 +			down = false;
+  42 +			throw new Error("connection refused");
+  43 +		}
+  44 +		await deps.send(invoice);
+  45 +	};
+  46 +	await monthlyRun({ ...deps, send }, "2026-05");
+  47 +	assert.deepEqual(sent.map((invoice) => invoice.childId), [1, 2]);
+  48 +});
+
+=== run.ts
+     -import type { Store } from "./db.ts";
+   1 +import { nextNumber, type Store } from "./db.ts";
+   2  import { type Invoice, invoiceFor } from "./invoices.ts";
+   3
+   4  export interface Deps {
+   5  	store: Store;
+   6  	/** Hands one invoice to the mail server. The contract allows one at a time. */
+   7  	send: (invoice: Invoice) => Promise<void>;
+   8  	log: (line: string) => void;
+   9 +	pause: (ms: number) => Promise<void>;
+  10  }
+  11
+     -/** Sends the invoices for a month and saves them. The office starts it on the first of the next month. */
+     -export async function monthlyRun({ store, send, log }: Deps, month: string): Promise<void> {
+     -	for (const child of store.children(month)) {
+     -		const invoice = invoiceFor(child, month);
+  12 +async function sendAll({ store, send, log }: Deps, month: string): Promise<void> {
+  13 +	const invoices = store.children(month).map((child) => invoiceFor(child, month, nextNumber()));
+  14 +	const total = invoices.reduce((sum, invoice) => sum + invoice.cents, 0);
+  15 +	log(`${month}: ${invoices.length} invoices, ${total} cents`);
+  16 +	for (const invoice of invoices) {
+  17  		await send(invoice);
+  18  		store.save(invoice);
+  19  	}
+  20  	log(`${month}: done`);
+  21  }
+  22 +
+  23 +/** Sends the invoices for a month and saves them. The office starts it on the first of the next month. */
+  24 +export async function monthlyRun(deps: Deps, month: string): Promise<void> {
+  25 +	for (let attempt = 1; ; attempt++) {
+  26 +		try {
+  27 +			return await sendAll(deps, month);
+  28 +		} catch (error) {
+  29 +			deps.log(`attempt ${attempt}: ${error}`);
+  30 +			if (attempt === 3) throw error;
+  31 +			await deps.pause(60_000);
+  32 +		}
+  33 +	}
+  34 +}

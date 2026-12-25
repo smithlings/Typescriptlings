@@ -19,6 +19,7 @@ test("the lifetime defaults to 30 minutes", () => {
 
 test("a missing or bad variable stops startup and names the variable", () => {
 	assert.throws(() => loadConfig({}), /APP_URL/);
+	assert.throws(() => loadConfig({ APP_URL: "localhost:3000" }), /APP_URL/);
 	assert.throws(() => loadConfig({ APP_URL: "https://app.example.com", RESET_TTL_MIN: "ten" }), /RESET_TTL_MIN/);
 });
 

@@ -4,9 +4,9 @@
 // exact instant the rule flips. With Date.now() inside the rule, that test
 // has to sleep for two weeks or fake the system clock for the whole process.
 //
-// When the current time is a dependency like any other, production code
-// passes nothing and gets the real clock, and a test passes a function it
-// controls:
+// So hand the clock in from outside, which is called injecting it. Production
+// code passes nothing and gets the real clock, and a test passes a function
+// it controls:
 //
 //	const fixed = () => Date.UTC(2026, 0, 1);
 //

@@ -11,8 +11,9 @@
 // renewsAt is skipped; otherwise charge.
 //
 // Done when: `decide` returns the `Decision` for any `Subscription` at a
-// given time, without I/O, and `renew` loads, decides and acts: a paid charge
-// pushes renewsAt on and clears failures, a failed one counts against it.
+// given time, without I/O (it loads, saves and sends nothing), and `renew`
+// loads, decides and acts: a paid charge pushes renewsAt on and clears
+// failures, a failed one counts against it.
 const MAX_FAILED_CHARGES = 3;
 const PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
 
