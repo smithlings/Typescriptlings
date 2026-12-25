@@ -1,16 +1,20 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## The cast is where it goes wrong
+## Two casts
 
-productsUnder returns the rows with `as unknown as Product[]`. Print one of
-those rows and compare its keys with the Product interface.
+Both functions end in `as`. Print what each one returns for a good row and
+compare the keys and values with the Product interface. The two are wrong in
+different ways.
 
-## The checking code already exists
+## One place that knows a row
 
-The file has a function that checks one row and builds a Product with the
-right field names. Nothing calls it yet.
+Write one function that takes a row and returns a Product. It is the only
+code that knows the column names, and both queries use it. A column that a
+query forgot to select is then undefined, and that does not fit either.
 
-## Map instead of cast
+## Check, then build
 
-Every row from all() should pass through that function before it is
-returned. The cast then has nothing left to do.
+For each column, test the value and throw a TypeError with the column's name
+when it does not fit. Beware of tests such as !price: 0 is a fine price. For
+in_stock, first make sure that it is 0 or 1 and only then turn it into a
+boolean.

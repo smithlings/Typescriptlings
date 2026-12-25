@@ -11,7 +11,7 @@
 // it after the database is put back.
 //
 // Done when: `transfer` moves the amount between two accounts, and on any
-// error (a missing account, an overdraft) changes nothing, leaves no
+// error (a missing account, an overdraft, one the database raises) changes nothing, leaves no
 // transaction open and still throws.
 import type { DatabaseSync } from "node:sqlite";
 
@@ -24,7 +24,7 @@ export function transfer(db: DatabaseSync, from: number, to: number, cents: numb
 		if (credit.changes === 0) throw new Error(`transfer: no account ${to}`);
 		db.exec("COMMIT");
 	} catch (err) {
-		db.exec("ROLLBACK");
+		if (db.isTransaction) db.exec("ROLLBACK");
 		throw err;
 	}
 }

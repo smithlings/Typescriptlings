@@ -1,4 +1,5 @@
-// node:sqlite ships with Node (Release Candidate in Node 26; see the README).
+// node:sqlite ships with Node. If SQL is new to you, read the README of this
+// chapter first: it shows the few statements that you need.
 // A statement is prepared once and run with values, so the SQL text and the
 // data travel separately:
 //

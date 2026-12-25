@@ -31,6 +31,15 @@ test("a transfer to a missing account changes nothing and reports the error", (t
 	assert.equal(db.isTransaction, false, "the transaction was left open");
 });
 
+test("an error in the middle of a transfer changes nothing and reaches the caller", (t) => {
+	const db = open(t);
+	db.exec(`CREATE TRIGGER frozen BEFORE UPDATE ON accounts WHEN NEW.id = 2
+		BEGIN SELECT RAISE(ABORT, 'account 2 is frozen'); END`);
+	assert.throws(() => transfer(db, 1, 2, 2500), /account 2 is frozen/);
+	assert.deepEqual(balances(db), [10000, 500], "account 2 refused the money, but account 1 was still debited");
+	assert.equal(db.isTransaction, false, "the transaction was left open");
+});
+
 test("an overdraft is refused by the database and rolled back", (t) => {
 	const db = open(t);
 	assert.throws(() => transfer(db, 2, 1, 600), /CHECK constraint failed/);

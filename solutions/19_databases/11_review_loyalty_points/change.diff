@@ -1,0 +1,109 @@
+=== points.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { DatabaseSync } from "node:sqlite";
+   3  import { test } from "node:test";
+   4  import { Points, SCHEMA } from "./points.ts";
+   5
+   6  function cafe() {
+   7  	const db = new DatabaseSync(":memory:");
+   8  	db.exec(SCHEMA);
+   9  	return { db, points: new Points(db) };
+  10  }
+  11
+  12  test("sales add up, and one that was taken back does not count", () => {
+  13  	const { db, points } = cafe();
+  14  	const mia = points.join("Mia");
+  15  	points.collect(mia, 12);
+  16  	points.collect(mia, 30);
+  17  	db.exec("UPDATE entries SET status = 'void' WHERE points = 30");
+  18  	assert.equal(points.balance(mia), 12);
+  19  	assert.equal(points.greeting(mia), "You have 12 points.");
+  20  });
+  21 +
+  22 +test("a voucher costs 100 points", () => {
+  23 +	const { points } = cafe();
+  24 +	const mia = points.join("Mia");
+  25 +	points.collect(mia, 120);
+  26 +	points.redeem(mia, "LUNCH-7");
+  27 +	assert.equal(points.balance(mia), 20);
+  28 +	assert.throws(() => points.redeem(mia, "LUNCH-8"), /not enough points/);
+  29 +});
+  30 +
+  31 +test("the office sorts the members", () => {
+  32 +	const { points } = cafe();
+  33 +	for (const name of ["Mia", "Ali", "Zoe"]) points.join(name);
+  34 +	assert.deepEqual(points.members("oldest"), ["Mia", "Ali", "Zoe"]);
+  35 +	assert.deepEqual(points.members("newest"), ["Zoe", "Ali", "Mia"]);
+  36 +});
+
+=== points.ts
+   1  // The loyalty points of a café. Only the program at the till opens this file, and it is
+   2  // one process.
+   3  import type { DatabaseSync } from "node:sqlite";
+   4
+   5  export const SCHEMA = `
+   6  	CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT;
+   7  	CREATE TABLE entries (
+   8  		id INTEGER PRIMARY KEY,
+   9  		member_id INTEGER NOT NULL REFERENCES members (id),
+  10  		points INTEGER NOT NULL,
+  11  		-- "ok", or "void" for a sale that was taken back. The old till, in use until May, left this empty.
+  12  		status TEXT
+  13  	) STRICT;
+  14  	-- The codes stand on a roll of printed cards beside the till. A new roll can repeat a code.
+  15  	CREATE TABLE vouchers (code TEXT PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES members (id)) STRICT;
+  16  `;
+  17
+  18 +const ORDERS = new Map([
+  19 +	["oldest", "id"],
+  20 +	["newest", "id DESC"],
+  21 +]);
+  22 +
+  23  export class Points {
+  24  	readonly #db: DatabaseSync;
+  25
+  26  	constructor(db: DatabaseSync) {
+  27  		this.#db = db;
+  28  	}
+  29
+  30  	join(name: string): number {
+  31  		return Number(this.#db.prepare("INSERT INTO members (name) VALUES (?)").run(name).lastInsertRowid);
+  32  	}
+  33
+  34  	/** One point for each euro. */
+  35  	collect(memberId: number, points: number): void {
+  36  		this.#db.prepare("INSERT INTO entries (member_id, points, status) VALUES (?, ?, 'ok')").run(memberId, points);
+  37  	}
+  38
+  39  	balance(memberId: number): number {
+     -		const rows = this.#db.prepare("SELECT points, status FROM entries WHERE member_id = ?").all(memberId);
+     -		let total = 0;
+     -		for (const row of rows) if (row.status !== "void") total += Number(row.points);
+     -		return total;
+  40 +		const row = this.#db
+  41 +			.prepare("SELECT SUM(points) AS total FROM entries WHERE member_id = ? AND status <> 'void'")
+  42 +			.get(memberId) as { total: number };
+  43 +		return row.total;
+  44  	}
+  45
+  46  	/** The line on the display when a member shows the card. */
+  47  	greeting(memberId: number): string {
+  48  		return `You have ${this.balance(memberId)} points.`;
+  49  	}
+  50 +
+  51 +	/** Gives a voucher for a free lunch and takes 100 points. Throws when nothing was given. */
+  52 +	redeem(memberId: number, code: string): void {
+  53 +		if (this.balance(memberId) < 100) throw new Error("not enough points");
+  54 +		this.#db.prepare("INSERT INTO entries (member_id, points, status) VALUES (?, -100, 'ok')").run(memberId);
+  55 +		this.#db.prepare("INSERT INTO vouchers (code, member_id) VALUES (?, ?)").run(code, memberId);
+  56 +	}
+  57 +
+  58 +	/** The members for the page of the office. `sort` comes from the address of that page. */
+  59 +	members(sort: string): string[] {
+  60 +		const order = ORDERS.get(sort) ?? "id";
+  61 +		return this.#db
+  62 +			.prepare(`SELECT name FROM members ORDER BY ${order}`)
+  63 +			.all()
+  64 +			.map((row) => String(row.name));
+  65 +	}
+  66  }
