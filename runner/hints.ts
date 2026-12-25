@@ -1,6 +1,7 @@
 // `hint <name>` shows one more section of solutions/<name>/HINTS.md each time.
 import { join } from "node:path";
-import { ROOT, readOptional } from "./paths.ts";
+import { label } from "./pack.ts";
+import { inRepo, ROOT, readOptional } from "./paths.ts";
 import { readState, writeState } from "./state.ts";
 import { indent, type Section, sections } from "./text.ts";
 
@@ -21,7 +22,7 @@ export async function hint(name: string): Promise<string> {
 	out.push(
 		n < all.length
 			? "Still stuck? Run the same command for the next hint."
-			: `That was the last hint. The reference answer is in solutions/${name}/.`,
+			: `That was the last hint. The reference answer is in ${inRepo(join(ROOT, "solutions", ...name.split("/")))}/.`,
 	);
 	return out.join("\n");
 }
@@ -31,7 +32,7 @@ export async function hintLine(name: string): Promise<string> {
 	const all = await hintsOf(name);
 	const shown = await shownOf(name);
 	if (all.length === 0 || shown >= all.length) return "";
-	return `Stuck? node runner/main.ts hint ${name} (${shown} of ${all.length} shown)`;
+	return `Stuck? npm run hint -- ${label(name)} (${shown} of ${all.length} shown)`;
 }
 
 /** Problems with a HINTS.md: it needs 2 to 4 sections, each with text. */

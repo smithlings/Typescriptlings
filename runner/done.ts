@@ -2,7 +2,7 @@
 // names what the tests use, and the solution carries the same header.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { isTest, MARKER, readSources, tsFiles } from "./paths.ts";
+import { BRIEF, isTest, MARKER, readOptional, readSources, tsFiles } from "./paths.ts";
 import { lines } from "./text.ts";
 
 /** The names a test file imports from the exercise's own modules ("./x.ts"); "../" paths leave the exercise. */
@@ -42,6 +42,8 @@ export const mentions = (text: string, name: string): boolean =>
 
 /** Problems with the Done when: paragraphs of an exercise directory. */
 export async function doneProblems(dir: string): Promise<string[]> {
+	const brief = await readOptional(join(dir, BRIEF));
+	if (brief !== undefined) return brief.includes("Done when:") ? [] : [`${BRIEF} has no "Done when:" line`];
 	const sources = await readSources(dir);
 	// Where the learner writes the test (14_testing), the header sits in the
 	// test file that carries the marker, so read those too.
@@ -74,6 +76,11 @@ export function header(source: string): string {
 /** Problems with the headers of the exercise's marked files against the solution's. */
 export async function headerProblems(exercise: string, solution: string): Promise<string[]> {
 	const problems: string[] = [];
+	// The brief takes the place of a header.
+	const brief = await readOptional(join(exercise, BRIEF));
+	if (brief !== undefined && brief !== (await readOptional(join(solution, BRIEF)))) {
+		problems.push(`${BRIEF}: the solution's brief differs from the exercise's`);
+	}
 	const theirs = await readSources(solution);
 	for (const [f, text] of await readSources(exercise)) {
 		if (!text.includes(MARKER)) continue;
