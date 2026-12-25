@@ -13,5 +13,5 @@ the value itself does, and destructuring gives each part a name to check.
 ## Name every way a line is wrong
 
 Return undefined when the method or the path is missing, when there is a
-third part, or when the path does not start with "/". After those checks
+third part, or when the path does not start with "/" (`path.startsWith("/")`). After those checks
 both names are plain strings.

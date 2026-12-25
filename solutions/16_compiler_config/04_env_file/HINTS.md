@@ -13,4 +13,5 @@ range after converting, and treat a missing PORT as 3000 before you do.
 ## DATABASE_URL
 
 A missing value and a value that is not a URL both need an error that
-names DATABASE_URL. URL.canParse tells you which strings new URL accepts.
+names DATABASE_URL. URL.canParse tells you which strings new URL accepts. Do not pass the error of
+new URL on as the cause: it keeps the whole text, password included, in its field `input`.

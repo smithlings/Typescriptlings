@@ -6,16 +6,16 @@ your first answers, so you can compare them with what the tests show.
 
 ## For the line "", what array does line.trim().split(/\s+/) return?
 
-[""], an array holding one empty string, not an empty array. split always
-returns at least one element, so a check for "no parts" never fires, and
-"" comes out as a method of "" with a path of undefined.
+It returns [""], an array with one empty string. When split finds no
+separator, it returns the whole text as one part, and here the whole text is
+empty. So parts.length is 1 and never 0, and a check for "no parts" does not
+find an empty line.
 
 ## Suppose you add `if (parts.length !== 2) return undefined;` before the return. What type does the compiler give parts[1] after it?
 
-Still string | undefined. A length check does not narrow the type of an
-element of a string[]; the compiler only tracks length for tuples. Check
-the elements themselves (destructure them and compare with undefined), and
-the compiler follows that.
+It is still string | undefined. TypeScript knows the length of a tuple, but
+it does not connect the length of a string[] with its elements. Take the
+elements out and compare them with undefined, and the compiler follows.
 
 ## Ready? Write yes below once your answers are final.
 
