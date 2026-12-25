@@ -7,10 +7,11 @@ string, in a shape no reader writes.
 
 ## Intl has a number formatter with a currency style
 
-The same Intl family as the examples in the header formats numbers. Its
-options include a style for currencies and the currency's code.
+`Intl.NumberFormat` is built like the examples in the header. Its options
+include a `style` for currencies and the code of the `currency`.
 
-## Format the amount, not the cents
+## Whole units, not the smallest ones
 
-Build the formatter from the locale and the currency, and give it the
-amount in whole units, the cents divided by 100.
+`format` wants whole dollars, or whole yen. How many decimals does each of the
+two have? The formatter knows it: look for `maximumFractionDigits` in what its
+`resolvedOptions()` gives back.

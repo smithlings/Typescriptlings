@@ -6,13 +6,13 @@ your first answers, so you can compare them with what the tests show.
 
 ## Which idea from an earlier chapter do you think this is?
 
-A timeout built from Promise.race leaves its timer running after the work
-wins, so the timer must be cleared once the race is decided.
+A timeout with Promise.race whose timer is never cleared.
 
 ## Where in the code?
 
-The setTimeout inside timedOut. Its id is never kept, so nothing can clear
-it, and it fires (and warns) after every read, fast or slow.
+The setTimeout inside timedOut. Nobody keeps its id, so nobody can clear it.
+It fires after `ms` also when the file was read long before, and writes its
+warning.
 
 ## Ready? Write yes below once your answers are final.
 

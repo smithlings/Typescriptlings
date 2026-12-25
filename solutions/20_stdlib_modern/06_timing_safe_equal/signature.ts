@@ -11,12 +11,13 @@
 //
 // Done when: `verifySignature` accepts the hex HMAC-SHA256 of the body and
 // returns false, without throwing, for any other signature: another body's,
-// a short one, an empty one, or one that is not hex.
+// a short one, an empty one, one that is not hex, or the right one with
+// anything after it. The comparison takes constant time.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Checks a webhook's signature: the hex HMAC-SHA256 of the raw body. */
 export function verifySignature(body: string, signatureHex: string, secret: string): boolean {
 	const expected = createHmac("sha256", secret).update(body).digest();
-	const given = Buffer.from(signatureHex, "hex");
-	return given.length === expected.length && timingSafeEqual(given, expected);
+	// Buffer.from stops at the first character that is not hex, so check the text first.
+	return /^[0-9a-f]{64}$/i.test(signatureHex) && timingSafeEqual(Buffer.from(signatureHex, "hex"), expected);
 }

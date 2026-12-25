@@ -8,14 +8,18 @@
 //
 //	new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(date);
 //	new Intl.ListFormat("en", { type: "conjunction" }).format(names);
+//	new Intl.DateTimeFormat("fr-FR").resolvedOptions(); // all it has settled on
 //
 // Intl also formats numbers, currencies and relative times ("yesterday").
 // Building a formatter is slow; in a hot loop, make one and reuse it.
 //
-// Done when: `formatPrice` writes a price held in cents (01_basics/05) the
-// way a reader in the given locale expects it, for US, German and Indian
-// readers.
-/** Formats a price held in cents (01_basics/05) for a reader in locale. */
-export function formatPrice(cents: number, currency: string, locale: string): string {
-	return `${currency} ${(cents / 100).toFixed(2)}`;
+// Prices are whole numbers of the smallest unit of their currency, as in
+// 01_basics/04: cents for dollars and euros, paise for rupees. The shop is about
+// to sell in Japan and Kuwait too.
+//
+// Done when: `formatPrice` writes such a price the way a reader in the given
+// locale expects it, in any currency that `Intl` knows.
+/** Formats a price held in the smallest unit of its currency for a reader in locale. */
+export function formatPrice(amount: number, currency: string, locale: string): string {
+	return `${currency} ${(amount / 100).toFixed(2)}`;
 }

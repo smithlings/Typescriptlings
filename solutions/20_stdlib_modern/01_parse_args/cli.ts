@@ -1,5 +1,5 @@
 // A hand-written argument loop always misses a form: --port=8080 next to
-// --port 8080, -p for --port, or a typo like --prot that it quietly treats
+// --port 8080, -p for --port, or a typo like --prot that it treats
 // as a file name. Node ships a parser, util.parseArgs, that knows all the
 // forms, fills in defaults, and with strict: true throws on a flag it does
 // not know, so a typo fails loudly. For a small CLI you do not need commander

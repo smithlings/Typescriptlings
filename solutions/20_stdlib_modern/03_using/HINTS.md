@@ -1,17 +1,26 @@
 Hints for this exercise, from far to near. Take one at a time.
 
-## Who deletes the folder?
+## Walk through the failures
 
-TempDir knows how to delete itself, in its async dispose method. Nothing in
-exportOrders ever asks it to.
+For each of the three awaits before the finally block, ask what is open at
+that moment and who releases it if the line throws. Then compare the order in
+the finally block with the first test.
 
-## A declaration can promise the cleanup
+## try and finally lose an error
 
-A value declared with `using` is disposed when its block ends, by return or
-by throw. A value whose cleanup is async needs the async form of the
-declaration.
+If the block throws and the finally block throws too, the second error
+replaces the first. `using` keeps both. So the cleanup has to go through
+disposal, not through a finally block of your own.
 
-## Change one keyword
+## The lock is easy
 
-The fix is in the line that creates scratch: declare it so it is disposed
-asynchronously at the end of the function. Nothing else changes.
+It has [Symbol.asyncDispose], so declare it with `await using`. It is then
+released from the next line on, whatever happens. Begin its name with `_`:
+that tells the compiler that nobody is meant to read it.
+
+## A session that only has close()
+
+Give `await using` something that has the method it looks for: a small object
+whose [Symbol.asyncDispose] calls session.close() (the key keeps its square
+brackets inside the braces of the object), or an
+AsyncDisposableStack with adopt or defer. Create it right after connecting.
