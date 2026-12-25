@@ -45,6 +45,18 @@ test("a cookie someone wrote by hand is not a session", async () => {
 	}
 });
 
+test("one session cookie does not help to guess another", async () => {
+	const app = createApp(users, secret);
+	const first = sessionCookie(await login(app, "ada")).slice("session=".length);
+	const second = sessionCookie(await login(app, "linus")).slice("session=".length);
+	assert.ok(first.length >= 20, `the cookie value "${first}" is short enough to guess; want at least 20 characters`);
+	const different = [...second].filter((char, i) => char !== first[i]).length;
+	assert.ok(
+		different >= 10,
+		`two sessions got "${first}" and "${second}", which differ in ${different} characters; whoever has one can guess the other`,
+	);
+});
+
 test("an edited session cookie is refused", async () => {
 	const app = createApp(users, secret);
 	const cookie = sessionCookie(await login(app, "ada"));

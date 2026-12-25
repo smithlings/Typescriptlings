@@ -2,8 +2,8 @@
 // that posts to yours, and the browser sends your user's cookies with it.
 // Browsers say where a request came from in Sec-Fetch-Site:
 //
-//	same-origin  the same scheme, host and port as the target
-//	same-site    another host under the same registrable domain
+//	same-origin  the same scheme (such as https), host and port as the target
+//	same-site    another host under the same registered name, here example.com
 //	             (blog.example.com posting to app.example.com)
 //	cross-site   anywhere else
 //	none         the user typed the URL or used a bookmark

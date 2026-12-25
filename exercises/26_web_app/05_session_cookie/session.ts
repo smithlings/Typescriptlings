@@ -1,8 +1,9 @@
 // I AM NOT DONE
 
 // A cookie is user input. The browser sends back whatever is stored in it,
-// and anyone can store anything there with the dev tools or curl. A cookie
-// that says who the user is ("user=ada") lets anyone be anyone.
+// and anyone can store anything there with the browser's developer tools, or
+// send any cookie with curl, a program that makes requests from a terminal. A
+// cookie that says who the user is ("user=ada") lets anyone be anyone.
 //
 // A session cookie holds only a long random ID. The server keeps the map
 // from ID to user, so it can also end a session on logout. Signing the

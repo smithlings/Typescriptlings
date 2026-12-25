@@ -6,15 +6,17 @@ your first answers, so you can compare them with what the tests show.
 
 ## What does a browser show at the top of the home page, where the nav should be?
 
-The nav's own tags as text: `<nav><a href="/">Home</a> ...` printed on the
-page. nav returns a plain string, and html`...` escapes plain strings, so
-every "<" became "&lt;".
+It shows the tags of the nav as text: `<nav><a href="/">Home</a> ...`. nav
+returns an ordinary string, and html`...` escapes every ordinary string.
+Each "<" is sent as "&lt;", which the browser shows as a "<" and does not
+read as a tag.
 
 ## The quick way to make the nav appear is to wrap nav(user) in raw() inside layout. What would that break?
 
-The user name. nav puts it into a plain template string unescaped, and raw()
-passes the whole thing through, so a name like `<img onerror=...>` runs as
-script on every page.
+It would break the protection of the user name. nav puts the name into its
+string without escaping it, and raw() says that the whole string is safe
+HTML. A name such as `<img src=x onerror=...>` would then run as a script on
+every page.
 
 ## Ready? Write yes below once your answers are final.
 
