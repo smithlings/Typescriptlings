@@ -1,7 +1,16 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
-		"includes": ["**", "!**/node_modules"]
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!.typescriptlings",
+			"!**/testdata/proof",
+			"!**/testdata/before",
+			"!**/testdata/after",
+			"!solutions/**/wrong",
+			"!extras/*/solutions/**/wrong"
+		]
 	},
 	"formatter": {
 		"indentStyle": "tab",
@@ -22,7 +31,7 @@
 	},
 	"overrides": [
 		{
-			"includes": ["exercises/**"],
+			"includes": ["exercises/**", "extras/*/exercises/**"],
 			"linter": {
 				"enabled": false
 			}
