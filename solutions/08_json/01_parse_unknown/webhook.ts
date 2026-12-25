@@ -6,6 +6,7 @@
 //
 //	const port = JSON.parse('"8080"'); // any: port.toFixed(0) compiles, then throws
 //
+// `typeof` says "object" for a list too; `Array.isArray(x)` tells them apart.
 // Chapters 21 and 22 do the same with arktype and zod, which is what you
 // would use in an app.
 //

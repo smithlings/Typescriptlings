@@ -6,15 +6,17 @@ your first answers, so you can compare them with what the tests show.
 
 ## fromJSON returns a Booking, whose startsAt is typed Date. At runtime, what is `typeof back.startsAt` after a round trip?
 
-"string". JSON.stringify wrote the Date as an ISO string and JSON.parse
-left it a string. `as Booking` only tells the compiler what to believe; it
-checks and converts nothing at runtime.
+It is "string". JSON has no date type: JSON.stringify writes the Date as ISO
+text, and JSON.parse has no reason to turn that text into anything else. `as
+Booking` only tells the compiler what to believe. It checks and converts
+nothing when the code runs.
 
 ## What does fromJSON do with a startsAt of "next tuesday"?
 
-Returns it without complaint, as a string. Nothing looks at the value, and
-even new Date("next tuesday") would not throw: it gives an Invalid Date
-whose getTime() is NaN.
+It returns a booking with that text in startsAt, without an error, because
+nothing looks at the value. `new Date("next tuesday")` alone would not help,
+because it does not throw either. It gives an Invalid Date, whose getTime()
+is NaN, and your code has to check for that.
 
 ## Ready? Write yes below once your answers are final.
 

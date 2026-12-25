@@ -6,8 +6,10 @@ your first answers, so you can compare them with what the tests show.
 
 ## When the user cleared the nickname, what string does patchBody return?
 
-"{}". The field is set to undefined, and JSON.stringify leaves out object
-fields whose value is undefined, so the server sees no change at all.
+It returns "{}". The field is set to undefined, and JSON.stringify leaves
+out every field whose value is undefined. The server gets a body that
+mentions no nickname, so it changes nothing. null is different: it is
+written into the text.
 
 ## Ready? Write yes below once your answers are final.
 
