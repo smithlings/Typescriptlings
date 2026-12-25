@@ -1,6 +1,6 @@
 // A request often has two reasons to stop: the caller gave up (their own
 // signal), or it took too long (the timeout). fetch takes one signal.
-// Passing only the timeout drops the caller's cancel on the floor; passing
+// Passing only the timeout ignores the caller's cancel; passing
 // only the caller's signal lets a hung server hold the request forever.
 //
 //	const timeout = AbortSignal.timeout(5_000); // aborts itself after 5s

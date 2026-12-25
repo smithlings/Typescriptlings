@@ -9,7 +9,8 @@ The peak in the failure message is the number of items.
 
 Start limit workers instead of one task per item. Each worker loops:
 take the next unclaimed index, do that item, come back for another,
-until no items are left.
+until no items are left. `Array.from({ length: 3 }, worker)` calls worker three
+times and gives a list of the three promises.
 
 ## Keep the order
 

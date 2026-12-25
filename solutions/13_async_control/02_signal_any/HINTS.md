@@ -13,4 +13,4 @@ either of the two does, and carries that one's reason.
 ## AbortSignal can combine signals
 
 AbortSignal has a static method, next to timeout, that takes a list of
-signals and returns one that follows all of them. Pass that to fetch.
+signals and returns one that follows all of them: `AbortSignal.any([a, b])`. Pass that to fetch.
