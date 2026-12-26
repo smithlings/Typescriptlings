@@ -216,16 +216,16 @@ tests pass. Take the line out again at the end.
 
 You install only the first two of these yourself:
 
-| What                                                                | What for                                                  | Who needs it                                   |
-| ------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| git                                                                 | gets the course and its updates                           | everybody                                      |
-| Node, with npm                                                      | runs the code and the tests, brings a database (SQLite)   | everybody                                      |
-| TypeScript                                                          | checks the types                                          | everybody, from `npm install`                  |
-| arktype, zod, Hono, TypeBox, fast-check, GraphQL, Connect, Protobuf | libraries that single chapters teach                      | you, from chapter 18 on, from `npm install`    |
-| Biome                                                               | formats code and finds bad habits (a linter)              | one exercise, 29_tooling/03, and authors       |
-| lefthook                                                            | runs checks when an author makes a commit                 | authors. It does nothing until they turn it on |
-| Bun, a browser                                                      | two other places where TypeScript runs                    | nobody. One guide tells you about them         |
-| Postgres                                                            | the database of an [extra pack](../README.md#extra-packs) | nobody. The pack is off until you set it up    |
+| What                                                                | What for                                                | Who needs it                                   |
+| ------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| git                                                                 | gets the course and its updates                         | everybody                                      |
+| Node, with npm                                                      | runs the code and the tests, brings a database (SQLite) | everybody                                      |
+| TypeScript                                                          | checks the types                                        | everybody, from `npm install`                  |
+| arktype, zod, Hono, TypeBox, fast-check, GraphQL, Connect, Protobuf | libraries that single chapters teach                    | you, from chapter 18 on, from `npm install`    |
+| Biome                                                               | formats code and finds bad habits (a linter)            | one exercise, 29_tooling/03, and authors       |
+| lefthook                                                            | runs checks when an author makes a commit               | authors. It does nothing until they turn it on |
+| Bun, a browser                                                      | two other places where TypeScript runs                  | nobody. One guide tells you about them         |
+| Postgres                                                            | the database of an [extra pack](extras.md)              | nobody. The pack is off until you set it up    |
 
 ## 5. Stop, and go on another day
 
@@ -247,7 +247,7 @@ npm run run -- 10_errors/01
 The two dashes belong there. They tell npm that the rest is for the course. `run` checks once. Run it again
 after each change. `watch` still begins at the first exercise that is not done.
 
-A later exercise uses what the chapters before it have taught. The table in the [README](../README.md#chapters)
+A later exercise uses what the chapters before it have taught. The table in [Chapters](chapters.md)
 says what each one is about.
 
 ## 7. Get updates
@@ -382,7 +382,7 @@ console.log(`I have ${plants.length} plants.`);
 
 `npx tsc -p own` then checks the folder. It prints nothing when all is well.
 
-For a program outside this folder, see [After the course](../README.md#after-the-course) in the README.
+For a program outside this folder, see [After the course](about.md#after-the-course).
 
 ## 12. Take it off your computer
 

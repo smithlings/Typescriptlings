@@ -4,6 +4,19 @@ A pack is a part of the course beside the core. Most need something installed. I
 sets it up. The Go and the TypeScript course have the same commands, words and behaviour. Where
 this page says `typescriptlings`, the other course has its own name and command.
 
+## The packs
+
+- `postgres`: five exercises for after chapter 19. A move from SQLite, a failed statement in a
+  transaction, isolation, changing a busy table, and reading a query plan. It starts a server of its own
+  and leaves other databases alone. Tested only with the Postgres 17 programs on Linux.
+- `tracing`: three exercises for after chapter 18, with OpenTelemetry. Spans that always end, one trace
+  across two services, and what never belongs in a span. It installs a few npm packages and starts nothing.
+- `deploy`: three exercises for after chapter 33. Settings and secrets from outside, the difference between
+  alive and ready, and a worker that gives its work back when it is stopped. It installs nothing.
+
+`npm run setup -- postgres` shows each step with its command and asks before it does anything.
+`npm run setup -- postgres --remove` undoes it.
+
 ## Layout
 
 ```

@@ -476,7 +476,7 @@ key explains its own case and never states the rule that solves another one.
 
 ## A chapter
 
-- The row for a chapter in the root README understates it: say what the exercises
+- The row for a chapter in `guides/chapters.md` understates it: say what the exercises
   touch, in one line, and nothing that a learner could not confirm afterwards.
 - Exercises go from easy to hard. The first one is nearly solved.
 - At least one exercise on a mistake people often make, such as `||` eating

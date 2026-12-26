@@ -20,7 +20,7 @@ chapter is rebuilt (a rotation). When only TypeScript moves by a minor
 release (7.0 to 7.1, with Node unchanged), there is no rotation: the
 features that release makes "new" are added to the chapter as extra
 exercises before its mixed exercise, the mixed exercise is renumbered, and
-the README title and table are updated. That is how 7.1 added
+the chapter README title and table are updated. That is how 7.1 added
 `Iterator.concat` and `JSON.rawJSON` to the Node 26 chapter. A minor
 brings too little to fill a chapter, and rotating would move exercises
 out after only a few months. The directory keeps its name either way.
