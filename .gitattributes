@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Bytes that must reach the checkout unchanged on every platform.
+*.bundle binary
+*.db binary
+*.sqlite binary
+*.png binary
+# Fixtures that test CRLF handling keep their CRLF endings.
+**/corpus/crlf_* -text

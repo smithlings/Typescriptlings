@@ -1,0 +1,140 @@
+=== board.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+   3  import { Board, createApp } from "./board.ts";
+   4
+   5  const site = "https://choir.example";
+   6
+   7  /** The app with Ada signed in. */
+   8  function choir() {
+   9  	const board = new Board();
+     -	const app = createApp({ board, nameOf: () => "Ada" });
+  10 +	const mails: string[] = [];
+  11 +	const mailAll = async (subject: string): Promise<void> => {
+  12 +		mails.push(subject);
+  13 +	};
+  14 +	const app = createApp({ board, nameOf: () => "Ada", mailAll });
+  15  	const write = async (text: string): Promise<Response> =>
+  16  		app.request(`${site}/board`, { method: "POST", headers: { origin: site }, body: new URLSearchParams({ text }) });
+  17  	const read = async (): Promise<string> => (await app.request(`${site}/board`)).text();
+     -	return { write, read };
+  18 +	return { mails, write, read };
+  19  }
+  20
+  21  test("a script in a notice is shown as text", async () => {
+  22  	const { write, read } = choir();
+  23  	await write("<script>alert(1)</script>");
+  24  	assert.match(await read(), /&lt;script&gt;/);
+  25  });
+  26
+  27  test("an empty notice is refused", async () => {
+  28  	assert.equal((await choir().write("  ")).status, 422);
+  29  });
+  30 +
+  31 +test("the newest notice is at the top", async () => {
+  32 +	const { write, read } = choir();
+  33 +	await write("first");
+  34 +	await write("second");
+  35 +	assert.match(await read(), /second.*first/s);
+  36 +});
+  37 +
+  38 +test("a web address becomes a link", async () => {
+  39 +	const { write, read } = choir();
+  40 +	await write("Notes: https://example.org/a?b=1&c=2");
+  41 +	assert.match(await read(), /<a href="https:\/\/example\.org\/a\?b=1&amp;c=2">/);
+  42 +});
+  43 +
+  44 +test("a new notice is mailed, and the browser goes back to the board", async () => {
+  45 +	const { mails, write } = choir();
+  46 +	const response = await write("No rehearsal on Monday");
+  47 +	assert.equal(response.status, 303);
+  48 +	assert.deepEqual(mails, ["Ada wrote on the board"]);
+  49 +});
+  50 +
+  51 +test("a notice that is too long comes back in the form", async () => {
+  52 +	const response = await choir().write("la ".repeat(1000));
+  53 +	assert.equal(response.status, 422);
+  54 +	assert.match(await response.text(), /la la la/);
+  55 +});
+
+=== board.ts
+   1  // The notice board of a choir. Members read it and write on it.
+   2  import { Hono } from "hono";
+   3  import { csrf } from "hono/csrf";
+   4  import { html } from "hono/html";
+   5
+   6  type Html = ReturnType<typeof html>;
+   7
+   8  export interface Notice {
+   9  	author: string;
+  10  	text: string;
+  11  }
+  12
+  13  /** Kept in memory, because every term starts with an empty board. */
+  14  export class Board {
+  15  	readonly #notices: Notice[] = [];
+  16
+  17  	add(notice: Notice): void {
+  18  		this.#notices.push(notice);
+  19  	}
+  20
+  21  	/** Every notice, the oldest first. */
+  22  	all(): Notice[] {
+  23  		return this.#notices;
+  24  	}
+  25  }
+  26
+  27  export interface Deps {
+  28  	board: Board;
+  29  	/** The name of the member who is signed in. */
+  30  	nameOf(request: Request): string | undefined;
+  31 +	/** Sends a mail to every member. */
+  32 +	mailAll(subject: string, text: string): Promise<void>;
+  33  }
+  34
+     -function page(notices: readonly Notice[], error = ""): Html {
+  35 +/** Keeps the page readable. Nobody counts exactly. */
+  36 +const MAX_LENGTH = 2000;
+  37 +
+  38 +/** The text with its web addresses as links. */
+  39 +function withLinks(text: string): (string | Html)[] {
+  40 +	return text.split(/(\s+)/).map((word) => {
+  41 +		if (!URL.canParse(word)) return word;
+  42 +		return html`<a href="${word}">${word}</a>`;
+  43 +	});
+  44 +}
+  45 +
+  46 +function page(notices: readonly Notice[], error = "", text = ""): Html {
+  47  	return html`<h1>Notices</h1>
+     -<ul>${notices.map((n) => html`<li><b>${n.author}</b> ${n.text}</li>`)}</ul>
+  48 +<ul>${notices.map((n) => html`<li><b>${n.author}</b> ${withLinks(n.text)}</li>`)}</ul>
+  49  <p>${error}</p>
+     -<form method="post" action="/board"><textarea name="text"></textarea><button>Pin it up</button></form>`;
+  50 +<form method="post" action="/board"><textarea name="text">${text}</textarea><button>Pin it up</button></form>`;
+  51  }
+  52
+     -export function createApp({ board, nameOf }: Deps): Hono {
+  53 +export function createApp({ board, nameOf, mailAll }: Deps): Hono {
+  54  	const app = new Hono();
+  55 +	const show = (error?: string, text?: string): Html => page(board.all().reverse(), error, text);
+  56  	app.use(csrf());
+  57
+     -	app.get("/board", (c) => c.html(page(board.all())));
+  58 +	app.get("/board", (c) => c.html(show()));
+  59
+  60  	app.post("/board", async (c) => {
+  61  		const author = nameOf(c.req.raw);
+  62  		if (author === undefined) return c.text("Sign in first.", 401);
+  63
+  64  		const text = String((await c.req.parseBody()).text ?? "").trim();
+     -		if (text === "") return c.html(page(board.all(), "Write something first."), 422);
+  65 +		if (text === "") return c.html(show("Write something first."), 422);
+  66 +		if (text.length > MAX_LENGTH) return c.html(show("That is too long for the board.", text), 422);
+  67
+  68  		board.add({ author, text });
+     -		return c.html(page(board.all()));
+  69 +		void mailAll(`${author} wrote on the board`, text);
+  70 +		return c.redirect("/board", 303);
+  71  	});
+  72  	return app;
+  73  }

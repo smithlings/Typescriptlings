@@ -1,0 +1,40 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!.typescriptlings",
+			"!**/testdata/proof",
+			"!**/testdata/before",
+			"!**/testdata/after",
+			"!solutions/**/wrong",
+			"!extras/*/solutions/**/wrong"
+		]
+	},
+	"formatter": {
+		"indentStyle": "tab",
+		"lineWidth": 140
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"linter": {
+		"rules": {
+			"preset": "recommended",
+			"style": {
+				"noNonNullAssertion": "off"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["exercises/**", "extras/*/exercises/**"],
+			"linter": {
+				"enabled": false
+			}
+		}
+	]
+}

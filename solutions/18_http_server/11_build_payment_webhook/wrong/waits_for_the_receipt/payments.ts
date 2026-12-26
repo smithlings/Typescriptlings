@@ -1,0 +1,73 @@
+// Wrong: the provider gives up after five seconds and sends everything again
+// Caught by: the answer does not wait for the receipt
+import { Hono } from "hono";
+import { isSignatureOf } from "./signature.ts";
+
+export interface Payment {
+	student: string;
+	course: string;
+	amountCents: number;
+}
+
+export interface Deps {
+	/** The key for the signatures. */
+	secret: string;
+	/** The time in milliseconds, as Date.now gives it. */
+	now: () => number;
+	/** Gives the student the place in the course. Quick, and safe to call again when it rejected. */
+	enrol: (payment: Payment) => Promise<void>;
+	/** Sends a mail to the student. */
+	sendReceipt: (payment: Payment) => Promise<void>;
+	log: (err: unknown) => void;
+}
+
+const FIVE_MINUTES = 5 * 60 * 1000;
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+function parseJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
+function parsePayment(data: unknown): Payment | undefined {
+	if (!isObject(data)) return undefined;
+	const { student, course, amount } = data;
+	if (typeof student !== "string" || typeof course !== "string" || typeof amount !== "number") return undefined;
+	return { student, course, amountCents: Math.round(amount * 100) };
+}
+
+export function paymentsApp({ secret, now, enrol, sendReceipt, log }: Deps): Hono {
+	const app = new Hono();
+	const seen = new Set<string>();
+
+	app.post("/webhooks/payments", async (c) => {
+		const time = c.req.header("x-pay-time") ?? "";
+		const signature = c.req.header("x-pay-signature") ?? "";
+		// The text as it came: parsed and written again, 120.0 would be 120, and the signature wrong.
+		const body = await c.req.text();
+		if (!isSignatureOf(`${time}.${body}`, signature, secret)) return c.json({ error: "wrong signature" }, 401);
+		if (!(Math.abs(now() - Number(time) * 1000) <= FIVE_MINUTES)) return c.json({ error: "wrong time" }, 401);
+
+		const event = parseJson(body);
+		if (!isObject(event) || typeof event.id !== "string" || typeof event.type !== "string") return c.json({ error: "no event" }, 400);
+		if (event.type !== "payment.succeeded") return c.body(null, 204);
+		const payment = parsePayment(event.data);
+		if (payment === undefined) return c.json({ error: "no payment data" }, 400);
+
+		if (seen.has(event.id)) return c.body(null, 204);
+		await enrol(payment);
+		seen.add(event.id);
+		await sendReceipt(payment).catch(log);
+		return c.body(null, 204);
+	});
+
+	app.onError((err, c) => {
+		log(err);
+		return c.json({ error: "please send it again" }, 500);
+	});
+	return app;
+}

@@ -1,0 +1,17 @@
+// The contract of the workshop's price service.
+syntax = "proto3";
+
+package workshop.v1;
+
+service PartService {
+  // NOT_FOUND when there is no part with this number.
+  rpc GetPrice(GetPriceRequest) returns (GetPriceResponse);
+}
+
+message GetPriceRequest {
+  string part_number = 1;
+}
+
+message GetPriceResponse {
+  int32 cents = 1;
+}

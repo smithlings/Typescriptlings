@@ -1,0 +1,8 @@
+{
+	"name": "@acme/invoices",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./index.ts"
+	}
+}

@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      # One platform failing should not cancel the others: Windows results
+      # are the ones we know least about.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: install
+        run: npm ci
+      - name: lint
+        run: npx biome ci
+      - name: typecheck the runner
+        run: npm run typecheck
+      - name: runner unit tests
+        run: node --test "runner/*.test.ts"
+      # Every verify step runs even when an earlier verify step failed, so one
+      # run shows every problem, but only once checkout and install worked:
+      # without them every step fails with MODULE_NOT_FOUND and hides the cause.
+      - name: solutions pass
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify solutions
+      - name: exercises fail as shipped
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify shipped
+      - name: every exercise has 2 to 4 hints
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify hints
+      - name: Done when names what the tests import
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify done
+      - name: solution headers match the exercises
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify headers
+      - name: both designs of every judging exercise pass
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify compare
+      - name: triage, review and first-move exercises are proven
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify judgement
+      - name: every exercise named in a text exists
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify paths
+      - name: every stage says what it wants and has a reference
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify stages
+      - name: the tests reject known wrong solutions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify wrong
+      - name: the tests accept every stored sound design
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node runner/main.ts verify sound
+      - name: typecheck the extra pack postgres
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm ci --prefix extras/postgres --ignore-scripts
+          npx tsc -p extras/postgres
+      # These modes only read files. The tests of the pack need its server, and
+      # setup asks questions, so they run on a computer with a person.
+      - name: the texts of the extra pack postgres
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          for mode in done hints headers paths; do
+            node runner/main.ts verify "$mode" postgres
+          done
+      # These two packs need no service, so all of them is checked here.
+      - name: the extra packs tracing and deploy
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          npm ci --prefix extras/tracing --ignore-scripts
+          for pack in tracing deploy; do
+            npx tsc -p "extras/$pack"
+            for mode in solutions shipped wrong sound done hints headers paths; do
+              node runner/main.ts verify "$mode" "$pack"
+            done
+          done

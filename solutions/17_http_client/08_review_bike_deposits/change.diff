@@ -1,0 +1,122 @@
+=== deposits.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+   3  import { Deposits } from "./deposits.ts";
+   4
+   5  const { signal } = new AbortController();
+   6  const deposit = { id: "d1", bookingId: 7, cents: 15000 };
+   7
+   8  /** A payment service that gives these answers, one per request. */
+   9  function service(...answers: Response[]) {
+  10  	const requests: string[] = [];
+  11  	const fetcher: typeof fetch = async (input, init) => {
+  12  		requests.push(`${init?.method ?? "GET"} ${new URL(String(input)).pathname}`);
+  13  		return answers.shift() ?? new Response(null, { status: 500 });
+  14  	};
+  15  	return { requests, deposits: new Deposits("https://pay.example", fetcher) };
+  16  }
+  17
+  18  test("hold sends the booking and returns the deposit", async () => {
+  19  	const { requests, deposits } = service(Response.json(deposit, { status: 201 }));
+  20  	assert.deepEqual(await deposits.hold(7, 15000, signal), deposit);
+  21  	assert.deepEqual(requests, ["POST /deposits"]);
+  22  });
+  23
+  24  test("find gives undefined for a booking without a deposit", async () => {
+  25  	const { deposits } = service(new Response(null, { status: 404 }));
+  26  	assert.equal(await deposits.find(7, signal), undefined);
+  27  });
+  28 +
+  29 +test("a request is sent again after a 503", async () => {
+  30 +	const { requests, deposits } = service(new Response(null, { status: 503 }), Response.json(deposit));
+  31 +	assert.deepEqual(await deposits.find(7, signal), deposit);
+  32 +	assert.equal(requests.length, 2);
+  33 +});
+  34 +
+  35 +test("a 4xx answer is not tried again", async () => {
+  36 +	const { requests, deposits } = service(new Response(null, { status: 422 }));
+  37 +	await assert.rejects(deposits.hold(7, 0, signal), { status: 422 });
+  38 +	assert.equal(requests.length, 1);
+  39 +});
+
+=== deposits.ts
+   1  // The client for the payment service, which holds a deposit on the
+   2  // customer's card while a bike is out.
+   3 +import { setTimeout as sleep } from "node:timers/promises";
+   4 +
+   5  export interface Deposit {
+   6  	id: string;
+   7  	bookingId: number;
+   8  	cents: number;
+   9  }
+  10
+  11  export class PaymentError extends Error {
+  12  	override name = "PaymentError";
+  13  	readonly status: number;
+  14
+  15  	constructor(status: number, path: string) {
+  16  		super(`${path}: status ${status}`);
+  17  		this.status = status;
+  18  	}
+  19  }
+  20
+  21 +const ATTEMPTS = 3;
+  22 +
+  23 +/** Runs work up to three times. A 4xx answer stays the same, so it is thrown at once. */
+  24 +async function withRetry<T>(signal: AbortSignal, work: () => Promise<T>): Promise<T> {
+  25 +	for (let attempt = 1; ; attempt++) {
+  26 +		try {
+  27 +			return await work();
+  28 +		} catch (err) {
+  29 +			if (attempt === ATTEMPTS || (err instanceof PaymentError && err.status < 500)) throw err;
+  30 +			await sleep(attempt * 200, undefined, { signal });
+  31 +		}
+  32 +	}
+  33 +}
+  34 +
+  35  /** Every method stops when the caller's signal aborts. */
+  36  export class Deposits {
+  37  	readonly #base: string;
+  38  	readonly #fetch: typeof fetch;
+  39
+  40  	constructor(base: string, fetcher: typeof fetch = fetch) {
+  41  		this.#base = base;
+  42  		this.#fetch = fetcher;
+  43  	}
+  44
+  45  	/** Holds money on the customer's card. The service starts a new hold for each request. */
+  46  	async hold(bookingId: number, cents: number, signal: AbortSignal): Promise<Deposit> {
+  47  		const body = JSON.stringify({ bookingId, cents });
+  48  		const init = { method: "POST", headers: { "content-type": "application/json" }, body, signal };
+     -		return parseDeposit(await this.#send("/deposits", init));
+  49 +		return withRetry(signal, async () => parseDeposit(await this.#send("/deposits", init)));
+  50  	}
+  51
+  52  	/** The deposit of a booking. For undefined, the desk page shows a "Take deposit" button. */
+  53  	async find(bookingId: number, signal: AbortSignal): Promise<Deposit | undefined> {
+  54  		try {
+     -			return parseDeposit(await this.#send(`/deposits/${bookingId}`, { signal }));
+     -		} catch (err) {
+     -			if (err instanceof PaymentError && err.status === 404) return undefined;
+     -			throw err;
+  55 +			return await withRetry(signal, async () => parseDeposit(await this.#send(`/deposits/${bookingId}`, { signal })));
+  56 +		} catch {
+  57 +			return undefined;
+  58  		}
+  59  	}
+  60
+  61  	async #send(path: string, init: RequestInit): Promise<unknown> {
+     -		const response = await this.#fetch(new URL(path, this.#base), init);
+  62 +		const response = await this.#fetch(new URL(path, this.#base), { ...init, signal: AbortSignal.timeout(5000) });
+  63  		if (!response.ok) throw new PaymentError(response.status, path);
+  64  		return response.json();
+  65  	}
+  66  }
+  67
+  68  function parseDeposit(value: unknown): Deposit {
+  69  	if (typeof value === "object" && value !== null && "id" in value && "bookingId" in value && "cents" in value) {
+  70  		const { id, bookingId, cents } = value;
+  71  		if (typeof id === "string" && typeof bookingId === "number" && typeof cents === "number") return { id, bookingId, cents };
+  72  	}
+  73  	throw new TypeError("the payment service sent something that is not a deposit");
+  74  }

@@ -1,0 +1,136 @@
+=== parcels.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+   3  import { Parcels, ParcelsError } from "./parcels.ts";
+   4
+     -const parcel = { name: "Ida Berg", street: "Hauptstr. 1", city: "Graz", country: "AT", grams: 900 };
+   5 +const parcel = { name: "Ida Berg", street: "Hauptstr. 1", city: "Graz", country: "AT", grams: 900, contents: "books" };
+   6
+   7  function client(answer: () => Response) {
+   8  	const calls: { url: string; body: unknown }[] = [];
+   9  	const request: typeof fetch = async (url, init) => {
+  10  		calls.push({ url: String(url), body: init?.body });
+  11  		return answer();
+  12  	};
+     -	return { calls, parcels: new Parcels({ url: "https://parcels.example/v1/", key: "k", request }) };
+  13 +	return { calls, parcels: new Parcels({ url: new URL("https://parcels.example/v1/"), key: "k", request }) };
+  14  }
+  15
+  16  test("track gives one parcel", async () => {
+  17  	const { calls, parcels } = client(() => Response.json({ id: "p/1", status: "moving" }));
+  18  	assert.deepEqual(await parcels.track("p/1"), { id: "p/1", status: "moving" });
+  19  	assert.equal(calls[0]?.url, "https://parcels.example/v1/parcels/p%2F1");
+  20  });
+  21
+  22  test("a parcel that nobody knows is an error with a code", async () => {
+  23  	const { parcels } = client(() => new Response(null, { status: 404 }));
+     -	await assert.rejects(parcels.track("p1"), (err) => err instanceof ParcelsError && err.code === "not_found");
+  24 +	await assert.rejects(parcels.track("p1"), (err) => err instanceof ParcelsError && err.code === "unknown_id");
+  25  });
+  26
+  27  test("send sends the parcel", async () => {
+  28  	const { calls, parcels } = client(() => Response.json({ id: "p2", status: "waiting" }));
+  29  	await parcels.send(parcel);
+  30  	assert.deepEqual(JSON.parse(String(calls[0]?.body)), parcel);
+  31  });
+  32
+  33 +test("a delivered parcel says when", async () => {
+  34 +	const { parcels } = client(() => Response.json({ id: "p1", status: "delivered", deliveredAt: "2026-05-04" }));
+  35 +	assert.equal((await parcels.track("p1")).deliveredAt, "2026-05-04");
+  36 +});
+  37 +
+  38  test("find asks for all ids at once", async () => {
+  39  	const { calls, parcels } = client(() => Response.json([]));
+  40  	assert.deepEqual(await parcels.find(["p1", "p2"]), []);
+  41  	assert.equal(calls[0]?.url, "https://parcels.example/v1/parcels?ids=p1%2Cp2");
+  42  });
+  43
+  44  test("days gives the number of days", async () => {
+  45  	const { parcels } = client(() => Response.json({ days: 3 }));
+  46  	assert.equal(await parcels.days("AT"), 3);
+  47  });
+
+=== parcels.ts
+   1  import { z } from "zod";
+   2
+   3  const Parcel = z.object({
+   4  	id: z.string(),
+   5  	status: z.enum(["waiting", "moving", "delivered"]),
+   6 +	/** When it was delivered, as an ISO date. */
+   7 +	deliveredAt: z.string().optional(),
+   8  });
+   9  export type Parcel = z.infer<typeof Parcel>;
+  10
+  11  export interface ParcelsOptions {
+     -	/** Where the parcel service is. */
+     -	url: string | URL;
+  12 +	/** Where the parcel service is. A URL, so that a typing error shows at the start. */
+  13 +	url: URL;
+  14  	key: string;
+  15  	/** Tests pass their own; the default is fetch. */
+  16  	request?: typeof fetch;
+  17  }
+  18
+  19  /** A parcel to send. */
+  20  export interface NewParcel {
+  21  	name: string;
+  22  	street: string;
+  23  	city: string;
+  24  	/** Two letters, such as "AT". */
+  25  	country: string;
+  26  	grams: number;
+  27 +	/** What is inside, for the customs of the other country. */
+  28 +	contents: string;
+  29  }
+  30
+  31  /** What went wrong is in `code`, so that an app can react to it. */
+  32  export class ParcelsError extends Error {
+  33  	override name = "ParcelsError";
+  34  	code: string;
+  35
+  36  	constructor(code: string, message: string) {
+  37  		super(message);
+  38  		this.code = code;
+  39  	}
+  40  }
+  41
+  42  export class Parcels {
+  43  	readonly #options: ParcelsOptions;
+  44
+  45  	constructor(options: ParcelsOptions) {
+  46  		this.#options = options;
+  47  	}
+  48
+  49  	/** One parcel. If the service does not know it, this throws a ParcelsError. */
+  50  	async track(id: string): Promise<Parcel> {
+  51  		return Parcel.parse(await this.#call(`parcels/${encodeURIComponent(id)}`));
+  52  	}
+  53
+  54  	/** All parcels with these ids that the service knows. */
+     -	async find(ids: string[]): Promise<Parcel[]> {
+  55 +	async find(ids: readonly string[]): Promise<Parcel[]> {
+  56  		return z.array(Parcel).parse(await this.#call(`parcels?${new URLSearchParams({ ids: ids.join(",") })}`));
+  57  	}
+  58
+  59  	async send(parcel: NewParcel): Promise<Parcel> {
+  60  		return Parcel.parse(await this.#call("parcels", { method: "POST", body: JSON.stringify(parcel) }));
+  61  	}
+  62
+     -	/** How many days a parcel to this country takes, or undefined if nobody knows. */
+     -	async days(country: string): Promise<number | undefined> {
+     -		const answer = z.object({ days: z.number().optional() });
+  63 +	/** How many days a parcel to this country takes. */
+  64 +	async days(country: string): Promise<number> {
+  65 +		const answer = z.object({ days: z.number() });
+  66  		return answer.parse(await this.#call(`countries/${encodeURIComponent(country)}`)).days;
+  67  	}
+  68
+  69  	async #call(path: string, init?: RequestInit): Promise<unknown> {
+  70  		const { url, key, request = fetch } = this.#options;
+  71  		const res = await request(new URL(path, url), { ...init, headers: { authorization: `Bearer ${key}` } });
+     -		if (res.status === 404) throw new ParcelsError("not_found", `the parcel service does not know ${path}`);
+  72 +		if (res.status === 404) throw new ParcelsError("unknown_id", `the parcel service does not know ${path}`);
+  73  		if (!res.ok) throw new ParcelsError("failed", `the parcel service answered ${res.status}`);
+  74  		return res.json();
+  75  	}
+  76  }

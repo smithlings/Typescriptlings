@@ -1,0 +1,41 @@
+// Wrong: every request waits for the renewal first, also after a new sign-in
+// Caught by: after signing in, nobody waits for a renewal that hangs
+/** Sends a request to the practice's server. A request can be sent once: its body is used up then. */
+export type Send = (request: Request) => Promise<Response>;
+
+export class PracticeClient {
+	readonly #send: Send;
+	readonly #renew: () => Promise<string>;
+	#token: string;
+	#renewal: Promise<void> | undefined;
+
+	constructor(send: Send, renew: () => Promise<string>, token: string) {
+		this.#send = send;
+		this.#renew = renew;
+		this.#token = token;
+	}
+
+	/** The user typed the password again. */
+	signIn(token: string): void {
+		this.#token = token;
+	}
+
+	async fetch(request: Request): Promise<Response> {
+		await this.#renewal;
+		const used = this.#token;
+		const res = await this.#sendWith(request, used);
+		if (res.status !== 401) return res;
+		if (this.#token === used) {
+			this.#renewal ??= this.#renew()
+				.then((token) => { this.#token = token; })
+				.finally(() => { this.#renewal = undefined; });
+			await this.#renewal;
+		}
+		return this.#sendWith(request, this.#token);
+	}
+	#sendWith(request: Request, token: string): Promise<Response> {
+		const copy = request.clone();
+		copy.headers.set("authorization", `Bearer ${token}`);
+		return this.#send(copy);
+	}
+}

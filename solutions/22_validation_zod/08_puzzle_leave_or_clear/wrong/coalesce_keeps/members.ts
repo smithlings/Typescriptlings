@@ -1,0 +1,35 @@
+// Wrong: coalesce in the SQL takes null for "keep"
+// Caught by: null clears it, and the rest stays
+import type { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
+
+/** A row of the table "members". The table has one more column, `role`. */
+export interface Member {
+	name: string;
+	phone: string | null;
+	about: string | null;
+}
+
+function read(db: DatabaseSync, id: number): Member {
+	const row = db.prepare("SELECT name, phone, about FROM members WHERE id = ?").get(id);
+	if (row === undefined) throw new Error(`there is no member ${id}`);
+	const text = (value: unknown): string | null => (value === null ? null : String(value));
+	return { name: String(row.name), phone: text(row.phone), about: text(row.about) };
+}
+
+const Change = z.strictObject({
+	name: z.string().optional(),
+	phone: z.string().nullable().optional(),
+	about: z.string().nullable().optional(),
+});
+
+export function updateMember(db: DatabaseSync, id: number, text: string): Member {
+	const { name, phone, about } = Change.parse(JSON.parse(text));
+	db.prepare("UPDATE members SET name = coalesce(?, name), phone = coalesce(?, phone), about = coalesce(?, about) WHERE id = ?").run(
+		name ?? null,
+		phone ?? null,
+		about ?? null,
+		id,
+	);
+	return read(db, id);
+}

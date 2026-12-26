@@ -1,0 +1,5 @@
+cart.ts:cartLines
+cart.ts:cartTotal
+checkout.ts:confirm
+email.ts:receiptEmail
+report.ts:monthlyReport

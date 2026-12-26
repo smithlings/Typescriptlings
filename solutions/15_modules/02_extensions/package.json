@@ -1,0 +1,8 @@
+{
+	"name": "access-report",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./lib/*"
+	}
+}

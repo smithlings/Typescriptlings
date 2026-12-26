@@ -1,0 +1,32 @@
+// Wrong: a field that nobody knows is dropped in silence
+// Caught by: a request that cannot be right changes nothing at all
+import type { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
+
+/** A row of the table "members". The table has one more column, `role`. */
+export interface Member {
+	name: string;
+	phone: string | null;
+	about: string | null;
+}
+
+function read(db: DatabaseSync, id: number): Member {
+	const row = db.prepare("SELECT name, phone, about FROM members WHERE id = ?").get(id);
+	if (row === undefined) throw new Error(`there is no member ${id}`);
+	const text = (value: unknown): string | null => (value === null ? null : String(value));
+	return { name: String(row.name), phone: text(row.phone), about: text(row.about) };
+}
+
+const Change = z.object({
+	name: z.string().optional(),
+	phone: z.string().nullable().optional(),
+	about: z.string().nullable().optional(),
+});
+
+export function updateMember(db: DatabaseSync, id: number, text: string): Member {
+	const change = Change.parse(JSON.parse(text));
+	const old = read(db, id);
+	const { name = old.name, phone = old.phone, about = old.about } = change;
+	db.prepare("UPDATE members SET name = ?, phone = ?, about = ? WHERE id = ?").run(name, phone, about, id);
+	return { name, phone, about };
+}

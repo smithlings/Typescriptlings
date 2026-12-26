@@ -1,0 +1,24 @@
+// I AM NOT DONE
+
+// A test calls the code with an input you chose and compares the result with
+// a value you worked out by hand:
+//
+//	test("initials are the first letter of each name", () => {
+//		assert.equal(initials("Ada Lovelace"), "AL");
+//	});
+//
+// The test below passes, and it would still pass if slugify broke most of
+// what its doc comment promises.
+// The grader plants one bug at a time in a copy of slugify.ts and reruns your
+// tests against each copy; every run has to fail.
+//
+// Done when: your tests of `slugify` fail if it keeps capitals, turns each
+// separator into its own dash, leaves a dash at either end, or drops accented
+// letters instead of folding them to plain ones.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { slugify } from "./slugify.ts";
+
+test("a plain lowercase word is its own slug", () => {
+	assert.equal(slugify("hello"), "hello");
+});

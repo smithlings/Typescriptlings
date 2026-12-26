@@ -1,0 +1,6 @@
+{
+	"name": "plan",
+	"private": true,
+	"type": "module",
+	"main": "src/cli.ts"
+}

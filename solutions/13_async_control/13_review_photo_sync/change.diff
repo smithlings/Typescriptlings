@@ -1,0 +1,140 @@
+=== sync.test.ts
+   1  import assert from "node:assert/strict";
+   2  import { test } from "node:test";
+   3  import { type Gallery, PhotoSync } from "./sync.ts";
+   4
+   5  const never = new AbortController().signal;
+   6  const folder = (...photos: string[]) => ({ newPhotos: async () => photos });
+   7
+   8  /** A gallery that refuses the photos whose name starts with "bad". */
+   9  function gallery() {
+  10  	const photos: string[] = [];
+  11  	const upload: Gallery["upload"] = async (photo) => {
+  12  		if (photo.startsWith("bad")) throw new Error("the gallery refused the photo");
+  13  		photos.push(photo);
+  14  	};
+  15  	return { photos, upload };
+  16  }
+  17
+  18  test("new photos are uploaded, and a bad one is reported", async () => {
+  19  	const web = gallery();
+  20  	const report = await new PhotoSync(folder("a.jpg", "bad.jpg", "c.jpg"), web).run(never);
+  21  	assert.deepEqual(report, { uploaded: 2, failed: ["bad.jpg"] });
+  22  	assert.deepEqual(web.photos, ["a.jpg", "c.jpg"]);
+  23  });
+  24
+  25  test("a second call during an upload does nothing", async () => {
+  26  	const started = Promise.withResolvers<void>();
+  27  	const finish = Promise.withResolvers<void>();
+  28  	const upload = async (): Promise<void> => {
+  29  		started.resolve();
+  30  		await finish.promise;
+  31  	};
+  32  	const sync = new PhotoSync(folder("a.jpg"), { upload });
+  33  	const first = sync.run(never);
+  34  	await started.promise;
+  35  	assert.equal(sync.busy, true);
+  36  	assert.equal(await sync.run(never), undefined);
+  37  	finish.resolve();
+  38  	assert.deepEqual(await first, { uploaded: 1, failed: [] });
+  39  	assert.equal(sync.busy, false);
+  40  });
+  41 +
+  42 +test("the wheel does not turn when there is nothing new", async () => {
+  43 +	const sync = new PhotoSync(folder(), gallery());
+  44 +	const run = sync.run(never);
+  45 +	await Promise.resolve();
+  46 +	assert.equal(sync.busy, false);
+  47 +	assert.deepEqual(await run, { uploaded: 0, failed: [] });
+  48 +});
+  49 +
+  50 +test("four photos are uploaded at the same time", async () => {
+  51 +	let running = 0;
+  52 +	let most = 0;
+  53 +	const upload = async (): Promise<void> => {
+  54 +		most = Math.max(most, ++running);
+  55 +		await new Promise((resolve) => setImmediate(resolve));
+  56 +		running--;
+  57 +	};
+  58 +	const photos = Array.from({ length: 10 }, (_, i) => `${i}.jpg`);
+  59 +	assert.deepEqual(await new PhotoSync(folder(...photos), { upload }).run(never), { uploaded: 10, failed: [] });
+  60 +	assert.equal(most, 4);
+  61 +});
+
+=== sync.ts
+   1  // Runs on the laptop of a wedding photographer and brings new photos to the gallery. `run` is
+   2  // called every ten minutes, and also when a memory card goes in.
+   3
+   4  export interface Folder {
+   5  	/** The photos that are not in the gallery yet. With a full card this takes a few seconds. */
+   6  	newPhotos(): Promise<string[]>;
+   7  }
+   8
+   9  export interface Gallery {
+  10  	/** Rejects when the upload fails, or with the signal's reason when the signal aborts. */
+  11  	upload(photo: string, signal: AbortSignal): Promise<void>;
+  12  }
+  13
+  14  export interface SyncReport {
+  15  	uploaded: number;
+  16  	/** In any order. The window shows them in red, with the words "could not be uploaded". */
+  17  	failed: string[];
+  18  }
+  19
+  20  /** A photo that takes longer than this counts as failed. */
+  21  const LIMIT_MS = 60_000;
+  22 +const AT_ONCE = 4;
+  23
+  24  export class PhotoSync {
+  25  	readonly #folder: Folder;
+  26  	readonly #gallery: Gallery;
+  27  	#busy = false;
+  28
+  29  	constructor(folder: Folder, gallery: Gallery) {
+  30  		this.#folder = folder;
+  31  		this.#gallery = gallery;
+  32  	}
+  33
+  34  	/** The window shows a turning wheel while this is true. */
+  35  	get busy(): boolean {
+  36  		return this.#busy;
+  37  	}
+  38
+  39  	/**
+  40  	 * Uploads what is new. While one sync runs, a second call does nothing and gives undefined.
+  41  	 * The Cancel button aborts the signal, and then this rejects with the signal's reason.
+  42  	 */
+  43  	async run(signal: AbortSignal): Promise<SyncReport | undefined> {
+  44  		if (this.#busy) return undefined;
+  45 +		const photos = await this.#folder.newPhotos();
+  46 +		if (photos.length === 0) return { uploaded: 0, failed: [] };
+  47  		this.#busy = true;
+  48  		try {
+  49  			const report: SyncReport = { uploaded: 0, failed: [] };
+     -			for (const photo of await this.#folder.newPhotos()) {
+     -				try {
+     -					await this.#gallery.upload(photo, AbortSignal.any([signal, AbortSignal.timeout(LIMIT_MS)]));
+     -					report.uploaded++;
+     -				} catch (err) {
+     -					if (signal.aborted) throw err;
+     -					report.failed.push(photo);
+  50 +			const stop = AbortSignal.any([signal, AbortSignal.timeout(LIMIT_MS)]);
+  51 +			const queue = photos.values();
+  52 +			const work = async (): Promise<void> => {
+  53 +				for (const photo of queue) {
+  54 +					try {
+  55 +						await this.#gallery.upload(photo, stop);
+  56 +						report.uploaded++;
+  57 +					} catch {
+  58 +						report.failed.push(photo);
+  59 +					}
+  60  				}
+     -			}
+  61 +			};
+  62 +			await Promise.all(Array.from({ length: AT_ONCE }, work));
+  63  			return report;
+  64  		} finally {
+  65  			this.#busy = false;
+  66  		}
+  67  	}
+  68  }

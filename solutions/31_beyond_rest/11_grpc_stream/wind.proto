@@ -1,0 +1,17 @@
+// The contract of a wind mast at a launch site for paragliders.
+syntax = "proto3";
+
+package paragliding.v1;
+
+service WindService {
+  // Sends each gust when the mast has measured it, for as long as the mast is switched on.
+  rpc Watch(WatchRequest) returns (stream Gust);
+}
+
+message WatchRequest {
+  string mast = 1;
+}
+
+message Gust {
+  int32 kmh = 1;
+}
