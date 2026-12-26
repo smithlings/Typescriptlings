@@ -107,7 +107,7 @@ one more section each time, and `verify hints` checks every file.
 
 ## Wrong solutions
 
-A test that accepts wrong code teaches it. When you find a wrong or shortcut
+When you find a wrong or shortcut
 solution that passes, strengthen the test and keep the solution in
 `solutions/<path>/wrong/<slug>/`, one directory per mistake. It holds only
 the files that differ from the solution, under the same names (a
@@ -369,10 +369,9 @@ chapter, after the mixed exercise. The plan is in [recall.md](recall.md).
 
 ## Exercises without code to fix
 
-In nearly every other exercise something is broken, and a learner who has done
-two hundred of them has learned that there is always a bug. Triage, review and
-first-move exercises ask the question that comes before the fix: is anything
-wrong here, and where would you look? They have no code to edit, no test and no
+In nearly every other exercise something is broken, so learners start to expect a bug
+everywhere. Triage, review and
+first-move exercises ask whether anything is wrong, and where you would look. They have no code to edit, no test and no
 marker. The learner answers in a Markdown file, and the runner compares the
 first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
 
@@ -382,7 +381,7 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
 | Review: comment on a pull request                        | `REVIEW.md`, `change.diff` | 17_http_client/08_review_bike_deposits  |
 | First move: which check first, and what will it show?    | `FIRST.md`                 | 18_http_server/08_first_page_hangs      |
 
-- **The key is proven.** A wrong key teaches a wrong instinct. Each triage case
+- The key is proven. Each triage case
   has a directory `solutions/<path>/testdata/proof/cNN/` that holds the snippet
   line for line, with a `*.test.ts` that passes when the key is right: for a
   broken snippet it asserts the wrong result. Leave `export` out of the snippet
@@ -391,13 +390,13 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
   `testdata/after/`, where `after` passes its own tests, and proves every problem
   and every fine line in `testdata/proof/`. A first move needs no proof, but one
   that is there has to pass.
-- **`change.diff` is generated** with `node runner/main.ts render <name>`. It
+- `change.diff` is generated with `node runner/main.ts render <name>`. It
   shows each changed file whole. Render again after every edit to the two trees,
   and check the line numbers in `KEY.md` and the solved `REVIEW.md`.
-- **25% to 45% of the cases are fine**, and at least half of those look wrong. A
+- 25% to 45% of the cases are fine, and at least half of those look wrong. A
   review has two problems or more, and at least one line that looks odd and is
   fine. A learner who flags everything has to lose points.
-- **The titles, the text and the hints give nothing away.** The text above a
+- The titles, the text and the hints give nothing away. The text above a
   snippet states what it is for, where its input comes from and what is promised,
   so that the verdict follows from facts and not from guessing what the author
   had in mind. For "depends", exactly one fact is open and every other one is
@@ -405,14 +404,14 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
   every time. The runner asks a learner who said "broken" to a "depends" for exactly that
   sentence. For the other verdicts, no stated fact leaves room for another answer.
   When a verdict needs a coincidence, the text says how often it happens.
-- **Every case stands alone**, because the drill shows it without its
+- Every case stands alone, because the drill shows it without its
   neighbours. `verify judgement` rejects "case 3" in a text or a key. The runner
   prints a key before the next case, so a key does not name what would flip its
   verdict when a later case in the set does exactly that.
-- **No pattern to guess.** Vary the counts from set to set, with 0 to 3 `depends`.
+- No pattern to guess. Vary the counts from set to set, with 0 to 3 `depends`.
   When two cases look alike, the second one sometimes keeps the verdict of the
   first. Avoid titles such as "again" or "next version".
-- **`KEY.md` is read by the runner.** Its headings are `## 3` in a triage,
+- `KEY.md` is read by the runner. Its headings are `## 3` in a triage,
   `## stock.ts:50` or `## stock.ts:61-63` in a review, and `## a`, `## cause 1` and
   `## order` in a first move. The fields stand right below the heading, one per line,
   as `name: value`. Write the values bare, without braces, quotes or backticks:
@@ -425,7 +424,7 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
   ```
 
   `verify judgement` names the file, the line and each entry that it cannot read.
-- **A review key has four kinds**: `problem`, `fine`, `style` for what is not worth a
+- A review key has four kinds: `problem`, `fine`, `style` for what is not worth a
   comment, and `extra` for a fair remark that is not one of the planted problems. An
   extra needs a cue and never changes the score. A problem has several
   sensible lines: where it starts, where the missing call belongs, and where it
@@ -438,16 +437,16 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
   A line may stand under several problems. A comment there counts for one of them,
   and the runner lists the others as "to check". No line may belong to a problem and
   to a fine entry.
-- **Prove a claim under the conditions of the text**: the same client, limits and
+- Prove a claim under the conditions of the text: the same client, limits and
   settings.
-- **A library feature that no earlier chapter shows** gets one sentence of
+- A library feature that no earlier chapter shows gets one sentence of
   explanation.
-- **Only earlier chapters.** A learner must be able to judge each case with what
+- Only earlier chapters. A learner must be able to judge each case with what
   they have met so far.
-- **The explanation is the lesson.** In 60 to 130 words, say what gave it away,
+- The explanation says, in 60 to 130 words, what gave it away,
   and then either what would make the opposite answer right or how the real thing
   looks messier, whichever teaches more. Use the numbers of the case, not general advice.
-- **Causes in a first move are all plausible**, and the key says which evidence
+- Causes in a first move are all plausible, and the key says which evidence
   rules each one out. The first check leaves at least two of them open, all numbers
   agree with each other, and the message does not use the words of the right cause.
   The explanation of a wrong cause never states the result of a check, which the
@@ -457,7 +456,7 @@ first answers with `solutions/<path>/KEY.md`. Copy the format from these three:
   finds the answer at fifty times the cost is listed, and the key says what it
   would have cost. The solved `FIRST.md` takes exactly the moves in the key's
   `order`.
-- **Every case has a cue** from [instincts.md](instincts.md). Add the exercise to
+- Every case has a cue from [instincts.md](instincts.md). Add the exercise to
   the cue's row. Each cue needs four exercises in three chapters, and
   `verify judgement` without a name fails until it has them.
 - They go after the chapter's mixed and judging exercises and before its recall
@@ -492,7 +491,7 @@ key explains its own case and never states the rule that solves another one.
 - The chapter latest follows its own rule: [latest.md](latest.md).
 - 33_on_your_own comes last and has no mixed and no recall exercise. No list, guide
   or README says more about 33_on_your_own/01_twelve_places than its change request
-  does. What a learner has to notice there is the exercise.
+  does. The learner has to notice the rest alone.
 
 ## Checking it
 
@@ -539,23 +538,22 @@ those that an older `npm install` put there.
 
 ## Definition of done
 
-The commands above check what a machine can see. An exercise is done when all of
-this is true as well:
+The commands above cannot check these. An exercise is done when all of them are true:
 
-1. **One idea.** You can say in one sentence what the learner can do afterwards,
+1. One idea. You can say in one sentence what the learner can do afterwards,
    and no other exercise already teaches it.
-2. **Nothing assumed.** Every name, form and word that the learner needs was
+2. Nothing assumed. Every name, form and word that the learner needs was
    shown in an earlier exercise, or is in this header, the chapter README or a
    hint. Ask of each step: where did the course tell me this?
-3. **Nothing hidden.** `Done when` states everything the tests demand,
+3. Nothing hidden. `Done when` states everything the tests demand,
    including an exact message or form.
-4. **The likely mistake was tried.** You ran the most natural wrong answer. The
+4. The likely mistake was tried. You ran the most natural wrong answer. The
    failure names its cause, and the answer is stored under `wrong/`.
-5. **The hints work.** Followed literally and in order, they lead to a passing
+5. The hints work. Followed literally and in order, they lead to a passing
    test. No early hint, message or stage gives a later one away.
-6. **Other good answers pass.** The tests check behaviour, not your way of
+6. Other good answers pass. The tests check behaviour, not your way of
    writing it. If there is a second sound design, it is stored under `sound/`.
-7. **Somebody else solved it.** A person who did not write it got through with
+7. Somebody else solved it. A person who did not write it got through with
    the text and the hints alone, and what stopped them is fixed.
 
 A chapter is done when its exercises are, when they build on each other in order,

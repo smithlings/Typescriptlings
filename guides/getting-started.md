@@ -5,7 +5,7 @@ wrong. You type the commands in a terminal: "Terminal" on Linux and macOS, "Git 
 which comes with git.
 
 The commands were run on Linux (Debian 13) with an empty home folder, except those that install or
-remove a program on the system. **Nobody has tried this version on macOS or Windows yet.** The steps
+remove a program on the system. **This version is untested on macOS and Windows.** The steps
 for those two come from the official pages linked below.
 
 ## 1. What you need
@@ -358,7 +358,7 @@ npm install
 | `is not done`, or a red cross                          | Nothing is broken. The exercise is not solved yet                                                                                                                                        |
 | red lines in the editor under `exercises/`             | The exercises are broken until you solve them. Trust `watch` and not the number of red lines                                                                                             |
 
-If an exercise seems wrong, it may be. Tell us in an
+If an exercise seems wrong, tell us in an
 [issue](https://github.com/smithlings/typescriptlings/issues), with the name of the exercise and what you
 saw.
 

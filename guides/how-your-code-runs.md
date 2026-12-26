@@ -1,12 +1,11 @@
 # How your code runs
 
-This guide is for you if you have finished 12_promises and 13_async_control and wonder why it all
-works the way it does. Each question stands alone, so read one at a time. It comes with a small
+Read this after 12_promises and 13_async_control. Each question stands alone, so read one at a time. It comes with a small
 program and an answer. Write down what the program prints before you open the answer. To run one,
 save it as a `.ts` file and start it with `node order.ts`.
 
 TypeScript runs in more than one place. The first part holds in Node, in a browser and in Bun. The
-second part says where they differ. The course needs only Node, and so do you. Programs that import
+second part says where they differ. The course needs only Node. Programs that import
 something from `node:` run in Node and Bun, but what they show is true in a browser as well.
 
 Each answer keeps two things apart. **Guaranteed** is what a specification promises. You can build
@@ -125,8 +124,7 @@ for any visitor.
 
 </details>
 
-- Guaranteed: while a piece of code runs, no other one runs on its thread. The rule that keeps your
-  code safe between two awaits is the same one that freezes the page.
+- Guaranteed: while a piece of code runs, no other one runs on its thread. That is also why the page freezes.
 - Practise: 13_async_control/08_starved_event_loop does the work in pieces,
   13_async_control/14_staged_flood_map in a worker.
 - Read: Node,
@@ -171,7 +169,7 @@ console.log(page.length, structuredClone(page).buffer.byteLength);
 - Line 1: the copy has memory of its own, so the 9 is only there.
 - Line 2: `transfer` moves the memory and copies nothing. Two threads must not use the same memory
   by accident, so the sender loses it. Its array is empty now.
-- Line 3 surprises most people. `page` is only a window, and what gets copied is all the memory
+- Line 3: `page` is only a window, and what gets copied is all the memory
   behind it. If you transferred `page.buffer`, the whole file would be gone. `file.slice(0, 10)`
   makes a small array with its own memory. Be careful with a `Buffer` in Node: small ones often
   share memory with others.
@@ -363,7 +361,7 @@ its name often uses the pool as well (`dns.lookup`).
 
 ### `setTimeout(f, 0)` or `setImmediate(f)`, which one is first?
 
-Nobody knows, if you call both from your main file. In 25 runs here, the timer came first 8 times.
+The order varies if you call both from your main file. In 25 runs here, the timer came first 8 times.
 Inside the callback of `readFile`, the order is fixed: `setImmediate` first. The documentation says
 so, and it was so in all 15 runs. If your program needs an order, do not get it from two timers. Do
 the second thing at the end of the first.
@@ -439,5 +437,4 @@ move a project, and its page on [workers](https://bun.com/docs/runtime/workers).
 ## What is missing here
 
 `process.nextTick`, the phases of the loop, streams, several processes (`node:cluster`),
-`Atomics.wait`, and how the garbage collector works inside. You can write good programs for a long
-time without them. The sources above lead to all of them.
+`Atomics.wait`, and how the garbage collector works inside. The sources above cover them.

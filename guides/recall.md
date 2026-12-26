@@ -1,9 +1,8 @@
 # Recall exercises
 
-An idea learned once and never met again fades. A recall exercise brings
-back a mistake from an earlier chapter, at least three chapters back, in
-the later chapter's setting. The learner is not told which idea it is:
-working that out is the practice.
+A recall exercise brings back a mistake from an earlier chapter, at least three
+chapters back, in the later chapter's setting. The learner is not told which
+idea it is and has to work that out.
 
 ## The rules
 
@@ -66,8 +65,7 @@ two, below, adds a second recall to 14 of these chapters.
 
 ## Round two
 
-Round one asks whether the learner can use an idea again. Round two asks
-whether it stuck. Each exercise recalls an idea that round one did not
+Round two comes later in the course. Each exercise recalls an idea that round one did not
 use, and gives less help:
 
 - the header states the symptom as a user or operator would report it
