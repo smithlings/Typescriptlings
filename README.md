@@ -7,8 +7,6 @@ language, and the later ones give a first look at a few things around it,
 such as async code, HTTP, databases and validation. Some exercises let you
 practise judgement, on small cases that were prepared for it.
 
-There are 395 exercises in 33 chapters, and nobody has to do all of them.
-
 ## What you can do with it
 
 After chapter 03 you have practised, on small programs:
@@ -30,7 +28,7 @@ More of this is under [Not included](#not-included).
 
 ## Before you start
 
-You have written small programs in some language, and you have seen
+You should have written small programs in some language, and you have seen
 JavaScript's `const`, `===`, `&&`, `||`, `? :`, objects, arrays and arrow
 functions such as `(n) => n + 1`. If not, read the first chapters of MDN's
 [JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide).
