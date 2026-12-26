@@ -42,5 +42,5 @@ const PRICE = /^\d+(\.\d{1,2})?$/;
 export function toCents(typed: string): number | undefined {
 	const text = typed.trim();
 	if (!PRICE.test(text)) return undefined;
-	return Math.round(Number(text) * 100);
+	return Math.round(Number(text) * 100); // this is not a solution that you should be using IRL, use proper numeric shifting instead
 }
